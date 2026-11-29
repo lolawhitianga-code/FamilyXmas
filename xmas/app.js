@@ -659,7 +659,8 @@ export function linkCasino(){
   if(_casinoLink) return _casinoLink;
   _casinoLink = (async () => {
     await extras();
-    const who = me && !noPokies() ? { id: me.id, name: me.name } : null;
+    // everyone gets signed in, even with the pokies hidden: the fun games (farm, navy, Olympics…) need it too
+    const who = me ? { id: me.id, name: me.name } : null;
     if(!who) return;
     const want = "x-" + who.id, flag = "xmas_casino_ok";
     let cur = null; try{ cur = JSON.parse(localStorage.getItem("cc_session") || "null"); }catch(e){}
@@ -2010,7 +2011,7 @@ export function boot(page){
   prefsReady();                            // my per-person choices, from the cloud
   watchChat();                             // 💬 unread count on the nav, and a pop-up when someone messages you
   startShowcase(page);                     // today's app: strips, floating button and the last nav slot
-  if(!quiet){ linkCasino(); setTimeout(() => raffleWin(page), 1200); setTimeout(navyPopups, 2000); } else _casinoReady = true;
+  if(!quiet){ linkCasino(); setTimeout(() => raffleWin(page), 1200); setTimeout(navyPopups, 2000); }   // pokies hidden: sign in only when they tap a fun game
   setTimeout(babyShuffleOnce, 1500);                           // one-off mix-up of the photos already up
   if(page !== "babies.html") setTimeout(babyTopUp, 2500);      // a baby photo or two ready for the pop-ups
   promptWatch(page);
