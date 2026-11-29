@@ -2372,3 +2372,6 @@ export function compressImage(file, maxSide = 1400, target = 200 * 1024){
 
 
 console.info("Bateau Bay Christmas build", BUILD);
+
+// Pepper and Lola from the farm game follow their owner round every page
+if(typeof document !== "undefined") import("./farmdogs.js").then(m => m.startFarmDogs()).catch(() => {});

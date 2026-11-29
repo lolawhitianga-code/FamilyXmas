@@ -16,3 +16,11 @@ carol-jingle-bells.mp3, sleigh.mp3 (first 3 s)
                       "Jingle Bells" by gerardogc2378       https://opengameart.org/content/jingle-bells
 carol-christmas-time.mp3 (first 80 s)
                       "Cheerful Christmas Time" by tarush-singhal   https://opengameart.org/content/cheerful-christmas-time
+
+Farm dogs (Pepper and Lola, who follow their owners round the app). From Freesound.org, all CC0 (public domain),
+copied from the Lucky Lola Casino farm game:
+farm_bark1.mp3     "Single Dog Bark" by kwahmah_02   https://freesound.org/s/277058/
+farm_bark2.mp3,    "Dog Bark" (medium-sized dog) by aunrea   https://freesound.org/s/495658/
+farm_bark3.mp3
+farm_snort1-3.mp3  cut from "A dog groaning, moaning, sniffing, panting and grunting. Close recording of a
+                   French Bulldog" by felix.blume   https://freesound.org/s/134820/
