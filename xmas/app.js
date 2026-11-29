@@ -2060,6 +2060,7 @@ const SHOW_THEMES = {
   festive: { bg:"linear-gradient(100deg,#7A1E1A,#B3261E 55%,#14583C)", ring:"#F4D58D", hi:"#FFE9A8", ink:"#FFF4DA", go:"#F4D58D", goink:"#5A1712", gosh:"#B08A3A", fl:"linear-gradient(180deg,#14803F,#0E4A2A)", nav:"#B3261E" },
   gold:    { bg:"linear-gradient(100deg,#4A3510,#8A6418 55%,#C99A2E)", ring:"#FFE08A", hi:"#FFEDB3", ink:"#FFF7DE", go:"#FFE08A", goink:"#4A3510", gosh:"#B38F2E", fl:"linear-gradient(180deg,#D9A62E,#8A6418)", nav:"#A87A14" },
   tunes:   { bg:"linear-gradient(100deg,#0F2E1C,#146C3A 55%,#1DB954)", ring:"#B8F5CF", hi:"#D6FAE3", ink:"#F0FFF5", go:"#B8F5CF", goink:"#0F2E1C", gosh:"#5FAF7E", fl:"linear-gradient(180deg,#1DB954,#0F6B32)", nav:"#178A43" },
+  farm:    { bg:"linear-gradient(100deg,#4A1E08,#8A3A14 55%,#B8541E)", ring:"#F2CF5E", hi:"#FBE7A1", ink:"#FFF5DA", go:"#F2CF5E", goink:"#4A1E08", gosh:"#A8862E", fl:"linear-gradient(180deg,#B8541E,#6A2A0C)", nav:"#A4471A" },
   siren:   { bg:"linear-gradient(100deg,#2B1A4A,#5A1E6E 55%,#B3261E)", ring:"#FF9C8F", hi:"#FFC9C1", ink:"#FFF0EE", go:"#FF9C8F", goink:"#3A1020", gosh:"#B5584C", fl:"linear-gradient(180deg,#3D5AFE,#B3261E)", nav:"#B3261E" }
 };
 
@@ -2088,6 +2089,8 @@ export const SHOWCASE = [
     syms:["⭐","🌟","✨","🏆","👏","💫","🥇","🎉"], leads:["⭐ Gold stars", "🌟 Who's winning?", "✨ Give a star", "🏆 The ladder"] },
   { id:"comps", page:"games.html", icon:"🏆", nav:"Comps", lbl:"COMPS", name:"Tournaments", tag:"Bragging rights — draws, scores and who's through.", go:"Play →", theme:"festive",
     syms:["🏆","🏓","🎯","🃏","🏏","🎲","⚽","🥇"], leads:["🏆 Tournaments", "🎯 Bragging rights", "🏓 Who's up next?", "🎲 Game on"] },
+  { id:"farm", page:"../Casino/jasons_farm.html", icon:"🚜", nav:"Farm", lbl:"FARM", name:"Cargelligong Farms", tag:"Sow, harvest, run stock and sell the grain.", go:"Farm →", theme:"farm", pic:"../Casino/images/farm_tractor.jpg",
+    syms:["🚜","🌾","🐑","🐄","🐓","🌽","🍚","💰"], leads:["🚜 Cargelligong Farms", "🌾 Harvest's ready", "🐑 Check the mob", "💰 Sell the grain", "🐕 Pepper's waiting"] },
   { id:"outings", page:"places.html", icon:"🏖️", nav:"Outings", lbl:"OUT", name:"Things to do", tag:"Around Bateau Bay — beaches, walks and day trips.", go:"Go →", theme:"sea",
     syms:["🏖️","🌊","🥾","🍦","🐨","☀️","🚤","🏄"], leads:["🏖️ Things to do", "🌊 Day out?", "🍦 Around the bay", "🥾 Go for a walk"] }
 ];
