@@ -49,6 +49,11 @@
 .lb .nm{flex:1;min-width:0}
 .lb .pts{white-space:nowrap;font-family:'DM Mono',monospace;font-size:13px}
 .upl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px}
+.stat b{display:block;font-family:'Fraunces',serif;font-weight:900;font-size:28px;line-height:1.1;color:var(--ink)}
+.stat span{font-size:13px;color:var(--ink-soft)}
+#statMore p{margin:0 0 6px}#statMore p:last-child{margin:0}
 .who{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
 </style>
 </head>
@@ -68,6 +73,9 @@
       <input type="file" id="file" class="vh-file" accept="image/*" multiple></label>
     <div style="text-align:center;margin:10px 0 0"><button class="btn small ghost" id="shuffle">🔀 Shuffle the photos</button></div>
     <p class="small muted" style="margin:8px 4px 0">The numbers get mixed up every time you add photos, so brothers and sisters aren't side by side. Tap Shuffle to mix them again. Guesses and answers stay with their photo. Under each photo, type who the baby really is so the site can tick the right guesses — nobody else sees the answers.</p>
+    <h2 class="sec">How the comp's going</h2>
+    <div class="stats" id="stats"></div>
+    <div class="card small" id="statMore" style="margin-top:10px"></div>
     <h2 class="sec">Who's guessing best</h2>
     <div class="card lb" id="board"></div>
     <h2 class="sec">The photos and the guesses</h2>
@@ -84,11 +92,11 @@
   </div>
 
   <div id="orgBar" style="text-align:center;margin-top:22px"></div>
-  <p class="buildstamp">build x54</p>
+  <p class="buildstamp">build x55</p>
 </main>
 <script type="module">
 import { boot, me, col, heroFromWall, esc, askPin, toast, lightbox, compressImage, pname, person, people, badge,
-         isKay, KAY, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName } from "./app.js";
+         isKay, KAY, onPeople, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName } from "./app.js";
 if(boot("babies.html")){
 const $ = id => document.getElementById(id);
 heroFromWall();
@@ -117,8 +125,51 @@ function paintGuess(){
     : `<div class="empty" style="grid-column:1/-1">Kay hasn't put any baby photos up yet. Check back soon.</div>`;
 }
 
+const ago = t => { if(!t) return ""; const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : Math.round(m / 1440) + " days ago"; };
+const nameList = ids => ids.map(id => tapName(id)).join(", ");
+function paintStats(xs){
+  const ids = new Set(xs.map(b => b.id)), gs = guesses.filter(g => ids.has(g.photo));
+  const guessers = [...new Set(gs.map(g => g.who))];
+  const family = people().filter(p => p.id !== KAY);
+  const per = {}; gs.forEach(g => { per[g.who] = (per[g.who] || 0) + 1; });
+  const allDone = xs.length ? guessers.filter(id => per[id] >= xs.length) : [];
+  const answered = xs.filter(b => answers[b.id]);
+  const marked = gs.filter(g => answers[g.photo]), nRight = marked.filter(g => right(g.guess, answers[g.photo])).length;
+  const tile = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  $("stats").innerHTML = [
+    tile(xs.length, xs.length === 1 ? "baby photo up" : "baby photos up"),
+    tile(guessers.length, `of ${family.length} people have guessed`),
+    tile(gs.length, gs.length === 1 ? "guess made" : "guesses made"),
+    tile(allDone.length, allDone.length === 1 ? "person has guessed them all" : "people have guessed them all"),
+    tile(`${answered.length}/${xs.length}`, "photos you've named"),
+    tile(marked.length ? Math.round(nRight / marked.length * 100) + "%" : "–", marked.length ? `of guesses right (${nRight} of ${marked.length})` : "right — name the photos to see")
+  ].join("");
+  if(!xs.length){ $("statMore").innerHTML = `<p class="muted">Add some photos and the numbers will start ticking over.</p>`; return; }
+  // per photo: how many guessed it, how many got it right
+  const pp = xs.map(b => { const g = gs.filter(x => x.photo === b.id), a = answers[b.id];
+    return { b, n: g.length, r: a ? g.filter(x => right(x.guess, a)).length : null }; });
+  const most = [...pp].sort((a, b) => b.n - a.n)[0], least = [...pp].sort((a, b) => a.n - b.n)[0];
+  const scored = pp.filter(x => x.r !== null && x.n >= 2).map(x => ({ ...x, pc: x.r / x.n }));
+  const hard = [...scored].sort((a, b) => a.pc - b.pc || b.n - a.n)[0], easy = [...scored].sort((a, b) => b.pc - a.pc || b.n - a.n)[0];
+  const latest = [...gs].sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+  const keen = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
+  const notYet = family.filter(p => !per[p.id]).map(p => p.id);
+  const out = [];
+  if(gs.length){
+    out.push(`<p>👀 Most guessed: <b>No. ${most.b.n}</b> (${most.n}) · least guessed: <b>No. ${least.b.n}</b> (${least.n})</p>`);
+    out.push(`<p>📊 About <b>${(gs.length / guessers.length).toFixed(1)}</b> guesses each. Keenest: ${tapName(keen[0])} with ${keen[1]}.</p>`);
+    if(hard && easy && hard.b.id !== easy.b.id) out.push(`<p>🤯 Hardest so far: <b>No. ${hard.b.n}</b> (${hard.r} of ${hard.n} right) · easiest: <b>No. ${easy.b.n}</b> (${easy.r} of ${easy.n} right)</p>`);
+    if(latest) out.push(`<p>🕒 Last guess: ${tapName(latest.who)}, ${ago(latest.at)}</p>`);
+  } else out.push(`<p class="muted">No guesses yet. People get asked now and then as they use the site.</p>`);
+  if(allDone.length && allDone.length <= 12) out.push(`<p>🏁 Guessed every photo: ${nameList(allDone)}</p>`);
+  if(notYet.length) out.push(`<details><summary class="muted">😴 Not guessed at all yet: <b>${notYet.length}</b> — tap to see who</summary><p style="margin-top:6px">${nameList(notYet)}</p></details>`);
+  $("statMore").innerHTML = out.join("");
+}
+
 function paintKay(){
   const xs = sorted();
+  paintStats(xs);
   // leaderboard: correct guesses per person
   const score = {};
   guesses.forEach(g => { const a = answers[g.photo]; if(!score[g.who]) score[g.who] = { right:0, made:0 }; score[g.who].made++; if(a && right(g.guess, a)) score[g.who].right++; });
@@ -153,6 +204,7 @@ function paint(){
   if(k) paintKay();
 }
 
+onPeople(() => { if(canSee()) paint(); });
 col("babies").subscribe(r => { babies = r; paint(); });
 col("babyimg").subscribe(r => { imgs = Object.fromEntries(r.map(x => [x.id, x.data])); paint(); });
 col("babyguess").subscribe(r => { guesses = r; paint(); });
