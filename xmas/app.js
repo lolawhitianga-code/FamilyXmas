@@ -721,6 +721,10 @@ const WINS = [
   ["🕺", "won the dance-off at the RSL"]
 ];
 export const SWAP = { min: 50, rate: 100, every: 20 * 3600 * 1000 };
+/* Only these people get the star swap in the Xmas app: the pop-up, and the Swap buttons on the
+   Gold stars and casino pages (Lola, 2 Dec 2026: just Lauren). Everyone else never sees it. */
+const SWAP_ONLY = ["h01-lauren"];
+export const canSwapStars = () => !!me && SWAP_ONLY.includes(me.id);
 const credits = n => Math.round(Number(n) || 0).toLocaleString("en-NZ");
 const money = n => credits(n) + " credits";
 let _raffleBusy = false;
@@ -859,6 +863,7 @@ async function myStars(){
   return snap.exists() ? Math.max(0, Number(snap.data().total) || 0) : 0;
 }
 async function starOffer(page){
+  if(!canSwapStars()) return;
   await prefsReady();
   const asked = "starswap", last = Math.max(+pref(asked, 0) || 0, +localStorage.getItem("xmas_starswap_" + me.id) || 0);
   if(Date.now() - last < SWAP.every) return;
@@ -872,7 +877,7 @@ async function starOffer(page){
 }
 /** The star swap pop-up. Also opened from the Gold stars page and the casino page. */
 export async function openStarSwap(page){
-  if(!me || noPokies() || document.getElementById("raffle")) return;
+  if(!canSwapStars() || noPokies() || document.getElementById("raffle")) return;
   const stars = await myStars();
   if(stars === null){ toast("Can't reach the gold stars right now — try again soon"); return; }
   if(stars < 1){ toast("No gold stars to swap yet — go and earn some!"); return; }

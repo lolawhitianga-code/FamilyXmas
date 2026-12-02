@@ -93,7 +93,7 @@
 
 <script type="module">
 import { boot, me, col, STAR, esc, people, households, person, pname, badge, onPeople, heroFromWall, isMuted, setMuted, tapName,
-         openStarSwap, casinoBalance, babyPics, babyPolaroid } from "./app.js";
+         openStarSwap, canSwapStars, casinoBalance, babyPics, babyPolaroid } from "./app.js";
 
 if(boot("stars.html")){
 const $ = id => document.getElementById(id);
@@ -168,7 +168,8 @@ let myBaby = null;
 babyPics(1).then(b => { myBaby = b[0] || null; paintMine(); }).catch(() => {});
 const paintCred = () => casinoBalance().then(n => { $("cred").textContent = n === null ? "–" : Math.round(n).toLocaleString("en-NZ"); }).catch(() => {});
 paintCred();
-$("swapBtn").onclick = async () => {
+if(!canSwapStars()) $("swapCard").classList.add("hide");     // the star swap is just for Lauren
+else $("swapBtn").onclick = async () => {
   await openStarSwap("stars.html");
   const t = setInterval(() => { if(!document.getElementById("raffle")){ clearInterval(t); paintCred(); } }, 800);
 };

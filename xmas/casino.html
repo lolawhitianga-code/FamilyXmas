@@ -108,7 +108,7 @@
 </main>
 
 <script type="module">
-import { boot, heroFromWall, GAMES, LUCKY_LAUREN, gameUrl, randomGame, casinoLobby, esc, casinoBalance, myStarTotal, openStarSwap, babyPics, playSound } from "./app.js";
+import { boot, heroFromWall, GAMES, LUCKY_LAUREN, gameUrl, randomGame, casinoLobby, esc, casinoBalance, myStarTotal, openStarSwap, canSwapStars, babyPics, playSound } from "./app.js";
 
 if(boot("casino.html")){
 const $ = id => document.getElementById(id);
@@ -162,7 +162,8 @@ async function paintWallet(){
   casinoBalance().then(n => { $("cred").textContent = n === null ? "–" : fmt(n); }).catch(() => { $("cred").textContent = "–"; });
 }
 paintWallet();
-$("swap").addEventListener("click", async () => {
+if(!canSwapStars()) $("swap").remove();     // the star swap is just for Lauren
+else $("swap").addEventListener("click", async () => {
   await openStarSwap("casino.html");
   // the pop-up adds the credits itself; repaint once it's gone
   const t = setInterval(() => { if(!document.getElementById("raffle")){ clearInterval(t); paintWallet(); } }, 800);
