@@ -169,12 +169,11 @@ else $("swap").addEventListener("click", async () => {
   const t = setInterval(() => { if(!document.getElementById("raffle")){ clearInterval(t); paintWallet(); } }, 800);
 });
 
-// the babies are on the floor
+// a row of Guess the Baby photos (no baby mascot on the pokies — Lola, 2 Dec 2026)
 babyPics(9).then(bs => {
   if(!bs.length) return;
-  const m = bs[0]; $("mascot").innerHTML = `<img src="${m.src}" alt="Baby photo ${m.n}"><i>Spin it!</i>`; $("mascot").classList.remove("hide");
-  $("babyRow").innerHTML = `<h2 class="sec">The babies are watching 👶</h2><div class="babies">` +
-    bs.slice(1).map((b, i) => `<a href="babies.html" style="--r:${(i % 2 ? 1 : -1) * (2 + (i % 3))}deg"><img src="${b.src}" alt="Baby photo ${b.n}" loading="lazy"><i>No. ${b.n}</i></a>`).join("") +
+  $("babyRow").innerHTML = `<h2 class="sec">Guess the Baby 👶</h2><div class="babies">` +
+    bs.slice(0, 8).map((b, i) => `<a href="babies.html" style="--r:${(i % 2 ? 1 : -1) * (2 + (i % 3))}deg"><img src="${b.src}" alt="Baby photo ${b.n}" loading="lazy"><i>No. ${b.n}</i></a>`).join("") +
     `</div><p class="small" style="text-align:center;margin:0 0 6px;opacity:.85">Know who they grew up to be? <a href="babies.html" style="color:#FFD166">Guess the babies →</a></p>`;
 }).catch(() => {});
 }
