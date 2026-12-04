@@ -31,17 +31,17 @@
 .rooms .chip.new{border-style:dashed;color:var(--red);font-weight:600}
 .room h2.sec{display:flex;align-items:center;gap:6px}
 .log{min-height:30vh;padding-bottom:6px}
-.chatbar{position:fixed;left:0;right:0;z-index:41;background:rgba(255,247,234,.97);border-top:1px solid var(--line);padding:8px 12px;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.chatbar .composer{max-width:780px;margin:0 auto}
-main{padding-bottom:84px}
+/* the message box sits at the top now, right above the newest message */
+.writebox{position:sticky;top:0;z-index:20;margin:0 -16px 6px;padding:10px 16px 12px;background:rgba(255,248,239,.96);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.writebox .hint{font-size:14px;color:var(--ink-soft);margin:6px 4px 0}
 .pick .hhl{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--ink-soft);margin:12px 0 5px}
 .pick .chip{margin:0 5px 6px 0;padding:7px 12px;font-size:14px}
 .pick .chip .n{background:var(--red);color:#fff;border-radius:999px;font-size:13.5px;font-weight:700;padding:0 6px}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top slim">
   <a class="back" href="home.html">← Home</a>
   <p class="eyebrow">Talk to the family</p>
   <h1 class="wordmark">Chat</h1>
@@ -52,14 +52,14 @@ main{padding-bottom:84px}
   <div class="alertson hide" id="alerts"><span>🔔 <b>Get a buzz on your phone</b> when someone messages you, even with the app in the background.</span><button class="btn red" id="alertsOn">Turn on</button></div>
   <div class="rooms" id="rooms"></div>
   <div class="room"><h2 class="sec" id="title">Everyone</h2>
+  <div class="writebox"><form class="composer" id="form"><textarea class="in" id="text" rows="1" maxlength="1000" placeholder="Message everyone…"></textarea>
+    <button class="btn red">Send</button></form><p class="hint">Newest messages are at the top ↓</p></div>
   <div class="log" id="log"><div class="empty">Loading…</div></div></div>
-  <p class="buildstamp">build x51</p>
+  <p class="buildstamp">build x54</p>
 </main>
-<div class="chatbar" id="bar"><form class="composer" id="form"><textarea class="in" id="text" rows="1" maxlength="1000" placeholder="Message everyone…"></textarea>
-  <button class="btn red">Send</button></form></div>
 
 <script type="module">
-import { boot, me, onPeople, onChat, chatRows, chatUnread, chatSeen, chatViewing, chatBubbles, chatForm, deleteChat, dmRoom, dmOther,
+import { boot, me, onPeople, onChat, chatRows, chatUnread, chatSeen, chatSeenAt, chatViewing, chatBubbles, chatForm, deleteChat, dmRoom, dmOther,
          CHAT_ALL, dmAlertsState, askDmAlerts, households, person, pname, badge, esc, toast, openSheet, closeSheet } from "./app.js";
 
 if(boot("chat.html")){
@@ -67,9 +67,8 @@ const $ = id => document.getElementById(id);
 const want = new URLSearchParams(location.search).get("with");
 let room = want && want !== me.id ? dmRoom(me.id, want) : CHAT_ALL, painted = "";
 
-/* the message box sits just above the bottom nav, whatever height that is on this phone */
-const fit = () => { const nav = document.querySelector(".nav"); $("bar").style.bottom = (nav ? nav.offsetHeight : 58) + "px"; };
-fit(); addEventListener("resize", fit);
+/* what you'd already read when you opened each chat — anything newer gets a "New" tag */
+const since = {};
 
 const roomName = r => r === CHAT_ALL ? "👨‍👩‍👧‍👦 Everyone" : pname(dmOther(r));
 function go(r){
@@ -94,14 +93,11 @@ function paint(){
   $("text").placeholder = room === CHAT_ALL ? "Message everyone…" : `Message ${person(other).name}…`;
   const count = rows.filter(m => m.room === CHAT_ALL).length;
   $("sub").textContent = count ? `${count} message${count === 1 ? "" : "s"} in the family chat` : "Say g'day to everyone";
-  // stay at the bottom if you were already there, or it's a different chat, or you just sent one
-  const nearBottom = innerHeight + scrollY > document.body.scrollHeight - 160;
-  const mineLast = rows.filter(m => m.room === room).slice(-1)[0];
-  const jump = painted !== room || nearBottom || (mineLast && mineLast.by === me.id && Date.now() - mineLast.createdAt < 5000);
-  $("log").innerHTML = chatBubbles(room, room === CHAT_ALL);
+  // newest at the top: nothing to scroll — just remember what was unread when this chat was opened
+  if(!(room in since)) since[room] = chatSeenAt(room);
+  $("log").innerHTML = chatBubbles(room, room === CHAT_ALL, since[room]);
   painted = room;
   if(!document.hidden) chatSeen(room);
-  if(jump){ const ms = $("log").querySelectorAll(".msg"); if(ms.length) ms[ms.length - 1].scrollIntoView({ block:"end" }); }
 }
 
 $("rooms").addEventListener("click", e => {
@@ -133,6 +129,8 @@ function pickPerson(){
 }
 
 chatForm($("form"), $("text"), () => room);
+/* after sending, go back up to see it at the top */
+$("form").addEventListener("submit", () => setTimeout(() => $("title").scrollIntoView({ block:"start", behavior:"smooth" }), 250));
 /* 🔔 phone notifications for direct messages — one tap to turn on */
 const alertsCard = () => $("alerts").classList.toggle("hide", dmAlertsState() !== "ask");
 alertsCard();

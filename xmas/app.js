@@ -9,7 +9,7 @@
    ============================================================ */
 import { HOUSEHOLDS as BASE_HH, HH_COLOURS, SURNAMES } from "./people.js";
 
-export const BUILD = "x53";
+export const BUILD = "x54";
 
 /* "Bigger writing" — one switch (front page and home page) makes every page about a sixth bigger.
    Kept on this phone only, and put on before anything is drawn so pages don't jump. */
@@ -1055,6 +1055,33 @@ function paintChatBadge(){
   document.title = (n ? `(${n}) ` : "") + _title;
   try{ if(navigator.setAppBadge){ n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } }catch(e){}
   dmAlert(dms);
+  setTimeout(allAlert, 1200);
+}
+
+/* 💬 NEW IN THE FAMILY CHAT — the first time a page opens and there are messages to everyone you
+   haven't read, they pop up in a sheet, newest first. "Open the chat" or "Got it" (or tapping off
+   it) marks them read — on every phone, through the same read times as the chat — so each batch
+   pops up once per person. Not on the chat page itself, and not over another pop-up. */
+let _allPopDone = false, _allPopTries = 0;
+function allAlert(){
+  if(_allPopDone || !me || !_seenReady || !document.querySelector("nav.nav")) return;
+  if(/chat\.html$/.test(location.pathname) || _openRoom === CHAT_ALL || /traffic\.html$/.test(location.pathname)){ _allPopDone = true; return; }
+  const since = chatSeenAt(CHAT_ALL);
+  const fresh = _chat.filter(m => m.room === CHAT_ALL && m.by !== me.id && (m.createdAt || 0) > since);
+  if(!fresh.length) return;
+  // something else is on screen (location question, baby guess…): try again shortly
+  if(document.getElementById("xmas-sheet") || document.querySelector(".xmas-pop,#xmas-pop")){ if(++_allPopTries < 20) setTimeout(allAlert, 3000); return; }
+  _allPopDone = true;
+  const show = fresh.slice(-5).reverse(), more = fresh.length - show.length;
+  const sh = openSheet(`<div style="text-align:center;font-size:46px;line-height:1;margin:2px 0 4px">💬</div>
+    <h3 style="text-align:center;margin-bottom:2px">New in the family chat</h3>
+    <p class="muted" style="text-align:center;margin:0 0 12px">${fresh.length === 1 ? "1 new message" : fresh.length + " new messages"} since you were last here</p>
+    <div class="popmsgs">${show.map(m => `<div class="popmsg"><div class="from">${badge(m.by)} <b>${esc(pname(m.by))}</b><span class="tm">${esc(chatTime(m.createdAt))}</span></div><div class="tx">${esc(m.text)}</div></div>`).join("")}</div>
+    ${more ? `<p class="muted" style="text-align:center;margin:10px 0 0">…and ${more} more</p>` : ""}
+    <div class="stackacts"><a class="btn red wide" href="chat.html" id="popOpen">Open the chat →</a><button class="btn ghost wide" id="popOk">Got it</button></div>`,
+    () => chatSeen(CHAT_ALL));
+  sh.el.querySelector("#popOk").onclick = () => closeSheet();
+  sh.el.querySelector("#popOpen").onclick = () => chatSeen(CHAT_ALL);
 }
 
 /* ✉️ The big red "Sam sent you a message" bar at the top of every page. It stays until you read it
@@ -1113,14 +1140,22 @@ async function sysNotify(m){
 export const chatTime = t => { if(!t) return ""; const d = new Date(t), now = new Date();
   const tm = d.toLocaleTimeString("en-NZ", { hour:"numeric", minute:"2-digit" });
   return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString("en-NZ", { weekday:"short", day:"numeric", month:"short" }) + " " + tm; };
-/** The bubbles for one chat. names = show who sent each one (for the group). */
-export function chatBubbles(room, names){
-  const ms = _chat.filter(m => m.room === room);
+/** The day a message was sent, in plain words: "Today", "Yesterday", "Monday 21 December". */
+const chatDay = t => { const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+  return d.toDateString() === now.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : fmtLong(d); };
+/** The bubbles for one chat, NEWEST AT THE TOP (Lola, Dec 2026), with a line for each day.
+ *  names = show who sent each one (for the group). since = messages from others after this time get a "New" tag. */
+export function chatBubbles(room, names, since = Infinity){
+  const ms = _chat.filter(m => m.room === room).slice().reverse();
   if(!ms.length) return `<div class="empty">No messages yet — say g'day 👋</div>`;
-  let lastBy = null;
-  return ms.map(m => { const mine = me && m.by === me.id, showName = names && !mine && m.by !== lastBy; lastBy = m.by;
-    return `<div class="msg${mine ? " me" : ""}" data-msg="${esc(m.id)}">${showName ? `<div class="from">${badge(m.by)} ${tapName(m.by)}</div>` : ""}
-      <div class="bub">${esc(m.text)}</div><div class="at">${chatTime(m.createdAt)}</div></div>`; }).join("");
+  let day = "";
+  return ms.map((m, i) => { const mine = me && m.by === me.id, prev = ms[i - 1];
+    const d = chatDay(m.createdAt || Date.now()), newDay = d !== day; day = d;
+    const showName = names && !mine && (newDay || !prev || prev.by !== m.by);
+    const fresh = !mine && (m.createdAt || 0) > since;
+    return (newDay ? `<div class="chatday"><span>${esc(d)}</span></div>` : "") +
+      `<div class="msg${mine ? " me" : ""}${fresh ? " fresh" : ""}" data-msg="${esc(m.id)}">${showName ? `<div class="from">${badge(m.by)} ${tapName(m.by)}</div>` : ""}
+      <div class="bub">${esc(m.text)}</div><div class="at">${fresh ? `<b class="newtag">New</b> ` : ""}${chatTime(m.createdAt)}</div></div>`; }).join("");
 }
 
 /** A direct chat with this person, in a sheet over whatever page you're on. */
@@ -1128,12 +1163,13 @@ export function openDm(id){
   if(!me || id === me.id) return;
   const room = dmRoom(me.id, id), p = person(id);
   const sh = openSheet(`<div class="dmhead">${badge(id)}<h3>${esc(p.label)}</h3><a class="chip" href="chat.html?with=${encodeURIComponent(id)}">Open in Chat →</a></div>
-    <div class="dmlog" id="dmLog"></div>
-    <form class="composer insheet" id="dmForm"><textarea class="in" id="dmText" rows="1" maxlength="1000" placeholder="Message ${esc(p.name)}…"></textarea>
-    <button class="btn red" aria-label="Send">Send</button></form>`, () => { stop(); if(_openRoom === room) _openRoom = ""; });
+    <form class="composer insheet" id="dmForm" style="margin-top:12px"><textarea class="in" id="dmText" rows="1" maxlength="1000" placeholder="Message ${esc(p.name)}…"></textarea>
+    <button class="btn red" aria-label="Send">Send</button></form>
+    <div class="dmlog" id="dmLog"></div>`, () => { stop(); if(_openRoom === room) _openRoom = ""; });
   let stop = () => {};
   const q = s => sh.el.querySelector(s);
-  const paint = () => { q("#dmLog").innerHTML = chatBubbles(room, false); q("#dmLog").scrollTop = 1e9; chatSeen(room); };
+  const since = chatSeenAt(room);
+  const paint = () => { q("#dmLog").innerHTML = chatBubbles(room, false, since); q("#dmLog").scrollTop = 0; chatSeen(room); };
   _openRoom = room;
   stop = onChat(paint);
   chatForm(q("#dmForm"), q("#dmText"), room);
@@ -2235,7 +2271,7 @@ function paintShowcase(force = false){
   // for no pokies get today's app there instead. The pokie machine stays on the casino page (it spins up
   // a random game); any other app leaves it off its own page.
   const pokies = showcaseApp("pokies"), fa = canSee(pokies) ? pokies : a;
-  if(page !== fa.page || fa.id === "pokies"){
+  if((page !== fa.page || fa.id === "pokies") && page !== "chat.html"){     // not over the chat — the messages need the room
     const f = document.createElement("a");
     f.className = "pokiefloat showbit" + (fa.id === "pokies" ? " show-casino lever" : ""); f.href = fa.page; f.style.cssText = themeVars(fa);
     if(fa.id === "pokies"){ f.dataset.game = ""; f.setAttribute("aria-label", "Play a random casino game"); }
