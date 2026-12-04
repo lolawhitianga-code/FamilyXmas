@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 <title>The casino — Christmas at Bateau Bay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .floor{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#17694A,#0E3B2A 60%,#0A2B1F);border-radius:20px;padding:22px 12px 16px;
@@ -28,10 +28,10 @@
 @keyframes tw{50%{opacity:.4;filter:brightness(.7)}}
 .wallet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .wallet .w{background:rgba(0,0,0,.25);border:1px solid rgba(255,209,102,.45);border-radius:14px;padding:10px 12px;text-align:center}
-.wallet .w b{display:block;font-family:'Fraunces',serif;font-weight:900;font-size:26px;line-height:1.05;color:#FFD166}
-.wallet .w small{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.wallet .w b{display:block;font-family:var(--display);font-weight:900;font-size:26px;line-height:1.05;color:#FFD166}
+.wallet .w small{font-family:var(--body);font-size:13px;letter-spacing:.01em;text-transform:none;opacity:.85}
 .wallet .acts{grid-column:1/-1;display:flex;gap:8px}
-.wallet .acts a,.wallet .acts button{flex:1;border:0;border-radius:999px;padding:11px 8px;font:600 15px/1.2 'Outfit',system-ui,sans-serif;text-align:center;text-decoration:none;
+.wallet .acts a,.wallet .acts button{flex:1;border:0;border-radius:999px;padding:11px 8px;font:600 15px/1.2 var(--body);text-align:center;text-decoration:none;
   background:linear-gradient(180deg,#FFD166,#E2A93B);color:#2A0A0A;box-shadow:0 4px 0 #9C6C14}
 .wallet .acts .ghost{background:rgba(0,0,0,.25);color:#FFE9B0;box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.7)}
 .wallet .acts :active{transform:translateY(2px)}
@@ -44,23 +44,23 @@
   animation:bulbs 1s steps(2) infinite}
 @keyframes bulbs{50%{background-position:7px 0;opacity:.95}}
 .hero .st{font-size:34px;line-height:1}
-.hero small{display:block;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#FFD166;margin-top:6px}
-.hero h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(32px,10vw,46px);line-height:1;margin:6px 0 8px;color:#FFD166;text-shadow:0 2px 0 #9C6C14,0 0 22px rgba(255,209,102,.5)}
+.hero small{display:block;font-family:var(--body);font-size:13px;letter-spacing:.01em;text-transform:none;color:#FFD166;margin-top:6px}
+.hero h2{font-family:var(--display);font-weight:900;font-size:clamp(32px,10vw,46px);line-height:1;margin:6px 0 8px;color:#FFD166;text-shadow:0 2px 0 #9C6C14,0 0 22px rgba(255,209,102,.5)}
 .hero p{margin:0 auto 16px;max-width:30ch;font-size:15px;opacity:.95}
 .hero .mascot{position:absolute;right:10px;top:12px;width:70px;background:#fff;padding:3px 3px 14px;border-radius:3px;transform:rotate(8deg);box-shadow:0 6px 14px rgba(0,0,0,.5);animation:bob 2.4s ease-in-out infinite}
 .hero .mascot img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.hero .mascot i{position:absolute;left:0;right:0;bottom:2px;font:700 9px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
+.hero .mascot i{position:absolute;left:0;right:0;bottom:2px;font:700 12px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
 @keyframes bob{50%{transform:rotate(3deg) translateY(-4px)}}
 .spin{display:inline-block;position:relative;background:linear-gradient(180deg,#FFD166,#E2A93B);color:#2A0A0A;font-weight:700;font-size:20px;padding:15px 26px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #9C6C14,0 10px 20px -6px rgba(0,0,0,.6)}
 .spin:active{transform:translateY(3px);box-shadow:0 2px 0 #9C6C14}
 .dip{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:2px dashed #FFD166;background:rgba(0,0,0,.2);color:#FFD166;border-radius:14px;padding:14px;font-weight:600;font-size:17px;margin-bottom:6px}
-.dipmsg{text-align:center;font-size:13px;min-height:18px;margin:2px 0 4px;color:#FFE9B0}
+.dipmsg{text-align:center;font-size:15px;min-height:18px;margin:2px 0 4px;color:#FFE9B0}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
 .gt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:118px;padding:10px 11px;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;
   box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.5),0 8px 16px -8px rgba(0,0,0,.7)}
 .gt .art{position:absolute;right:-6px;top:-4px;font-size:54px;line-height:1;transform:rotate(8deg);filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
-.gt b{position:relative;font-family:'Fraunces',serif;font-size:15.5px;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.65)}
-.gt span.t{position:relative;font-size:11.5px;line-height:1.25;opacity:.88;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gt b{position:relative;font-family:var(--display);font-size:15.5px;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.65)}
+.gt span.t{position:relative;font-size:14px;line-height:1.25;opacity:.88;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.55));pointer-events:none}
 .gt > *{z-index:1}.gt .art{z-index:0}
 .gt.star{grid-column:1/-1;min-height:96px}
@@ -68,9 +68,9 @@
 .babies{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
 .babies a{flex:none;width:78px;background:#fff;padding:4px 4px 16px;border-radius:3px;position:relative;scroll-snap-align:start;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(var(--r))}
 .babies img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.babies i{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 9.5px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
+.babies i{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 12.5px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
 .lobby{display:block;text-align:center;margin:14px 0 4px;color:#FFD166;font-weight:600}
-.note{text-align:center;font-size:13.5px;margin:14px 6px 0;color:var(--ink-soft)}
+.note{text-align:center;font-size:15.5px;margin:14px 6px 0;color:var(--ink-soft)}
 </style>
 </head>
 <body>

@@ -9,7 +9,16 @@
    ============================================================ */
 import { HOUSEHOLDS as BASE_HH, HH_COLOURS, SURNAMES } from "./people.js";
 
-export const BUILD = "x51";
+export const BUILD = "x53";
+
+/* "Bigger writing" — one switch (front page and home page) makes every page about a sixth bigger.
+   Kept on this phone only, and put on before anything is drawn so pages don't jump. */
+export const bigText = () => { try{ return localStorage.getItem("xmas_big") === "1"; }catch(e){ return false; } };
+export function setBigText(on){
+  try{ localStorage.setItem("xmas_big", on ? "1" : "0"); }catch(e){}
+  document.documentElement.classList.toggle("bigtext", !!on);
+}
+if(bigText()) document.documentElement.classList.add("bigtext");
 
 export const FIREBASE = {
   apiKey: "AIzaSyB1NnJlvpL_dv7aPrAeFGtl5MM1oSa1YPk",
@@ -505,11 +514,11 @@ function _css(){
  100%{transform:translate3d(var(--dx),112vh,0) rotate(var(--rot)) scale(1);opacity:0}}
 #xmas-pop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:99999;
  pointer-events:none;text-align:center;animation:xmas-pop 2.1s cubic-bezier(.2,1.3,.4,1) both}
-#xmas-pop .n{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(54px,17vw,92px);
+#xmas-pop .n{font-family:var(--display);font-weight:900;font-size:clamp(54px,17vw,92px);
  line-height:.9;color:#FFD166;text-shadow:0 0 34px rgba(255,193,71,.75),0 4px 14px rgba(60,32,0,.5);display:block}
-#xmas-pop .l{font-family:'Outfit',system-ui,sans-serif;font-weight:600;font-size:19px;color:#fff;
+#xmas-pop .l{font-family:var(--body);font-weight:600;font-size:19px;color:#fff;
  text-shadow:0 2px 12px rgba(43,27,20,.85);margin-top:4px;display:block}
-#xmas-pop .s{font-family:'DM Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.16em;
+#xmas-pop .s{font-family:var(--body);font-size:11.5px;letter-spacing:.16em;
  text-transform:uppercase;color:rgba(255,255,255,.85);text-shadow:0 2px 10px rgba(43,27,20,.85);margin-top:6px;display:block}
 #xmas-pop .bpol{display:block;width:118px;margin:10px auto 0;background:#fff;padding:5px 5px 22px;border-radius:4px;position:relative;
  box-shadow:0 10px 24px rgba(43,27,20,.45);transform:rotate(-4deg)}
@@ -788,22 +797,22 @@ function winCSS(){
 .winpop .box{position:relative;z-index:1;width:100%;max-width:400px;max-height:92vh;overflow:auto;text-align:center;color:#fff;border-radius:20px;padding:0 18px 18px;
  background:linear-gradient(160deg,#7A1E1A,#4B0F2E 55%,#2A0A3A);box-shadow:0 0 0 3px #FFD166,0 0 0 5px #9C6C14,0 0 40px rgba(255,209,102,.5);animation:rf-pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes rf-pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
-.winpop .tape{margin:0 -18px 14px;padding:8px 10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;font-weight:500;color:#2A0A0A;
+.winpop .tape{margin:0 -18px 14px;padding:8px 10px;font-family:var(--body);font-size:11px;letter-spacing:.2em;font-weight:500;color:#2A0A0A;
  background:repeating-linear-gradient(-45deg,#FFD166 0 14px,#E2A93B 14px 28px)}
 .winpop .big{font-size:50px;line-height:1;margin:4px 0}
-.winpop h3{font-family:'Fraunces',serif;font-weight:900;font-size:24px;line-height:1.15;margin:4px 0 2px;color:#FFD166}
-.winpop .amt{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(54px,18vw,72px);line-height:1;margin:6px 0 8px;color:#FFD166;
+.winpop h3{font-family:var(--display);font-weight:900;font-size:24px;line-height:1.15;margin:4px 0 2px;color:#FFD166}
+.winpop .amt{font-family:var(--display);font-weight:900;font-size:clamp(54px,18vw,72px);line-height:1;margin:6px 0 8px;color:#FFD166;
  text-shadow:0 3px 0 #9C6C14,0 0 26px rgba(255,209,102,.6);animation:rf-glow 1.2s ease-in-out infinite alternate}
 @keyframes rf-glow{to{text-shadow:0 3px 0 #9C6C14,0 0 40px rgba(255,209,102,.95)}}
 .winpop p{margin:0 auto 8px;max-width:30ch;font-size:15px;opacity:.95}
-.winpop .bal{display:inline-block;font-family:'DM Mono',monospace;font-size:13px;background:rgba(0,0,0,.28);border:1px solid rgba(255,209,102,.5);border-radius:999px;padding:6px 12px;margin:2px 0 14px;color:#FFE9B0}
+.winpop .bal{display:inline-block;font-family:var(--body);font-size:13px;background:rgba(0,0,0,.28);border:1px solid rgba(255,209,102,.5);border-radius:999px;padding:6px 12px;margin:2px 0 14px;color:#FFE9B0}
 .winpop .go{display:block;width:100%;border:0;background:linear-gradient(180deg,#FFD166,#E2A93B);color:#2A0A0A;font-family:inherit;font-weight:700;font-size:22px;line-height:1.2;padding:18px 20px;border-radius:999px;text-decoration:none;
  box-shadow:0 5px 0 #9C6C14,0 12px 22px -6px rgba(0,0,0,.6)}
 .winpop .go:active{transform:translateY(3px);box-shadow:0 2px 0 #9C6C14}
 .winpop .go.sm{font-size:16.5px;padding:13px 14px;margin-top:10px}
 .winpop .go small{display:block;font-size:12.5px;font-weight:600;opacity:.75}
 .winpop .later{display:block;margin:14px auto 0;background:none;border:0;color:#FFE9B0;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
-.winpop .deal{max-width:none;font-family:'DM Mono',monospace;font-size:12px;color:#FFE9B0;margin:0 0 6px}
+.winpop .deal{max-width:none;font-family:var(--body);font-size:12px;color:#FFE9B0;margin:0 0 6px}
 .winpop .deal s{opacity:.6}
 .winpop .babies{display:flex;justify-content:center;gap:8px;margin:2px 0 10px;min-height:0}
 .winpop .bpol{display:block;width:84px;background:#fff;padding:4px 4px 17px;border-radius:3px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.5);animation:rf-pop .6s cubic-bezier(.2,1.5,.4,1) both}
@@ -1238,10 +1247,10 @@ function popupCSS(){
 #kfile .box{width:100%;max-width:400px;max-height:92vh;overflow:auto;background:#FFFDF6;border-radius:18px;border:3px solid #D8352A;
  box-shadow:0 24px 60px -18px rgba(0,0,0,.7);padding:0 16px 16px;animation:kf-pop .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes kf-pop{from{transform:scale(.8) rotate(-2deg)}}
-#kfile .tape{margin:0 -16px 12px;padding:7px 10px;text-align:center;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.18em;font-weight:500;
+#kfile .tape{margin:0 -16px 12px;padding:7px 10px;text-align:center;font-family:var(--body);font-size:10.5px;letter-spacing:.18em;font-weight:500;
  color:#12303B;background:repeating-linear-gradient(-45deg,#F2B33D 0 14px,#12303B 14px 16px,#F2B33D 16px 30px)}
 #kfile .tape span{background:#F2B33D;padding:2px 8px;border-radius:4px}
-#kfile h3{font-family:'Fraunces',serif;font-weight:900;font-size:23px;line-height:1.1;margin:0 0 4px;color:#D8352A}
+#kfile h3{font-family:var(--display);font-weight:900;font-size:23px;line-height:1.1;margin:0 0 4px;color:#D8352A}
 #kfile p{margin:0 0 8px;font-size:14px;color:#3E5A63}
 #kfile .anon{font-size:12px;background:#EEF7F2;border:1px solid #B5DDC5;border-radius:10px;padding:7px 9px;color:#1F5A45}
 #kfile .sev{display:flex;flex-wrap:wrap;gap:6px}
@@ -1314,7 +1323,7 @@ export const SOS = { counsellor:["🛋️", "a counsellor"], drink:["🍷", "a d
 export const SOS_FOR = 3 * 3600000;
 export function needHelp(){
   if(!me) return;
-  const sh = openSheet(`<h3 style="font-family:'Fraunces',serif;font-weight:900;font-size:24px;margin:4px 0 2px;color:var(--red)">🆘 What do you need, ASAP?</h3>
+  const sh = openSheet(`<h3 style="font-family:var(--display);font-weight:900;font-size:24px;margin:4px 0 2px;color:var(--red)">🆘 What do you need, ASAP?</h3>
     <p class="small muted" style="margin:0 0 12px">Sends a flare to the family with your name on it. Someone will be along shortly (probably).</p>
     <div style="display:grid;gap:8px">
       <button class="btn wide" data-sos="counsellor" style="font-size:17px;padding:14px">🛋️ A counsellor</button>
@@ -1597,13 +1606,13 @@ export function installCard(parent, dark = false){
     // the front page doesn't load app.css, so give the "how to" sheet its own look there
     if(!document.querySelector('link[href*="app.css"]')) st.textContent += `
 #xmas-scrim{position:fixed;inset:0;background:rgba(18,48,59,.45);z-index:70}
-#xmas-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#FFF7EA;color:#12303B;text-align:left;font-family:'Outfit',system-ui,sans-serif;font-size:16px;line-height:1.45;
+#xmas-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#FFF7EA;color:#12303B;text-align:left;font-family:var(--body);font-size:16px;line-height:1.45;
  border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -12px 40px -10px rgba(18,48,59,.45)}
 #xmas-sheet *{box-sizing:border-box}
-#xmas-sheet h3{font-family:'Fraunces',serif;font-weight:700;font-size:22px;margin:4px 0 6px;color:#12303B}
+#xmas-sheet h3{font-family:var(--display);font-weight:700;font-size:22px;margin:4px 0 6px;color:#12303B}
 #xmas-sheet .grab{width:44px;height:5px;border-radius:5px;background:#EAD9BC;margin:0 auto 10px}
 #xmas-sheet .acts{display:flex;gap:10px;margin-top:16px} #xmas-sheet .acts .btn{flex:1}
-#xmas-sheet .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:11px 16px;font:600 15px 'Outfit',system-ui,sans-serif;background:#12303B;color:#FFF7EA;text-decoration:none}
+#xmas-sheet .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:11px 16px;font:600 15px var(--body);background:#12303B;color:#FFF7EA;text-decoration:none}
 #xmas-sheet .btn.ghost{background:transparent;color:#12303B;border:1.5px solid #EAD9BC} #xmas-sheet .btn.wide{width:100%}
 #xmas-sheet .banner{background:#FFF1D0;border:1px solid #F2B33D;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
 #xmas-sheet .muted{color:#3E5A63;opacity:.8} #xmas-sheet .small{font-size:13px}
@@ -1716,8 +1725,8 @@ const geoAllowed = cc => !cc || GEO_OK.includes(cc) || localStorage.getItem(GEO_
 function blockScreen(cc){
   if(document.getElementById("geoBlock")) return;
   const d = document.createElement("div"); d.id = "geoBlock";
-  d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#12303B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:Outfit,system-ui,sans-serif";
-  d.innerHTML = `<div style="font-size:54px">🎄</div><h1 style="font-family:Fraunces,serif;margin:10px 0 8px">Not available here</h1>
+  d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#1C2541;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Atkinson Hyperlegible',system-ui,sans-serif";
+  d.innerHTML = `<div style="font-size:54px">🎄</div><h1 style="font-family:Fredoka,sans-serif;margin:10px 0 8px">Not available here</h1>
     <p style="max-width:320px;opacity:.85;line-height:1.45">This is a private family site, only open in Australia and New Zealand.</p>
     <p style="max-width:320px;opacity:.6;font-size:13px">Family and overseas or on a VPN? Ask an organiser to let this phone in.</p>
     <button id="geoPin" style="margin-top:14px;border:0;border-radius:999px;padding:10px 18px;background:#F2B33D;color:#12303B;font-weight:700">Organiser PIN</button>`;
@@ -2131,38 +2140,33 @@ function showCSS(){
   if(document.getElementById("xmas-pokie-css")) return;
   const st = document.createElement("style"); st.id = "xmas-pokie-css";
   st.textContent = `
-.pokiebar{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--sb-ink,#FFE9B0);position:relative;overflow:hidden;
- background:var(--sb-bg,linear-gradient(100deg,#0E3B2A,#14583C 55%,#7A1E1A));border-radius:16px;padding:12px 14px;margin:0 0 16px;
- box-shadow:0 0 0 2px var(--sb-ring,#E2A93B), 0 10px 26px -12px rgba(60,10,60,.7)}
-.pokiebar::before{content:'';position:absolute;inset:3px;border-radius:13px;pointer-events:none;
- background:radial-gradient(circle,var(--sb-hi,#FFD166) 1.6px,transparent 2.2px) 0 0/14px 14px;opacity:.55;
- -webkit-mask:linear-gradient(#000 0 0) top/100% 4px no-repeat,linear-gradient(#000 0 0) bottom/100% 4px no-repeat;
-         mask:linear-gradient(#000 0 0) top/100% 4px no-repeat,linear-gradient(#000 0 0) bottom/100% 4px no-repeat;
- animation:xmas-bulbs 1s steps(2) infinite}
-@keyframes xmas-bulbs{50%{background-position:7px 0;opacity:.95}}
-.pokiebar .reels{display:flex;gap:3px;flex:none;background:#0E0818;border-radius:9px;padding:5px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.pokiebar .reel{width:26px;height:30px;overflow:hidden;background:#FFF8E6;border-radius:5px;position:relative}
-.pokiebar .reel span{display:flex;flex-direction:column;font-size:19px;line-height:30px;text-align:center;animation:xmas-spin var(--d,1.4s) cubic-bezier(.5,0,.5,1) infinite}
-@keyframes xmas-spin{0%{transform:translateY(0)}100%{transform:translateY(-240px)}}
+.pokiebar{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--sb-ink,#FFE9B0);position:relative;overflow:hidden;
+ background:var(--sb-bg,linear-gradient(100deg,#0E3B2A,#14583C 55%,#7A1E1A));border-radius:22px;padding:14px 14px 14px 16px;margin:6px 0 16px;
+ box-shadow:0 10px 26px -14px rgba(28,37,65,.6);-webkit-tap-highlight-color:transparent}
+.pokiebar:active{transform:scale(.985)}
+.pokiebar .reels{display:flex;gap:3px;flex:none;background:rgba(0,0,0,.35);border-radius:12px;padding:5px}
+.pokiebar .reel{width:28px;height:34px;overflow:hidden;background:#FFF8E6;border-radius:7px;position:relative}
+.pokiebar .reel span{display:flex;flex-direction:column;font-size:21px;line-height:34px;text-align:center;animation:xmas-spin var(--d,1.4s) cubic-bezier(.5,0,.5,1) 3 forwards}
+@keyframes xmas-spin{0%{transform:translateY(0)}100%{transform:translateY(-272px)}}
 .pokiebar .tx{flex:1;min-width:0}
-.pokiebar .tx small{display:block;font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sb-hi,#FFD166);opacity:.85}
-.pokiebar .tx b{display:block;font-family:'Fraunces',serif;font-weight:900;font-size:17px;line-height:1.15;color:#fff;margin-top:2px}
-.pokiebar .tx em{display:block;font-style:normal;font-size:12.5px;opacity:.8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pokiebar .go{flex:none;background:var(--sb-go,#E2A93B);color:var(--sb-goink,#12303B);font-weight:700;border-radius:999px;padding:8px 13px;font-size:13px;box-shadow:0 3px 0 var(--sb-gosh,#9C6C14)}
-.pokiefloat{position:fixed;right:17px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:44;width:54px;height:60px;border:0;padding:0;
- border-radius:14px 14px 10px 10px;background:var(--sb-fl,linear-gradient(180deg,#D8352A,#8E1F18));box-shadow:0 0 0 2px var(--sb-ring,#E2A93B),0 10px 22px -8px rgba(80,20,10,.75);
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;animation:xmas-wobble 6s ease-in-out infinite}
-.pokiefloat.lever::after{content:'';position:absolute;left:-7px;top:12px;width:5px;height:24px;border-radius:3px;background:#3E5A63;box-shadow:0 -6px 0 3px #E2A93B}
-.pokiefloat .win{display:flex;gap:2px;background:#0E0818;border-radius:6px;padding:3px}
-.pokiefloat .win i{width:13px;height:18px;overflow:hidden;background:#FFF8E6;border-radius:3px;font-style:normal}
-.pokiefloat .win i span{display:flex;flex-direction:column;font-size:11px;line-height:18px;text-align:center;animation:xmas-spin2 var(--d,1s) linear infinite}
-.pokiefloat .pic{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;display:block}
-@keyframes xmas-spin2{100%{transform:translateY(-144px)}}
-.pokiefloat .lbl{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:.14em;color:var(--sb-ink,#FFE9B0);font-weight:500}
-@keyframes xmas-wobble{0%,90%,100%{transform:rotate(0)}92%{transform:rotate(-6deg)}94%{transform:rotate(5deg)}96%{transform:rotate(-3deg)}}
-.nav .pokienav{color:var(--sb-nav,#D8352A);font-weight:600}
-.nav .pokienav b{animation:xmas-wobble 4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.pokiebar .reel span,.pokiefloat .win i span,.pokiefloat,.nav .pokienav b,.pokiebar::before{animation:none !important}}`;
+.pokiebar .tx small{display:block;font-family:var(--body);font-weight:700;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--sb-hi,#FFD166)}
+.pokiebar .tx b{display:block;font-family:var(--display);font-weight:600;font-size:20px;line-height:1.15;color:#fff;margin-top:1px}
+.pokiebar .tx em{display:block;font-style:normal;font-size:14.5px;opacity:.88;margin-top:2px;line-height:1.3;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pokiebar .go{flex:none;background:var(--sb-go,#E2A93B);color:var(--sb-goink,#12303B);font-weight:700;border-radius:999px;padding:11px 15px;font-size:15.5px;box-shadow:0 3px 0 var(--sb-gosh,#9C6C14)}
+@media (max-width:440px){.pokiebar .reels{display:none}}
+.pokiefloat{position:fixed;right:15px;bottom:calc(176px + env(safe-area-inset-bottom));z-index:44;width:60px;height:64px;border:0;padding:0;
+ border-radius:18px;background:var(--sb-fl,linear-gradient(180deg,#D8352A,#8E1F18));box-shadow:0 0 0 3px #fff,0 12px 24px -8px rgba(28,37,65,.55);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pokiefloat:active{transform:scale(.95)}
+.pokiefloat .win{display:flex;gap:2px;background:rgba(0,0,0,.4);border-radius:7px;padding:3px}
+.pokiefloat .win i{width:14px;height:19px;overflow:hidden;background:#FFF8E6;border-radius:4px;font-style:normal}
+.pokiefloat .win i span{display:flex;flex-direction:column;font-size:12px;line-height:19px;text-align:center;animation:xmas-spin2 var(--d,1s) linear 4 forwards}
+.pokiefloat .pic{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;display:block}
+@keyframes xmas-spin2{100%{transform:translateY(-152px)}}
+.pokiefloat .lbl{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--sb-ink,#FFE9B0)}
+.nav .pokienav{color:var(--sb-nav,#D8352A)}
+@media (prefers-reduced-motion:reduce){.pokiebar .reel span,.pokiefloat .win i span{animation:none !important}}`;
   document.head.appendChild(st);
 }
 const themeVars = a => Object.entries(SHOW_THEMES[a.theme] || SHOW_THEMES.casino).map(([k, v]) => `--sb-${k}:${v}`).join(";");
@@ -2206,8 +2210,8 @@ function paintShowcase(force = false){
   if(!a){ watchDropzones(); return; }
   showCSS();
   const own = page === a.page;
-  // the nav slot
-  if(nav){
+  // the nav slot — retired in the 2026 redesign: six plain buttons are easier to read than seven
+  if(nav && false){
     const n = document.createElement("a");
     n.className = "pokienav showbit" + (a.id === "pokies" ? " show-casino" : ""); n.href = a.page; n.style.cssText = themeVars(a);
     if(a.id === "pokies") n.dataset.game = "";
@@ -2216,14 +2220,14 @@ function paintShowcase(force = false){
     nav.appendChild(n);
   }
   const main = document.querySelector("main");
-  if(main && !own && page !== "chat.html"){     // not on Chat — the messages get the room
+  const slot = document.getElementById("showSlot");
+  if(slot && !own){                              // home page: one strip, in its own place
+    slot.appendChild(a.id === "pokies" ? showBar(a, "🎰 The family machine", LUCKY_LAUREN) : showBar(a, `${a.icon} Today's pick`));
+  }
+  else if(main && !own && page !== "chat.html"){     // not on Chat — the messages get the room
     const pick = () => a.leads[Math.floor(Math.random() * a.leads.length)];
     // the headline strip up top (for the pokies: the family machine); a second one at the bottom
-    const top = a.id === "pokies" ? showBar(a, "🎰 The family machine", LUCKY_LAUREN) : showBar(a, `${a.icon} Today's pick`), first = main.firstElementChild;
-    // things marked keep-top (Kay's upload box) stay above the strip
-    let after = null; for(const el of main.children){ if(el.classList.contains("keep-top")) after = el; else break; }
-    if(after) after.after(top);
-    else if(first && parseFloat(getComputedStyle(first).marginTop) < 0) first.after(top); else main.prepend(top);
+    // just the one strip now, at the bottom of the page — less in the way of what you came for
     const stamp = main.querySelector(".buildstamp"), low = showBar(a, pick());
     if(stamp) main.insertBefore(low, stamp); else main.appendChild(low);
   }
@@ -2344,7 +2348,7 @@ export function randomShot(extra = []){
 /** Header photo: one of the family photos straight away; photos from the wall join the draw once they've loaded. */
 export function heroFromWall(sel = ".top"){
   const el = document.querySelector(sel); if(!el) return;
-  const show = s => { el.style.setProperty("--hero", `url("${s.src}")`); el.style.setProperty("--hero-y", s.y || shotY(s.src, el.offsetWidth, el.offsetHeight)); el.classList.add("photo"); };
+  const show = s => { el.style.setProperty("--hero", `url("${s.src}")`); el.style.setProperty("--hero-y", s.y || shotY(s.src, 80, 80)); el.classList.add("photo"); };
   show(randomShot());
   let joined = false;
   col("wall").subscribe(rows => {

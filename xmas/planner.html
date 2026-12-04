@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,37 +15,37 @@
 <title>Day by day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .day{scroll-margin-top:12px}
 .day.now{border:2px solid var(--red)}
-.day h3{font-family:'Fraunces',serif;font-size:21px;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.day h3 .fest{font-size:14px;font-family:'Outfit',sans-serif;font-weight:600;color:var(--red)}
-.day h3 .cnt{margin-left:auto;font-family:'DM Mono',monospace;font-size:11px;font-weight:400;color:var(--ink-soft);letter-spacing:.06em}
+.day h3{font-family:var(--display);font-size:21px;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.day h3 .fest{font-size:14px;font-family:var(--body);font-weight:600;color:var(--red)}
+.day h3 .cnt{margin-left:auto;font-family:var(--body);font-size:13.5px;font-weight:400;color:var(--ink-soft);letter-spacing:.06em}
 .slot{border-top:1px dashed var(--line);padding:9px 0 4px;margin-top:9px}
-.slot .sh{display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.slot .sh{display:flex;align-items:center;gap:8px;font-family:var(--body);font-weight:700;font-size:16px;letter-spacing:0;color:var(--red)}
 .slot .sh span:first-child{font-size:16px}
-.slot .sh .plus{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;color:var(--red)}
+.slot .sh .plus{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;color:var(--red)}
 .item{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 2px;border-bottom:1px solid #F4EAD8;font:inherit;color:inherit}
 .item:last-child{border-bottom:0}
 .item .tx{display:flex;gap:8px;align-items:baseline}
-.item .tm{font-family:'DM Mono',monospace;font-size:12.5px;color:var(--ink-soft);flex:none}
-.item .by{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);margin-top:3px}
-.item .chip{font-size:12px;padding:2px 9px;margin-top:4px}
-.none{font-size:13px;opacity:.6;padding:4px 2px}
-.also{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+.item .tm{font-family:var(--body);font-size:14.5px;color:var(--ink-soft);flex:none}
+.item .by{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--ink-soft);margin-top:3px}
+.item .chip{font-size:14px;padding:2px 9px;margin-top:4px}
+.none{font-size:15px;opacity:.6;padding:4px 2px}
+.also{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-soft)}
 .also a{display:block;padding:3px 0;text-decoration:none}
 .also a span{opacity:.7}
 .sel{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;font-size:16px}
 .slots{display:flex;gap:7px}
-.slots button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 4px;font-size:13px;line-height:1.25}
+.slots button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 4px;font-size:15px;line-height:1.25}
 .slots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .slots button b{display:block;font-size:18px;font-weight:400}
 .planlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.planlinks a{background:linear-gradient(160deg,#FFF3F0,#FFE1DC);border:1px solid #F3B9B2;border-radius:14px;padding:10px 4px 9px;text-align:center;text-decoration:none;box-shadow:0 1px 0 rgba(18,48,59,.06)}
-.planlinks a b{display:block;font-size:24px;line-height:1.1;font-weight:400}
-.planlinks a span{display:block;font-size:12.5px;font-weight:500;margin-top:4px;line-height:1.2}
+.planlinks a{background:#fff;border:1px solid #F1E3CD;border-radius:20px;padding:14px 4px 12px;box-shadow:var(--shadow) !important;text-align:center;text-decoration:none;box-shadow:0 1px 0 rgba(18,48,59,.06)}
+.planlinks a b{display:block;font-size:30px;line-height:1.1;font-weight:400}
+.planlinks a span{display:block;font-size:16.5px;font-weight:700;margin-top:4px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -63,7 +63,7 @@
     <a href="shopping.html"><b>🛒</b><span>Shopping &amp; esky</span></a>
   </nav>
   <div class="card hide" id="itin" style="border-left:5px solid var(--gold)">
-    <b style="font-family:'Fraunces',serif;font-size:18px" id="itinTitle">The family itinerary</b>
+    <b style="font-family:var(--display);font-size:18px" id="itinTitle">The family itinerary</b>
     <p class="small muted" style="margin:4px 0 10px" id="itinText">Load the Townsend Family Christmas itinerary (23–28 Dec) in one go: the day-by-day plan, the competitions, the dinners and the bring-list. After that anyone can change any of it.</p>
     <button class="btn green wide" id="itinGo">Load the itinerary</button>
   </div>

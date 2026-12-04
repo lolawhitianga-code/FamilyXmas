@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,39 +15,39 @@
 <title>Who's coming</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .strip{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .col{flex:1 0 46px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
-.col .cnt{font-family:'Fraunces',serif;font-weight:900;font-size:17px;line-height:1}
+.col .cnt{font-family:var(--display);font-weight:900;font-size:17px;line-height:1}
 .col .bar{width:22px;height:70px;display:flex;align-items:flex-end;background:var(--sand-deep);border-radius:6px;overflow:hidden}
 .col .bar i{display:block;width:100%;background:var(--sea);border-radius:6px 6px 0 0;min-height:2px}
-.col .dt{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);line-height:1.2}
-.col .dt b{display:block;font-size:13px;color:var(--ink);font-family:'Fraunces',serif}
+.col .dt{font-family:var(--body);font-size:12.5px;letter-spacing:.06em;text-transform:none;color:var(--ink-soft);line-height:1.2}
+.col .dt b{display:block;font-size:15px;color:var(--ink);font-family:var(--display)}
 .col.today{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .col.xm .bar i{background:var(--red)}
 .col.on{background:var(--ink);border-color:var(--ink)}
 .col.on .cnt,.col.on .dt b{color:#fff} .col.on .dt{color:rgba(255,255,255,.75)}
 .col.on .bar{background:rgba(255,255,255,.2)}
-.filt{font-size:13px;margin:6px 2px 12px;color:var(--ink-soft)}
+.filt{font-size:15px;margin:6px 2px 12px;color:var(--ink-soft)}
 .fam{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
 .fam .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fam h3{font-family:'Fraunces',serif;font-size:18px;margin:0;flex:1;min-width:0}
+.fam h3{font-family:var(--display);font-size:18px;margin:0;flex:1;min-width:0}
 .fam .chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
-.fam .chip{font-size:13.5px}
+.fam .chip{font-size:15.5px}
 .fam .dates{font-size:14px;margin:4px 0}
-.fam .dates .mono{font-size:12.5px}
+.fam .dates .mono{font-size:14.5px}
 .fam .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-.fam .note{font-size:13.5px;margin:8px 0 0;color:var(--ink-soft)}
-.surname{font-family:"Fraunces",serif;font-size:20px;margin:22px 0 8px 2px;color:var(--ink)}
+.fam .note{font-size:15.5px;margin:8px 0 0;color:var(--ink-soft)}
+.surname{font-family:var(--display);font-size:20px;margin:22px 0 8px 2px;color:var(--ink)}
 #list > .surname:first-child{margin-top:4px}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
 .opts button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;font-size:15px}
 .opts button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sum{text-align:center;font-size:15px}
-.sum b{font-family:'Fraunces',serif;font-size:20px}
+.sum b{font-family:var(--display);font-size:20px}
 </style>
 </head>
 <body>

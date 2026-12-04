@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,18 +15,18 @@
 <title>Family tree · Christmas at Bateau Bay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .tog{display:flex;gap:8px;margin-bottom:12px}
 .tog .chip{flex:1;justify-content:center;padding:9px 6px;font-weight:600}
 .next{background:linear-gradient(160deg,#F1FAF4,#DDF2E5);border-color:#B5DDC5}
-.next b.big{display:block;font-family:'Fraunces',serif;font-size:21px;margin:2px 0 4px}
+.next b.big{display:block;font-family:var(--display);font-size:21px;margin:2px 0 4px}
 .next .acts2{display:flex;gap:8px;margin-top:10px}
 .next .acts2 .btn{flex:1}
 /* the tree: each oldest couple gets a card, kids hang off a line underneath */
 .ft{overflow-x:auto}
-.ft h3{font-family:'Fraunces',serif;font-size:17px;margin:0 0 6px}
+.ft h3{font-family:var(--display);font-size:17px;margin:0 0 6px}
 .ft ul{list-style:none;margin:0;padding:0 0 0 12px}
 .ft > ul{padding-left:0}
 .ft li{position:relative;padding:5px 0 0 14px}
@@ -35,25 +35,25 @@
 .ft ul ul > li:last-child::before{bottom:auto;height:23px}
 .ft ul ul > li::after{content:'';position:absolute;left:0;top:23px;width:11px;border-top:2px solid #CFE3D6}
 .unit{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.unit .h{color:var(--red);font-size:13px}
+.unit .h{color:var(--red);font-size:15px}
 .pp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;
   padding:6px 11px;font-size:14.5px;min-height:36px;white-space:nowrap}
 .pp.me{border:2px solid var(--ink);font-weight:700}
 .pp.gone{background:#F2EEE7;color:#6B6459;border-style:dashed}
-.pp.ref{opacity:.65;font-size:13px}
-.gen{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);opacity:.75;margin-left:4px}
+.pp.ref{opacity:.65;font-size:15px}
+.gen{font-family:var(--body);font-size:12.5px;letter-spacing:.01em;text-transform:none;color:var(--ink-soft);opacity:.75;margin-left:4px}
 .tray{display:flex;flex-wrap:wrap;gap:6px}
 .lrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line);font-size:14.5px}
 .lrow:first-child{border-top:0}
 .lrow .nm{flex:1}
-.lrow .pt{font-family:'DM Mono',monospace;font-size:13px}
+.lrow .pt{font-family:var(--body);font-size:15px}
 .relbox{background:#FFF8E6;border:1px solid #E9CF8A;border-radius:12px;padding:9px 12px;margin:6px 0 4px;font-size:15px}
 .newp{background:#fff;border:1.5px dashed var(--line);border-radius:12px;padding:6px 10px 10px;margin-top:6px}
 .sx{display:flex;gap:6px;margin-top:2px}
 .sx .chip{padding:7px 13px;font-size:14px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}
 .chk input{width:20px;height:20px}
-.kids{font-size:13.5px;color:var(--ink-soft);margin-top:10px}
+.kids{font-size:15.5px;color:var(--ink-soft);margin-top:10px}
 /* the forest: one Christmas tree per mum & dad */
 .vtog{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px;gap:8px}
 .vtog .chip{padding:6px 10px;margin-left:4px}
@@ -72,32 +72,32 @@
 .xt-in{position:relative;width:100%;min-height:470px;background:url(xmastree.webp) center bottom/100% 100% no-repeat;
   display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:0 2% 9%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 .tier{display:flex;flex-direction:column;align-items:center;gap:3px}
-.tier .lbl{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#FFE08A;text-shadow:0 1px 4px #000,0 0 8px #000}
+.tier .lbl{font-family:var(--body);font-size:12.5px;letter-spacing:.01em;text-transform:none;color:#FFE08A;text-shadow:0 1px 4px #000,0 0 8px #000}
 .tier .row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 4px;width:100%}
 .bb{flex:none;display:inline-flex;align-items:center;gap:1px;background:rgba(255,253,245,.95);border:2.5px solid var(--c,#D8352A);border-radius:999px;
-  padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.4);font-size:12.5px;line-height:1.2;max-width:100%}
-.bb button{border:0;background:none;padding:3px 3px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+  padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.4);font-size:14.5px;line-height:1.2;max-width:100%}
+.bb button{border:0;background:none;padding:3px 3px;font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap}
 .bb button.gone{color:#7A7064;font-weight:500}
 .bb button.me{text-decoration:underline;text-decoration-thickness:2px}
-.bb i{font-style:normal;color:var(--red);font-size:10px}
-.bb .go{font-size:13px;padding:2px 2px 2px 4px}
+.bb i{font-style:normal;color:var(--red);font-size:12.5px}
+.bb .go{font-size:15px;padding:2px 2px 2px 4px}
 .topper{margin-top:-4px}
 .topper .bb{background:linear-gradient(180deg,#FFE9A8,#F2B33D);border-color:#FFF4C9;padding:2px 6px;font-size:14px}
 .topper .bb button{font-size:14.5px;font-weight:700}
-.xt-name{color:#fff;font-family:'Fraunces',serif;font-weight:700;font-size:17px;text-align:center;margin-top:8px;text-shadow:0 1px 6px #000}
-.xt-sum{color:rgba(255,255,255,.75);font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;text-align:center}
-.xt-more{font-size:11px;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:2px 8px}
+.xt-name{color:#fff;font-family:var(--display);font-weight:700;font-size:17px;text-align:center;margin-top:8px;text-shadow:0 1px 6px #000}
+.xt-sum{color:rgba(255,255,255,.75);font-family:var(--body);font-size:13px;letter-spacing:.01em;text-transform:none;text-align:center}
+.xt-more{font-size:13.5px;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:2px 8px}
 .xt-empty{color:#fff;text-align:center;font-size:14px;background:rgba(0,0,0,.45);border-radius:12px;padding:10px;max-width:80%}
 /* quiz */
 .qz{text-align:center;padding:18px 14px}
-.qz .q{font-family:'Fraunces',serif;font-weight:700;font-size:22px;line-height:1.25;margin:4px 0 14px}
+.qz .q{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.25;margin:4px 0 14px}
 .qz .opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qz .opts2 button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-size:15.5px;font-weight:500;min-height:52px}
 .qz .opts2 button.right{background:var(--green);border-color:var(--green);color:#fff}
 .qz .opts2 button.wrong{background:var(--red);border-color:var(--red);color:#fff}
 .qz .say{margin:14px 0 0;font-size:15px;min-height:22px}
-.qz .streak{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--ink-soft);margin-top:10px}
-.big2{font-family:'Fraunces',serif;font-weight:700;font-size:21px;line-height:1.3;margin:4px 0}
+.qz .streak{font-family:var(--body);font-size:14px;letter-spacing:.01em;color:var(--ink-soft);margin-top:10px}
+.big2{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.3;margin:4px 0}
 </style>
 </head>
 <body>

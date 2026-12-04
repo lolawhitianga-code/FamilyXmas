@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -24,102 +24,154 @@
 <title>Family Xmas 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
-.logo{display:block;width:min(88%,330px);margin:0 auto 4px}
-.logo img{display:block;width:100%;height:auto;opacity:.4;filter:drop-shadow(0 3px 8px rgba(8,30,40,.4))}
+/* ============================================================
+   HOME — the Christmas card you open. A hello, the countdown,
+   then one question: "What would you like to do?" with six big
+   buttons. Everything else sits underneath, one card at a time.
+   ============================================================ */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.top{padding-top:calc(22px + env(safe-area-inset-top))}
-.hi{font-size:15px;margin:10px 0 0;opacity:.95;text-shadow:0 1px 8px rgba(18,48,59,.7)}
-.notyou{display:inline-block;margin-top:3px;font-size:13px;color:inherit;opacity:.85;text-shadow:0 1px 8px rgba(18,48,59,.7)}
+.hometop{position:relative;text-align:center;padding:calc(92px + env(safe-area-inset-top)) 18px 40px;
+  background:
+    var(--bunting) left calc(env(safe-area-inset-top) - 2px) / 180px 34px repeat-x,
+    var(--waves) center bottom 4px / 64px 22px repeat-x,
+    radial-gradient(360px 220px at 90% 10%, rgba(255,214,120,.55), transparent 70%),
+    linear-gradient(180deg, var(--sky) 0%, var(--sand) 100%)}
+.topbtn{position:absolute;top:calc(40px + env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;
+  border-radius:999px;background:#fff;padding:8px 14px;font-weight:700;font-size:15px;color:var(--ink);
+  box-shadow:0 2px 0 rgba(28,37,65,.08),0 6px 16px -8px rgba(28,37,65,.4)}
+.topbtn.l{left:12px} .topbtn.r{right:12px}
+.topbtn .aa{font-family:var(--display);font-weight:700;font-size:18px;line-height:1}
+.topbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.logo{display:block;width:min(56%,250px);margin:0 auto}
+.logo img{display:block;width:100%;height:auto}
+.greet{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:14px 0 0}
+.count{display:inline-flex;align-items:center;gap:10px;margin:12px 0 0;background:#fff;border-radius:999px;padding:6px 18px 6px 6px;box-shadow:var(--shadow);
+  font-weight:700;font-size:16.5px;line-height:1.25;text-align:left;max-width:100%}
+.count b{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:999px;background:var(--red);color:#fff;
+  font-family:var(--display);font-size:24px}
+.count.plain{padding:12px 20px}
+.notyou{display:inline-block;margin-top:12px;font-size:15px;color:var(--ink-soft);padding:6px}
 
-.camp{display:flex;align-items:center;gap:14px}
-.camp .n{font-family:'Fraunces',serif;font-weight:900;font-size:46px;line-height:.9;color:var(--red);flex:none;min-width:58px;text-align:center}
-.camp .n small{display:block;font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:var(--ink-soft);font-weight:400;margin-top:4px}
-.camp .t{flex:1;min-width:0;font-size:14px}
-.camp .t b{display:block;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-
-.today h3{font-family:'Fraunces',serif;font-size:19px;margin:0 0 6px}
-.line{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line);align-items:flex-start}
-.line:first-of-type{border-top:0}
-.line .g{font-size:18px;width:26px;flex:none;text-align:center}
-.line .t{flex:1;min-width:0}
-.line .t small{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-.line .t div{margin:1px 0}
-
-.ladder a{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);text-decoration:none}
-.ladder a:first-child{border-top:0}
-.babycard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:linear-gradient(160deg,#FFE3EC,#E3F6F8)}
-.babycard .bpol{flex:none;width:96px;background:#fff;padding:4px 4px 18px;border-radius:3px;position:relative;box-shadow:0 6px 14px rgba(43,27,20,.3);transform:rotate(-5deg)}
-.babycard .bpol img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.babycard .bpol i{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 10px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
-.babycard b{display:block;font-family:'Fraunces',serif;font-size:19px;line-height:1.15}
-.babycard .go{display:inline-block;margin-top:8px;background:var(--red);color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
-.ladder .pos{font-family:'Fraunces',serif;font-weight:900;font-size:20px;width:26px;text-align:center;color:var(--gold)}
-.ladder .nm{flex:1;min-width:0;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ladder .pts{font-family:'DM Mono',monospace;font-size:13px}
-
-.scpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.scpick button{display:flex;align-items:center;gap:7px;text-align:left;font:inherit;font-size:13.5px;padding:9px 10px;border-radius:11px;
-  border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.scpick button b{font-size:18px;font-weight:400}
-.scpick button.on{border-color:var(--red);background:#FFF3F0;font-weight:600}
-.scpick.mix button.out{opacity:.45;text-decoration:line-through}
-.sclen{display:flex;gap:6px;flex-wrap:wrap}
-.scnext{font-size:13px;line-height:1.6}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.tiles a{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 6px 11px;text-align:center;text-decoration:none;
-  box-shadow:0 1px 0 rgba(18,48,59,.06);transition:transform .12s ease}
-.tiles a:hover{transform:translateY(-2px)}
-.tiles a b{display:block;font-size:26px;line-height:1.1;font-weight:400}
-.tiles a span{font-size:13px;font-weight:500;display:block;margin-top:5px;line-height:1.2}
-.tiles a.festive{background:linear-gradient(160deg,#FFF3F0,#FFE1DC);border-color:#F3B9B2}
-.tiles a b img.logo{display:block;width:86px;height:31px;margin:0 auto 1px;border-radius:7px}
-.tiles a b img.pic{width:58px;height:58px;display:block;margin:-8px auto -3px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 4px rgba(18,48,59,.25)}
-.tiles a.comp{background:linear-gradient(160deg,#F1FAF4,#DDF2E5);border-color:#B5DDC5}
-.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
-/* ---------- "just show me my stuff" ---------- */
-.mineswitch{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:#fff;border-radius:999px;
-  padding:9px 16px 9px 10px;margin:0 0 16px;font-weight:600;font-size:15.5px;box-shadow:var(--shadow);text-align:left}
-.mineswitch i{flex:none;width:48px;height:28px;border-radius:999px;background:var(--sand-deep);position:relative;transition:background .18s ease}
-.mineswitch i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 4px rgba(18,48,59,.35);transition:transform .18s ease}
-.mineswitch[aria-checked="true"]{border-color:var(--green)}
-.mineswitch[aria-checked="true"] i{background:var(--green)}
-.mineswitch[aria-checked="true"] i::after{transform:translateX(20px)}
-body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{display:none !important}
-#mine h2.sec{margin-top:22px}
-.mrow{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-top:1px solid var(--line);text-decoration:none}
-.mrow:first-child{border-top:0}
-.mrow .g{flex:none;width:28px;text-align:center;font-size:19px;line-height:1.25}
-.mrow .t{flex:1;min-width:0;font-size:15.5px;line-height:1.35}
-.mrow .t small{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px}
-.mrow .tm{flex:none;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-soft);padding-top:3px;min-width:42px;text-align:right}
-.mday{font-family:'Fraunces',serif;font-weight:700;font-size:17px;margin:16px 0 2px}
-.mday.today{color:var(--red)}
-/* 💬 the family chat, up top */
-.chatcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;margin:0 0 16px;padding:13px 15px;border-radius:16px;
-  background:linear-gradient(110deg,#14583C,#1F8A5B 60%,#1AA5B8);box-shadow:0 10px 26px -12px rgba(18,80,60,.7)}
-.chatcard .g{flex:none;font-size:32px;line-height:1}
+/* message card */
+.chatcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;margin:0 0 14px;padding:16px;border-radius:24px;
+  background:linear-gradient(120deg,#0F8A7E,var(--teal) 55%,#1FA7E0);box-shadow:0 12px 28px -14px rgba(15,120,120,.8);-webkit-tap-highlight-color:transparent}
+.chatcard:active{transform:scale(.985)}
+.chatcard .g{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.22);font-size:30px;line-height:1}
 .chatcard .t{flex:1;min-width:0}
-.chatcard .t b{display:block;font-family:'Fraunces',serif;font-weight:900;font-size:19px;line-height:1.15}
-.chatcard .t span{display:block;font-size:13.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.chatcard .n{flex:none;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:3px 9px;box-shadow:0 0 0 2px #fff}
-.chatcard.hot{background:linear-gradient(110deg,#B3261E,#D8352A 60%,#E8553F);box-shadow:0 10px 26px -10px rgba(150,30,20,.75)}
+.chatcard .t b{display:block;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.15}
+.chatcard .t span{display:block;font-size:15.5px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.chatcard .n{flex:none;background:var(--red);color:#fff;font-weight:700;font-size:15px;border-radius:999px;padding:4px 10px;box-shadow:0 0 0 3px #fff}
+.chatcard .go{flex:none;background:#fff;color:#0F7A70;font-weight:700;font-size:15px;border-radius:999px;padding:10px 14px}
+.chatcard.hot{background:linear-gradient(120deg,#C21E3A,var(--red) 60%,#FF6A5A);box-shadow:0 12px 28px -12px rgba(180,30,50,.8)}
 .chatcard.hot .go{color:var(--red)}
-.chatcard .go{flex:none;background:#fff;color:var(--green);font-weight:700;font-size:13px;border-radius:999px;padding:7px 12px}
-.mcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 14px;box-shadow:var(--shadow)}
+
+/* Everything / Just my stuff */
+.seg{display:flex;background:var(--sand-deep);border-radius:999px;padding:5px;margin:0 0 6px;gap:4px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:999px;background:none;font-weight:700;font-size:16.5px;color:var(--ink-soft);padding:6px 8px}
+.seg #segAll{background:#fff;color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
+body.mine .seg #segAll{background:none;color:var(--ink-soft);box-shadow:none}
+.seg #mineSwitch[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
+body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{display:none !important}
+
+/* the six big buttons */
+.ask{font-family:var(--display);font-weight:600;font-size:24px;margin:26px 2px 12px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:142px;padding:16px 14px 14px;border-radius:24px;
+  text-decoration:none;color:var(--ink);background:#fff;border:1px solid #F1E3CD;box-shadow:var(--shadow);overflow:hidden;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease}
+.menu a:active{transform:scale(.97)}
+.menu .ic{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--c);font-size:31px;line-height:1;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.menu b{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.1;margin-top:4px}
+.menu small{font-size:15px;color:var(--ink-soft);line-height:1.3}
+
+/* today */
+.today h3{font-family:var(--display);font-weight:600;font-size:21px;margin:0 0 8px}
+.line{display:flex;gap:12px;padding:11px 0;border-top:2px dotted var(--line);align-items:flex-start}
+.line:first-of-type{border-top:0}
+.line .g{font-size:22px;width:30px;flex:none;text-align:center;line-height:1.3}
+.line .t{flex:1;min-width:0;font-size:17px}
+.line .t small{display:block;font-family:var(--body);font-weight:700;font-size:14px;letter-spacing:0;text-transform:none;color:var(--red)}
+.line .t div{margin:2px 0}
+.line .t a{font-weight:700}
+
+/* more fun: one row each, easy to tap */
+.more{background:#fff;border:1px solid #F1E3CD;border-radius:24px;box-shadow:var(--shadow);padding:4px 6px;margin-bottom:14px}
+.more a{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 10px;text-decoration:none;color:var(--ink);border-top:2px dotted var(--line)}
+.more a:first-child{border-top:0}
+.more .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--c,var(--sand-deep));font-size:24px;overflow:hidden}
+.more .ic img{width:100%;height:100%;object-fit:cover}
+.more .ic img.sp{object-fit:contain;padding:4px;background:#fff}
+.more span.t{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.2}
+.more span.t small{display:block;font-weight:400;font-size:14.5px;color:var(--ink-soft);margin-top:1px}
+.more a::after{content:'›';font-size:30px;line-height:1;color:var(--ink-soft);opacity:.6}
+
+.camp{display:flex;align-items:center;gap:16px}
+.camp .n{font-family:var(--display);font-weight:700;font-size:50px;line-height:.9;color:var(--teal);flex:none;min-width:64px;text-align:center}
+.camp .n small{display:block;font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:.06em;color:var(--ink-soft);margin-top:6px}
+.camp .t{flex:1;min-width:0;font-size:16px}
+.camp .t b{display:block;font-size:18px}
+
+.ladder a{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px dotted var(--line);text-decoration:none}
+.ladder a:first-child{border-top:0}
+.ladder .pos{font-family:var(--display);font-weight:700;font-size:24px;width:30px;text-align:center;color:var(--gold)}
+.ladder .nm{flex:1;min-width:0;font-weight:700;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder .pts{font-weight:700;font-size:16px}
+
+.babycard{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;background:linear-gradient(160deg,#FFE6F0,#E4F5FB)}
+.babycard .bpol{flex:none;width:100px;background:#fff;padding:5px 5px 20px;border-radius:3px;position:relative;box-shadow:0 6px 14px rgba(28,37,65,.3);transform:rotate(-5deg)}
+.babycard .bpol img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.babycard .bpol i{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 11px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
+.babycard b{display:block;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.15}
+.babycard .go{display:inline-block;margin-top:10px;background:var(--red);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:16px}
+
+.helpcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:#FFF1D0;border:2px solid var(--gold);border-radius:24px;padding:14px 16px;margin:18px 0 0}
+.helpcard .g{font-size:34px;line-height:1}
+.helpcard b{display:block;font-family:var(--display);font-weight:600;font-size:20px}
+.helpcard span span{font-size:15px;color:var(--ink-soft)}
+
+/* settings tucked away */
+.settings{margin:22px 0 0;background:#fff;border:1px solid #F1E3CD;border-radius:24px;box-shadow:var(--shadow)}
+.settings summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 18px;font-weight:700;font-size:17px}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:'▾';margin-left:auto;font-size:18px;color:var(--ink-soft);transition:transform .2s}
+.settings[open] summary::after{transform:rotate(180deg)}
+.settings .foot{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 18px}
+
+.scpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scpick button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border-radius:14px;
+  border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.scpick button b{font-size:20px;font-weight:400}
+.scpick button.on{border-color:var(--red);background:#FFF0F2;font-weight:700}
+.scpick.mix button.out{opacity:.45;text-decoration:line-through}
+.sclen{display:flex;gap:8px;flex-wrap:wrap}
+.scnext{font-size:14px;line-height:1.6}
+
+/* just my stuff */
+#mine h2.sec{margin-top:24px}
+.mrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:2px dotted var(--line);text-decoration:none}
+.mrow:first-child{border-top:0}
+.mrow .g{flex:none;width:30px;text-align:center;font-size:21px;line-height:1.25}
+.mrow .t{flex:1;min-width:0;font-size:17px;line-height:1.35}
+.mrow .t small{display:block;font-size:14.5px;color:var(--ink-soft);margin-top:2px}
+.mrow .tm{flex:none;font-weight:700;font-size:14.5px;color:var(--ink-soft);padding-top:3px;min-width:46px;text-align:right}
+.mday{font-family:var(--display);font-weight:600;font-size:19px;margin:18px 0 6px}
+.mday.today{color:var(--red)}
+.mcard{background:#fff;border:1px solid #F1E3CD;border-radius:22px;padding:2px 14px;box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="hometop">
+  <button class="topbtn l" id="mute"></button>
+  <button class="topbtn r" id="bigBtn" aria-pressed="false"><span class="aa">Aa</span><span id="bigTxt">Bigger</span></button>
   <h1 class="vh">Townsend Family Christmas 2026, Bateau Bay NSW</h1>
   <div class="logo"><picture><source srcset="logo-clear.webp" type="image/webp"><img src="logo-clear.png" alt="Townsend Family Christmas 2026 — Bateau Bay NSW" width="900" height="626"></picture></div>
-  <p class="sub" id="countdown">&nbsp;</p>
-  <p class="hi" id="hi"></p>
-  <a class="notyou" href="index.html">Not you?</a>
+  <p class="greet" id="hi"></p>
+  <p class="count" id="countdown">&nbsp;</p><br>
+  <a class="notyou" href="index.html" id="notYou">Not you?</a>
 </header>
 
 <main>
@@ -129,56 +181,71 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
       <small id="kayStats">For your Guess the Baby comp</small>
       <span class="go">Choose photos</span><small id="kayMsg"></small>
       <input type="file" id="kayFile" class="vh-file" accept="image/*" multiple></label>
-    <a class="btn ghost wide" href="babies.html" style="margin-top:8px">See the photos, answers &amp; guesses →</a>
+    <a class="btn ghost wide" href="babies.html" style="margin-top:10px">See the photos, answers &amp; guesses →</a>
   </div>
-  <a class="chatcard keep-top hide" href="trivia.html" id="triviaCard" style="margin-bottom:12px"><span class="g">🧩</span><span class="t"><b>Trivia questions</b><span id="triviaN">Only Kay, Lynda and Mark can see these</span></span>
-    <span class="go">Open →</span></a>
+  <a class="chatcard keep-top hide" href="trivia.html" id="triviaCard" style="background:linear-gradient(120deg,#6A3BB0,var(--plum) 60%,#B36FE0)"><span class="g">🧩</span><span class="t"><b>Trivia questions</b><span id="triviaN">Only Kay, Lynda and Mark can see these</span></span>
+    <span class="go" style="color:var(--plum)">Open</span></a>
   <a class="chatcard keep-top" href="chat.html" id="chatCard"><span class="g">💬</span><span class="t"><b>Family chat</b><span id="chatLast">Talk to everyone, or tap any name to message them</span></span>
-    <span class="n hide" id="chatN"></span><span class="go">Open →</span></a>
-  <button class="mineswitch" id="mineSwitch" role="switch" aria-checked="false"><i></i><span>Just show me my stuff</span></button>
+    <span class="n hide" id="chatN"></span><span class="go">Open</span></a>
+
+  <div class="seg" role="group" aria-label="What to show">
+    <button id="segAll">Everything</button>
+    <button id="mineSwitch" role="switch" aria-checked="false">Just my stuff</button>
+  </div>
   <div id="mine" class="hide"></div>
+
   <div id="full">
-  <h2 class="sec" id="campHead">At camp today</h2>
-  <a class="card camp" href="crew.html" style="text-decoration:none" id="camp"><div class="empty">Loading…</div></a>
+  <h2 class="ask">What would you like to do?</h2>
+  <nav class="menu" aria-label="Main menu">
+    <a href="chat.html" style="--c:#BFEDE7"><span class="ic">💬</span><b>Chat</b><small>Message the family</small></a>
+    <a href="planner.html" style="--c:#FFD9DF"><span class="ic">🗓️</span><b>What's on</b><small>The plan, day by day</small></a>
+    <a href="food.html" style="--c:#FFE3B8"><span class="ic">🍤</span><b>Food</b><small>Who's cooking &amp; happy hour</small></a>
+    <a href="crew.html" style="--c:#D6ECFB"><span class="ic">👨‍👩‍👧‍👦</span><b>Who's coming</b><small>Families, cabins &amp; dates</small></a>
+    <a href="fun.html" style="--c:#E7DAF8"><span class="ic">🏆</span><b>Games</b><small>Comps, awards &amp; stars</small></a>
+    <a href="photos.html" style="--c:#D7F2DF"><span class="ic">📸</span><b>Photos</b><small>See them, add yours</small></a>
+  </nav>
 
   <h2 class="sec" id="todayHead">Today</h2>
   <div class="card today" id="today"><div class="empty">Loading…</div></div>
 
+  <div id="showSlot"></div>
+
   <a class="card babycard hide" href="babies.html" id="babyCard"></a>
+
+  <h2 class="sec">More fun</h2>
+  <div class="more">
+    <a href="music.html"><span class="ic"><img class="sp" src="spotify.png" alt="" width="44" height="44"></span><span class="t">Camp tunes<small>Add a song to the playlist</small></span></a>
+    <a href="babies.html" style="--c:#FFE0EC"><span class="ic">👶</span><span class="t">Guess the baby<small>Kay's photo comp</small></span></a>
+    <a href="where.html"><span class="ic"><img src="sally.jpg" alt="" width="44" height="44"></span><span class="t">Where's Sally?<small>Who's where on the map</small></span></a>
+    <a href="trauma.html" style="--c:#FFE1DC" id="kTile"><span class="ic">🚨</span><span class="t">Report-a-trauma<small>Strictly confidential</small></span></a>
+    <a href="https://www.surfline.com/surf-report/toowoon-bay/584204204e65fad6a77093b3" target="_blank" rel="noopener" style="--c:#D6F1F7"><span class="ic">📹</span><span class="t">Beach cam<small>Live at Toowoon Bay</small></span></a>
+  </div>
+
+  <h2 class="sec" id="campHead">At camp today</h2>
+  <a class="card camp" href="crew.html" style="text-decoration:none" id="camp"><div class="empty">Loading…</div></a>
 
   <h2 class="sec">Family ladder</h2>
   <div class="card ladder" id="ladder"><div class="empty">No gold stars yet — go and earn some</div></div>
-
-  <h2 class="sec">Everything</h2>
-  <div class="tiles">
-    <a href="chat.html" class="comp"><b>💬</b><span>Family chat</span></a>
-    <a href="crew.html"><b>👨‍👩‍👧‍👦</b><span>Who's coming</span></a>
-    <a href="planner.html" class="festive"><b>🗓️</b><span>Planner, meals &amp; shopping</span></a>
-    <a href="fun.html" class="comp"><b>🏆</b><span>Games &amp; Awards</span></a>
-    <a href="photos.html"><b>📸</b><span>Photos</span></a>
-    <a href="music.html" class="festive"><b><img class="logo" src="spotify.png" alt="Spotify" width="86" height="31"></b><span>Camp tunes</span></a>
-    <a href="babies.html" class="festive"><b>👶</b><span>Guess the baby</span></a>
-    <a href="where.html" class="comp"><b><img class="pic" src="sally.jpg" alt="" width="58" height="58"></b><span>Where's Sally?</span></a>
-    <a href="trauma.html" class="festive" id="kTile"><b>🚨</b><span>Report-a-trauma</span></a>
-    <a href="help.html"><b>🆘</b><span>If it goes wrong</span></a>
-    <a href="https://www.surfline.com/surf-report/toowoon-bay/584204204e65fad6a77093b3" target="_blank" rel="noopener" class="comp"><b>📹</b><span>Beach cam (Toowoon Bay)</span></a>
-  </div>
-
   </div><!-- /full -->
-  <div class="foot">
-    <button class="chip" id="mute"></button>
-    <button class="chip hide" id="quiet"></button>
-    <button class="chip" id="homeScreen">📲 Add to home screen</button>
-    <button class="chip" id="share">📤 Share the link</button>
-    <a class="chip" href="traffic.html">📈 Who's been on (organisers)</a>
-    <button class="chip" id="showPick">✨ Today's showcase (organisers)</button>
-  </div>
 
-  <p class="buildstamp">build x51</p>
+  <a class="helpcard" href="help.html"><span class="g">🆘</span><span><b>Stuck? Something gone wrong?</b><span>Tap here for help</span></span></a>
+
+  <details class="settings">
+    <summary>⚙️ Settings &amp; organisers</summary>
+    <div class="foot">
+      <button class="chip hide" id="quiet"></button>
+      <button class="chip" id="homeScreen">📲 Add to home screen</button>
+      <button class="chip" id="share">📤 Share the link</button>
+      <a class="chip" href="traffic.html">📈 Who's been on</a>
+      <button class="chip" id="showPick">✨ Today's showcase</button>
+    </div>
+  </details>
+
+  <p class="buildstamp">build x53</p>
 </main>
 
 <script type="module">
-import { boot, me, SLOTS, col, watchTrip, heroFromWall, tripDayToday, dayDate, fmtLong, isoDate, todayIso, XMAS_DAY,
+import { boot, me, SLOTS, col, watchTrip, bigText, setBigText, tripDayToday, dayDate, fmtLong, isoDate, todayIso, XMAS_DAY,
          households, people, household, onPeople, hereOn, pname, esc, isMuted, setMuted, badge, noPokies, noPokiesFixed, setNoPokies, toast, settings, aud, fmtDay, fromIso, installCard, addToHomeScreen, onHomeScreen, isKay, isTriviaTeam, addBabyPhotos, sosWatch,
          onChat, chatRows, chatUnreadAll, dmUnread, dmOther, CHAT_ALL,
          SHOWCASE, showcaseApp, showcaseOn, showcaseSettings, saveShowcase, campDay, askPin, openSheet, closeSheet, babyPics, babyPolaroid, pref, setPref, onPrefs } from "./app.js";
@@ -194,7 +261,6 @@ if(!isKay()) babyPics(1).then(([b]) => {
   el.classList.remove("hide");
 }).catch(() => {});
 const $ = id => document.getElementById(id);
-heroFromWall();
 sosWatch($("flares"));      // 🆘 "I need a drink ASAP" flares from Report-a-trauma
 onChat(() => {              // 💬 the latest message and how many you haven't read
   const rows = chatRows(), m = rows[rows.length - 1], n = chatUnreadAll();
@@ -209,7 +275,15 @@ onChat(() => {              // 💬 the latest message and how many you haven't 
   if(d) $("chatLast").textContent = pname(d.by) + ": " + d.text;
   $("chatCard").querySelector(".go").textContent = d ? "Read →" : "Open →";
 });
-$("hi").textContent = `Merry Christmas, ${me.name}`;
+{ const h = new Date().getHours();
+  $("hi").textContent = `${h < 12 ? "Good morning" : h < 17 ? "G'day" : "Good evening"}, ${me.name}!`;
+  $("notYou").textContent = `Not ${me.name}? Tap here`; }
+/* Aa — bigger writing, on every page of this phone */
+const paintBig = () => { const on = bigText(); $("bigBtn").setAttribute("aria-pressed", on); $("bigTxt").textContent = on ? "Normal" : "Bigger"; };
+$("bigBtn").onclick = () => { setBigText(!bigText()); paintBig(); };
+paintBig();
+/* Everything / Just my stuff */
+$("segAll").addEventListener("click", () => { if(document.body.classList.contains("mine")) $("mineSwitch").click(); });
 
 let trip = null, plan = [], meals = [], signups = [], scores = [];
 
@@ -226,12 +300,13 @@ function paintCountdown(){
   const d = tripDayToday(trip), t = new Date(); t.setHours(0,0,0,0);
   const toXmas = Math.round((new Date(XMAS_DAY + "T00:00:00") - t) / 86400000);
   const mine = household(me.hh), toArrive = mine.arrive ? Math.round((new Date(mine.arrive + "T00:00:00") - t) / 86400000) : null;
-  let txt;
+  let n = null, txt;     // n: the big number in the red circle
   if(toXmas === 0) txt = "It's Christmas Day! 🎄";
-  else if(d >= 1 && d <= trip.days) txt = toXmas > 0 ? `Day ${d} · ${toXmas} sleep${toXmas === 1 ? "" : "s"} till Christmas` : `Day ${d} of ${trip.days}`;
-  else if(d < 1) txt = toArrive !== null && toArrive > 0 ? `${toArrive} sleeps till you arrive · ${toXmas} till Christmas` : `${toXmas} sleeps till Christmas`;
+  else if(d >= 1 && d <= trip.days){ if(toXmas > 0){ n = toXmas; txt = `sleep${toXmas === 1 ? "" : "s"} till Christmas<br><small class="muted">Day ${d} at camp</small>`; } else txt = `Day ${d} of ${trip.days} at camp`; }
+  else if(d < 1){ if(toArrive !== null && toArrive > 0){ n = toArrive; txt = `sleep${toArrive === 1 ? "" : "s"} till you arrive<br><small class="muted">${toXmas} till Christmas</small>`; } else { n = toXmas; txt = "sleeps till Christmas"; } }
   else txt = "Home again — see you next Christmas";
-  $("countdown").textContent = txt;
+  $("countdown").classList.toggle("plain", n === null);
+  $("countdown").innerHTML = (n !== null ? `<b>${n}</b>` : "") + `<span>${txt}</span>`;
 }
 
 function paintCamp(){
@@ -417,7 +492,7 @@ $("share").addEventListener("click", async () => {
   if(navigator.share){ try{ await navigator.share(data); }catch(e){} return; }
   location.href = "https://wa.me/?text=" + encodeURIComponent("Family Xmas 2026 🎄 " + url);
 });
-const paintMute = () => $("mute").textContent = isMuted() ? "🔇 Music & sound off" : "🎵 Music & sound on";
+const paintMute = () => $("mute").textContent = isMuted() ? "🔇 Sound off" : "🔊 Sound on";
 paintMute();
 $("mute").addEventListener("click", () => { setMuted(!isMuted()); paintMute(); });
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,30 +15,30 @@
 <title>Fishing comp · Christmas at Bateau Bay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .hero{padding:0;overflow:hidden;border:0;background:linear-gradient(160deg,#12303B,#1AA5B8);color:#fff}
 .hero img{width:100%;max-height:260px;object-fit:cover;display:block;cursor:pointer}
 .hero .in2{padding:14px 16px 16px}
-.hero .big{font-family:'Fraunces',serif;font-weight:900;font-size:54px;line-height:.95}
+.hero .big{font-family:var(--display);font-weight:900;font-size:54px;line-height:.95}
 .hero .big small{font-size:22px;font-weight:700}
 .hero .sp{font-size:18px;font-weight:600;margin-top:4px}
 .hero .who{opacity:.9;font-size:14px;margin-top:2px}
-.hero .crown{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+.hero .crown{font-family:var(--body);font-size:13.5px;letter-spacing:.01em;text-transform:none;opacity:.85;margin-bottom:6px}
 .lr{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px dashed var(--line);font-size:14.5px}
 .lr:first-child{border-top:0}
 .lr .nm{flex:1;min-width:0}
-.lr .nm small{display:block;color:var(--ink-soft);font-size:12.5px}
-.lr .v{font-family:'DM Mono',monospace;font-size:13.5px;flex:none}
-.pos{font-family:'Fraunces',serif;font-weight:900;font-size:18px;width:24px;text-align:center;color:var(--gold);flex:none}
+.lr .nm small{display:block;color:var(--ink-soft);font-size:14.5px}
+.lr .v{font-family:var(--body);font-size:15.5px;flex:none}
+.pos{font-family:var(--display);font-weight:900;font-size:18px;width:24px;text-align:center;color:var(--gold);flex:none}
 .cat{display:flex;gap:11px;align-items:center;cursor:pointer}
 .cat .th{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:none;background:var(--sand-deep);display:grid;place-items:center;font-size:26px}
 .cat .tx{flex:1;min-width:0}
 .cat .tx b{font-size:16px}
-.cat .tx small{display:block;color:var(--ink-soft);font-size:12.5px}
-.cat .cm{font-family:'Fraunces',serif;font-weight:900;font-size:22px;flex:none}
-.hhl{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:10px 0 5px}
+.cat .tx small{display:block;color:var(--ink-soft);font-size:14.5px}
+.cat .cm{font-family:var(--display);font-weight:900;font-size:22px;flex:none}
+.hhl{font-family:var(--body);font-size:13px;letter-spacing:.01em;text-transform:none;color:var(--ink-soft);margin:10px 0 5px}
 .pk{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0}
 .shop{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
 .shop:first-of-type{border-top:0}
@@ -128,7 +128,7 @@ function paint(){
   $("list").innerHTML = fish.length ? [...fish].sort(newest).map(f => `<div class="tag card-ish cat" data-id="${f.id}">
       ${f.photo ? `<img class="th" src="${f.photo}" alt="" data-lb="${f.id}">` : `<span class="th">🐟</span>`}
       <div class="tx"><b>${esc(f.species)}</b>${f.released ? ` <span class="pill green">let go</span>` : ""}<small>${badge(f.who)} ${tapName(f.who)} · ${f.date ? esc(fmtDay(fromIso(f.date))) : ""}</small>
-      ${f.where || f.bait ? `<small>${esc([f.where, f.bait].filter(Boolean).join(" · "))}</small>` : ""}</div><span class="cm">${cmTxt(f.cm)}<small style="font-size:12px"> cm</small></span></div>`).join("")
+      ${f.where || f.bait ? `<small>${esc([f.where, f.bait].filter(Boolean).join(" · "))}</small>` : ""}</div><span class="cm">${cmTxt(f.cm)}<small style="font-size:14px"> cm</small></span></div>`).join("")
     : `<div class="empty">Catches show up here.</div>`;
   $("rulesTxt").innerHTML = `<p>${esc((rules && rules.text) || DEFAULT_RULES).replace(/\n/g, "<br>")}</p>`;
 }

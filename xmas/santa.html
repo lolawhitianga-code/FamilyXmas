@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,19 +15,19 @@
 <title>Secret Santa · Christmas at Bateau Bay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .big{text-align:center;padding:22px 16px;background:linear-gradient(160deg,#FFF3F0,#FFE1DC);border-color:#F3B9B2}
-.big h2{font-family:'Fraunces',serif;font-weight:900;font-size:30px;margin:0 0 4px;line-height:1.1}
-.big .n{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 14px}
+.big h2{font-family:var(--display);font-weight:900;font-size:30px;margin:0 0 4px;line-height:1.1}
+.big .n{font-family:var(--body);font-size:15px;letter-spacing:.01em;text-transform:none;color:var(--ink-soft);margin:0 0 14px}
 .big p{margin:0 0 12px}
 .bigbtn{width:100%;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;font-size:19px;font-weight:600}
 .bigbtn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .bigbtn.red{background:var(--red);border-color:var(--red);color:#fff}
 .facts{display:grid;gap:6px;font-size:15px}
 .facts div{display:flex;gap:10px}
-.facts small{flex:none;width:76px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);padding-top:4px}
+.facts small{flex:none;width:76px;font-family:var(--body);font-size:12.5px;letter-spacing:.01em;text-transform:none;color:var(--ink-soft);padding-top:4px}
 .rules{margin:0;padding-left:20px;font-size:15px;line-height:1.45}
 .rules li{margin-bottom:6px}
 .rules b{font-weight:600}
@@ -38,32 +38,32 @@
 .who{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;font-size:15px;min-height:44px}
 .who[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
 .who[aria-pressed="true"]::before{content:'✓ '}
-.idea{font-family:'Fraunces',serif;font-weight:700;font-size:21px;line-height:1.25;margin:4px 0 12px;min-height:52px}
+.idea{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.25;margin:4px 0 12px;min-height:52px}
 .pile{display:flex;align-items:center;gap:12px;font-size:15px}
 .pile .e{font-size:40px;line-height:1}
-.pile b{font-family:'Fraunces',serif;font-size:26px}
+.pile b{font-family:var(--display);font-size:26px}
 .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .g{position:relative;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-size:14px;min-height:96px;color:var(--ink)}
-.g .w{display:block;font-family:'Fraunces',serif;font-weight:700;font-size:17px;line-height:1.2;margin-bottom:6px}
+.g .w{display:block;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.2;margin-bottom:6px}
 .g .h{display:flex;align-items:center;gap:6px;color:var(--ink-soft)}
-.g .s{display:block;margin-top:8px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--ink-soft)}
+.g .s{display:block;margin-top:8px;font-family:var(--body);font-size:13.5px;letter-spacing:.01em;color:var(--ink-soft)}
 .g.can{border-color:var(--red);box-shadow:0 8px 18px -10px rgba(150,30,20,.7);cursor:pointer}
-.g.can::after{content:'Steal';position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px}
+.g.can::after{content:'Steal';position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:13.5px;font-weight:600;border-radius:999px;padding:2px 8px}
 .g.lock{background:#F4F1EA;opacity:.85}
 .g.lock::after{content:'🔒';position:absolute;top:8px;right:8px}
 .g.mine{border-color:var(--green)}
 .g.back{opacity:.6}
 .order{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .order li{display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 4px;border-radius:10px}
-.order li .num{flex:none;width:26px;text-align:right;font-family:'DM Mono',monospace;font-size:13px;color:var(--ink-soft)}
+.order li .num{flex:none;width:26px;text-align:right;font-family:var(--body);font-size:15px;color:var(--ink-soft)}
 .order li .nm{flex:1;min-width:0}
-.order li .has{font-size:13px;color:var(--ink-soft);text-align:right}
+.order li .has{font-size:15px;color:var(--ink-soft);text-align:right}
 .order li.up{background:#FFE1DC;font-weight:600}
 .order li.done .nm{color:var(--ink-soft)}
 .log{margin:0;padding:0;list-style:none;font-size:14px}
 .log li{padding:6px 0;border-bottom:1px dashed var(--line)}
 .log li:last-child{border-bottom:0}
-.took{font-family:'Fraunces',serif;font-weight:900;font-size:28px;line-height:1.15;margin:4px 0 0}
+.took{font-family:var(--display);font-weight:900;font-size:28px;line-height:1.15;margin:4px 0 0}
 .chk{display:flex;gap:10px;align-items:center;margin:14px 0 2px;font-size:15px}
 .chk input{width:22px;height:22px}
 </style>

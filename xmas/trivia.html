@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12303B">
+<meta name="theme-color" content="#E2F3FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Xmas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -15,29 +15,29 @@
 <title>Trivia questions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .lock{text-align:center;padding:30px 18px}
 .lock .big{font-size:52px;line-height:1}
-.lock b{display:block;font-family:'Fraunces',serif;font-size:22px;margin:8px 0 4px}
+.lock b{display:block;font-family:var(--display);font-size:22px;margin:8px 0 4px}
 .stat{text-align:center;margin:0 0 12px}
 .rnds{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .tq{display:flex;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
 .tq:first-child{border-top:0}
-.tq .no{font-family:'Fraunces',serif;font-weight:900;font-size:18px;color:var(--gold);width:26px;flex:none;text-align:center}
+.tq .no{font-family:var(--display);font-weight:900;font-size:18px;color:var(--gold);width:26px;flex:none;text-align:center}
 .tq .body{flex:1;min-width:0}
 .tq .q{font-weight:600;overflow-wrap:anywhere}
 .tq .a{color:var(--green);margin-top:3px;overflow-wrap:anywhere}
 .tq .a::before{content:'Answer: ';color:var(--ink-soft);font-weight:400}
-.tq .meta{font-size:12px;color:var(--ink-soft);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tq .meta{font-size:14px;color:var(--ink-soft);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tq .acts{display:flex;flex-direction:column;gap:6px;flex:none}
 /* quiz night: one question at a time, big, for reading out */
 .night{position:fixed;inset:0;z-index:80;background:#12303B;color:#fff;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
-.night .top2{display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.08em;opacity:.8}
+.night .top2{display:flex;justify-content:space-between;align-items:center;font-family:var(--body);font-size:15px;letter-spacing:.01em;opacity:.8}
 .night .x{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
 .night .mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:22px;overflow:auto}
-.night .bigq{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(24px,6.5vw,44px);line-height:1.2;overflow-wrap:anywhere}
+.night .bigq{font-family:var(--display);font-weight:700;font-size:clamp(24px,6.5vw,44px);line-height:1.2;overflow-wrap:anywhere}
 .night .biga{font-size:clamp(20px,5vw,32px);color:#FFD166;font-weight:600;overflow-wrap:anywhere}
 .night .bot{display:flex;gap:10px}
 .night .bot .btn{flex:1;font-size:17px;padding:14px}
