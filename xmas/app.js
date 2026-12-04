@@ -9,7 +9,7 @@
    ============================================================ */
 import { HOUSEHOLDS as BASE_HH, HH_COLOURS, SURNAMES } from "./people.js";
 
-export const BUILD = "x55";
+export const BUILD = "x56";
 
 /* "Bigger writing" — one switch (front page and home page) makes every page about a sixth bigger.
    Kept on this phone only, and put on before anything is drawn so pages don't jump. */
@@ -2267,11 +2267,10 @@ function paintShowcase(force = false){
     const stamp = main.querySelector(".buildstamp"), low = showBar(a, pick());
     if(stamp) main.insertBefore(low, stamp); else main.appendChild(low);
   }
-  // the floating button is always the casino (Lola wants it promoted every day); people who've asked
-  // for no pokies get today's app there instead. The pokie machine stays on the casino page (it spins up
-  // a random game); any other app leaves it off its own page.
-  const pokies = showcaseApp("pokies"), fa = canSee(pokies) ? pokies : a;
-  if((page !== fa.page || fa.id === "pokies") && page !== "chat.html"){     // not over the chat — the messages need the room
+  // the floating button goes straight into Cargelligong Farms (Lola, Dec 2026), for everyone. The click
+  // handler above signs them in to the casino on the way, so they land right on their farm.
+  const fa = showcaseApp("farm");
+  if(page !== "chat.html"){     // not over the chat — the messages need the room
     const f = document.createElement("a");
     f.className = "pokiefloat showbit" + (fa.id === "pokies" ? " show-casino lever" : ""); f.href = fa.page; f.style.cssText = themeVars(fa);
     if(fa.id === "pokies"){ f.dataset.game = ""; f.setAttribute("aria-label", "Play a random casino game"); }
