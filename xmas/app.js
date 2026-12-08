@@ -590,7 +590,7 @@ export const GAMES = [
   { name:"Frenchie Bubble Pop",      file:"frenchie_bubble_pop.html",     kind:"fun",    tag:"Pop the safe bubbles, dodge the Ruff ones." },
   { name:"The Lost Spring",          file:"lost_spring.html",             kind:"fun",    tag:"Five hidden pools, only some hot enough to soak in." },
   { name:"Exterminator!!!",          file:"exterminator.html",            kind:"fun",    tag:"Bank anytime, but watch out for the Benda." },
-  { name:"Sally & Steve's Aussie Adventure", file:"sally_steves_aussie_adventure.html", kind:"fun", tag:"Cash out before Steve's had enough." },
+  { name:"Sally & Steve's Aussie Adventure", file:"sally_steves_aussie_adventure.html", kind:"fun", tag:"Cash out before Steve's had enough.", closed:true },   // closed for maintenance (Lola, 8 Dec 2026)
   { name:"Lochie, Cooper & Josh's Olympics", file:"lochie_josh_olympics.html", kind:"fun", tag:"Back Lochie, Cooper or Josh, then sprint, hurdle, long jump or throw the discus." },
   { name:"Cargelligong Farms",       file:"jasons_farm.html",             kind:"fun",    tag:"Plant crops, run stock, fill the silo and sell the grain." },
   { name:"Reese's Navy",             file:"reese_navy.html",              kind:"fun",    tag:"Battleships across the country - lob missiles from Perth to Sydney." },
@@ -605,6 +605,8 @@ let _casino = sessionStorage.getItem("xmas_casino") || "../Casino/";
   }
 })();
 export const gameUrl = g => _casino + g.file;
+/** The grey "Closed for maintenance" stamp that sits across a closed game's tile. */
+export const CLOSED_STAMP = `<i class="stamp">Closed<small>for maintenance</small></i>`;
 /* ============================================================
    EXTRAS — an optional script kept with the casino (ops.js). If it
    is there it is handed a few helpers and can refuse names on a
@@ -625,7 +627,7 @@ let _lastGame = null;
 export function randomGame(pokiesOnly = false){
   let g;
   if(_lastGame !== LUCKY_LAUREN.file && Math.random() < 0.5) g = LUCKY_LAUREN;
-  else { const pool = GAMES.filter(x => x.file !== _lastGame && !x.star && (!pokiesOnly || x.kind === "pokies")); g = pool[Math.floor(Math.random() * pool.length)]; }
+  else { const pool = GAMES.filter(x => x.file !== _lastGame && !x.star && !x.closed && (!pokiesOnly || x.kind === "pokies")); g = pool[Math.floor(Math.random() * pool.length)]; }
   _lastGame = g.file;
   return { ...g, url: gameUrl(g) };
 }
@@ -1871,7 +1873,7 @@ export async function checkIn(places){
 
 /* Straight after someone signs in (once per person, per phone): say plainly what's about to happen, then
    tap OK → the phone's own "Allow location?" box. Saying no here, or on the phone's box, is fine —
-   they can switch it on later on the Where's Sally page. */
+   they can switch it on later on the Where's Gemma page. */
 function locationNotice(page){
   if(!me || !navigator.geolocation || page === "traffic.html") return;
   const key = "xmas_locask_" + me.id;
@@ -1883,14 +1885,14 @@ function locationNotice(page){
     const sh = openSheet(`<div style="text-align:center;font-size:44px;line-height:1;margin:4px 0 6px">📍</div>
       <h3 style="text-align:center">Your location</h3>
       <p style="margin:0 0 10px">Hi ${esc(me.name)}! When you tap <b>OK</b>, your phone will ask if this website can use your location.</p>
-      <p style="margin:0 0 10px">If you say <b>Allow</b>, the family can see where you are on the <b>Where's Sally?</b> map while you have the Xmas app or the casino open — handy for finding each other at the beach or the club.</p>
-      <p class="banner" style="margin:0 0 4px">🔒 Only the family on this website can see it. It isn't shared with anyone else, and you can turn it off any time on the Where's Sally? page.</p>
+      <p style="margin:0 0 10px">If you say <b>Allow</b>, the family can see where you are on the <b>Where's Gemma?</b> map while you have the Xmas app or the casino open — handy for finding each other at the beach or the club.</p>
+      <p class="banner" style="margin:0 0 4px">🔒 Only the family on this website can see it. It isn't shared with anyone else, and you can turn it off any time on the Where's Gemma? page.</p>
       <div class="acts"><button class="btn red wide" id="locOk">OK</button></div>
       <p style="text-align:center;margin:10px 0 0"><button id="locNo" style="background:none;border:0;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;font-size:14px">Don't share my location</button></p>`);
     const done = () => { try{ localStorage.setItem(key, String(Date.now())); }catch(e){} };
     sh.el.querySelector("#locOk").onclick = async () => { done(); closeSheet();
       try{ await setSharing(true); toast("Thanks! If your phone asks, tap Allow.", 4000); }catch(e){ toast("Couldn't turn it on — " + e.message); } };
-    sh.el.querySelector("#locNo").onclick = () => { done(); setPref("locNo", Date.now()); closeSheet(); toast("No worries. You can switch it on later on the Where's Sally? page.", 4200); };
+    sh.el.querySelector("#locNo").onclick = () => { done(); setPref("locNo", Date.now()); closeSheet(); toast("No worries. You can switch it on later on the Where's Gemma? page.", 4200); };
   }, 700);
 }
 
@@ -2121,8 +2123,8 @@ export const SHOWCASE = [
     leads:["🎰 Pokie break", "🎰 Feeling lucky?", "🎰 One more spin", "🎰 Santa's little flutter", "🎰 While the prawns thaw"] },
   { id:"babies", page:"babies.html", icon:"👶", nav:"Baby?", lbl:"BABY?", name:"Guess the Baby", tag:"Kay's comp — who grew up to be this lot?", go:"Guess →", theme:"pink",
     syms:["👶","🍼","🧸","🎀","🐣","🧷","🎈","🍭"], leads:["👶 Who's that baby?", "👶 Kay's comp", "🍼 Spot the family", "🧸 Get your guess in"] },
-  { id:"sally", page:"where.html", icon:"🔎", nav:"Sally?", lbl:"SALLY?", name:"Where's Sally?", tag:"Who's where, and where everyone's checked in.", go:"Find her →", theme:"sea", pic:"sally.jpg",
-    syms:["🔎","📍","🗺️","👀","🏖️","🚗","⛺","❓"], leads:["🔎 Where's Sally?", "📍 Who's where", "👀 Spot the family", "🗺️ Check in"] },
+  { id:"sally", page:"where.html", icon:"🔎", nav:"Gemma?", lbl:"GEMMA?", name:"Where's Gemma?", tag:"Who's where, and where everyone's checked in.", go:"Find her →", theme:"sea",
+    syms:["🔎","📍","🗺️","👀","🏖️","🚗","⛺","❓"], leads:["🔎 Where's Gemma?", "📍 Who's where", "👀 Spot the family", "🗺️ Check in"] },
   { id:"santa", page:"santa.html", icon:"🎁", nav:"Santa", lbl:"SANTA", name:"Secret Santa", tag:"Steal & grab style — who'll end up with what?", go:"Open →", theme:"festive",
     syms:["🎁","🎅","🎄","🦌","⭐","🔔","🍪","❄️"], leads:["🎁 Secret Santa", "🎅 Steal or keep?", "🎄 Santa's sack", "🎁 What's in the box?"] },
   { id:"fishing", page:"fishing.html", icon:"🎣", nav:"Fishing", lbl:"FISH", name:"Fishing comp", tag:"Biggest catch of the week — get your photo in.", go:"Cast →", theme:"sea",

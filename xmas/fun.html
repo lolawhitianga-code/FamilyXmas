@@ -54,7 +54,7 @@
   <div>
     <h2 class="sec">Fun games</h2>
     <div class="tiles" id="family-games">
-      <a class="game" data-file="sally_steves_aussie_adventure.html" href="../Casino/sally_steves_aussie_adventure.html"><b>🦘</b><span>Sally</span><small>Sally &amp; Steve's Aussie Adventure</small></a>
+      <a class="game closed-game" data-file="sally_steves_aussie_adventure.html" role="link" aria-disabled="true" title="Closed for maintenance"><b>🦘</b><span>Sally</span><small>Sally &amp; Steve's Aussie Adventure</small><i class="stamp">Closed<small>for maintenance</small></i></a>
       <a class="game" data-file="exterminator.html" href="../Casino/exterminator.html"><b>🪳</b><span>Adam</span><small>Exterminator!!!</small></a>
       <a class="game" data-casino data-file="poppy_roys_fishing_trip.html" href="../Casino/poppy_roys_fishing_trip.html"><b>🐟</b><span>Roy</span><small>Poppy Roy's Fishing Trip</small></a>
       <a class="game" data-file="lochie_josh_olympics.html" href="../Casino/lochie_josh_olympics.html"><b>🏅</b><span>Lochie</span><small>Lochie, Cooper &amp; Josh's Olympics</small></a>
@@ -66,11 +66,11 @@
   </div>
 
   <div class="foot"><button class="chip" id="mute"></button></div>
-  <p class="buildstamp">build x86</p>
+  <p class="buildstamp">build x87</p>
 </main>
 
 <script type="module">
-import { boot, heroFromWall, isMuted, setMuted, GAMES, gameUrl } from "./app.js";
+import { boot, heroFromWall, isMuted, setMuted, GAMES, gameUrl, toast } from "./app.js";
 
 if(boot("fun.html")){
   heroFromWall();
@@ -78,9 +78,11 @@ if(boot("fun.html")){
   const paintMute = () => mute.textContent = isMuted() ? "🔇 Sound off" : "🔊 Sound on";
   paintMute(); mute.onclick = () => { setMuted(!isMuted()); paintMute(); };
   // the games live in /Casino/ or beside the Bali pages — gameUrl knows which, so point each tile there
-  const fix = a => { const g = GAMES.find(x => x.file === a.dataset.file); if(g) a.href = gameUrl(g); };
+  const fix = a => { const g = GAMES.find(x => x.file === a.dataset.file); if(g && !g.closed) a.href = gameUrl(g); };
   document.querySelectorAll("#family-games a").forEach(fix);
-  document.getElementById("family-games").addEventListener("click", e => { const a = e.target.closest("a"); if(a) fix(a); }, true);
+  document.getElementById("family-games").addEventListener("click", e => { const a = e.target.closest("a"); if(!a) return;
+    if(a.classList.contains("closed-game")){ e.preventDefault(); toast("Sally & Steve's Aussie Adventure is closed for maintenance 🛠️", 3200); return; }
+    fix(a); }, true);
 }
 </script>
 </body>

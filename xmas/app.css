@@ -292,3 +292,13 @@ label.fab{display:grid;place-items:center;position:fixed}
 .top.slim{padding-bottom:32px;padding-top:calc(70px + env(safe-area-inset-top))}
 .top.slim .wordmark{font-size:clamp(30px,8.5vw,38px)}
 .top.slim .back{top:calc(26px + env(safe-area-inset-top))}
+
+/* A game that's closed for maintenance: black and white, with a red stamp across it, and it doesn't open. */
+.closed-game{position:relative;cursor:not-allowed;background:linear-gradient(160deg,#F2F2F2,#D6D6D6) !important;border-color:#B8B8B8 !important}
+.gt.closed-game{background:radial-gradient(120% 90% at 85% 10%,#6E6E6E,#262626) !important}
+a.closed-game > :not(.stamp){filter:grayscale(1)}
+.closed-game:hover,.closed-game:active{transform:none !important}
+a.closed-game i.stamp{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) rotate(-14deg);display:block;padding:5px 10px 6px;
+  border:3px double #C62828;border-radius:8px;background:rgba(255,255,255,.88);color:#C62828;font-style:normal;font-weight:900;font-size:19px;
+  line-height:1;letter-spacing:.12em;text-transform:uppercase;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+a.closed-game i.stamp small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#C62828}

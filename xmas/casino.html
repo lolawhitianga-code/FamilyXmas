@@ -104,11 +104,11 @@
     <a class="lobby" id="lobby" href="../Casino/">Visit the full casino lobby →</a>
   </div>
   <p class="note">Credits are play money 🎄 Earn them with gold stars, the free Baby Bonus Wheel at the Cashier (every 4 hours), or by winning.</p>
-  <p class="buildstamp">build x51</p>
+  <p class="buildstamp">build x52</p>
 </main>
 
 <script type="module">
-import { boot, heroFromWall, GAMES, LUCKY_LAUREN, gameUrl, randomGame, casinoLobby, esc, casinoBalance, myStarTotal, openStarSwap, canSwapStars, babyPics, playSound } from "./app.js";
+import { boot, heroFromWall, GAMES, LUCKY_LAUREN, gameUrl, CLOSED_STAMP, toast, randomGame, casinoLobby, esc, casinoBalance, myStarTotal, openStarSwap, canSwapStars, babyPics, playSound } from "./app.js";
 
 if(boot("casino.html")){
 const $ = id => document.getElementById(id);
@@ -129,6 +129,8 @@ const ART = {
 
 const GROUPS = [["pokies", "Pokies"], ["cards", "Card games"], ["fun", "Fun games"]];
 const tile = g => { const [icon, c1, c2] = ART[g.file] || ["🎰", "#14583C", "#0A2B1F"];
+  if(g.closed) return `<a class="gt closed-game" data-file="${esc(g.file)}" role="link" aria-disabled="true" title="Closed for maintenance">
+    <span class="art">${icon}</span><b>${esc(g.name)}</b><span class="t">${esc(g.tag)}</span>${CLOSED_STAMP}</a>`;
   return `<a class="gt${g.star ? " star" : ""}" data-file="${esc(g.file)}" href="${esc(gameUrl(g))}" style="background:radial-gradient(120% 90% at 85% 10%,${c1},${c2})">
     <span class="art">${icon}</span><b>${esc(g.name)}</b><span class="t">${esc(g.tag)}</span></a>`; };
 $("games").innerHTML = GROUPS.map(([k, l]) => `<h2 class="sec">${l}</h2><div class="tiles">` +
@@ -136,7 +138,7 @@ $("games").innerHTML = GROUPS.map(([k, l]) => `<h2 class="sec">${l}</h2><div cla
 
 const refresh = () => {
   $("spin").href = gameUrl(LUCKY_LAUREN);
-  document.querySelectorAll("a.gt").forEach(a => { const g = GAMES.find(x => x.file === a.dataset.file); if(g) a.href = gameUrl(g); });
+  document.querySelectorAll("a.gt:not(.closed-game)").forEach(a => { const g = GAMES.find(x => x.file === a.dataset.file); if(g) a.href = gameUrl(g); });
   $("lobby").href = casinoLobby();
   $("wheel").href = casinoLobby() + "cashier.html";
 };
@@ -144,6 +146,7 @@ refresh(); setTimeout(refresh, 600); setTimeout(refresh, 2500);
 $("spin").addEventListener("click", () => { $("spin").href = gameUrl(LUCKY_LAUREN); });
 $("games").addEventListener("click", e => {
   const a = e.target.closest("a.gt"); if(!a) return;
+  if(a.classList.contains("closed-game")){ e.preventDefault(); toast(a.querySelector("b").textContent + " is closed for maintenance 🛠️", 3200); return; }
   const g = GAMES.find(x => x.file === a.dataset.file); if(g) a.href = gameUrl(g);
   playSound("coin1", 0.6);
 });
