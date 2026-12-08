@@ -591,6 +591,7 @@ export const GAMES = [
   { name:"The Lost Spring",          file:"lost_spring.html",             kind:"fun",    tag:"Five hidden pools, only some hot enough to soak in." },
   { name:"Exterminator!!!",          file:"exterminator.html",            kind:"fun",    tag:"Bank anytime, but watch out for the Benda." },
   { name:"Sally & Steve's Aussie Adventure", file:"sally_steves_aussie_adventure.html", kind:"fun", tag:"Cash out before Steve's had enough.", closed:true },   // closed for maintenance (Lola, 8 Dec 2026)
+  { name:"Where is Gemma?",          file:"where_is_gemma.html",          kind:"fun",    tag:"Gemma's off around Australia for work. Follow the pub gossip and find her." },
   { name:"Lochie, Cooper & Josh's Olympics", file:"lochie_josh_olympics.html", kind:"fun", tag:"Back Lochie, Cooper or Josh, then sprint, hurdle, long jump or throw the discus." },
   { name:"Cargelligong Farms",       file:"jasons_farm.html",             kind:"fun",    tag:"Plant crops, run stock, fill the silo and sell the grain." },
   { name:"Reese's Navy",             file:"reese_navy.html",              kind:"fun",    tag:"Battleships across the country - lob missiles from Perth to Sydney." },
