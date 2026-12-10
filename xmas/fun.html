@@ -71,7 +71,7 @@
 </main>
 
 <script type="module">
-import { boot, heroFromWall, isMuted, setMuted, GAMES, gameUrl, toast } from "./app.js";
+import { boot, heroFromWall, isMuted, setMuted, GAMES, gameUrl, toast, me } from "./app.js";
 
 if(boot("fun.html")){
   heroFromWall();
@@ -80,6 +80,14 @@ if(boot("fun.html")){
   paintMute(); mute.onclick = () => { setMuted(!isMuted()); paintMute(); };
   // the games live in /Casino/ or beside the Bali pages — gameUrl knows which, so point each tile there
   const fix = a => { const g = GAMES.find(x => x.file === a.dataset.file); if(g && !g.closed) a.href = gameUrl(g); };
+  // Big Ad's Big Night Out is a grown-ups' game (18+): the tile only shows for the people listed here (Lola, 10 Dec 2026)
+  const BIG_AD = ["h01-brendon","h03-flynn","h05-sam","h07-roy","h07-mark","h08-clint","h09-jason","h10-ken","h11-adam","h12-steve","h13-shawn","h14-lochie"];
+  if(me && BIG_AD.includes(me.id)){
+    const t = document.createElement("a");
+    t.className = "game"; t.dataset.file = "smooth_kevs_big_night.html"; t.href = gameUrl({ file:"smooth_kevs_big_night.html" });
+    t.innerHTML = "<b>🕺</b><span>Big Ad</span><small>Big Ad's Big Night Out</small>";
+    document.getElementById("family-games").prepend(t);
+  }
   document.querySelectorAll("#family-games a").forEach(fix);
   document.getElementById("family-games").addEventListener("click", e => { const a = e.target.closest("a"); if(!a) return;
     if(a.classList.contains("closed-game")){ e.preventDefault(); toast("Sally & Steve's Aussie Adventure is closed for maintenance 🛠️", 3200); return; }
