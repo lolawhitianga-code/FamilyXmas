@@ -151,8 +151,8 @@ const targetable = b => b.t !== "wall" && b.t !== "moat" && b.t !== "spikes";
 const U = {
   warrior:{ n:"Club Warrior", em:"🏏", hp:110, dmg:16, rate:1, range:0.75, spd:1.5, sp:1, cost:{w:25,s:0}, fl:1, col:"#e0532f",
             info:"Tough. Smashes whatever is closest." },
-  spear:  { n:"Spear Thrower", em:"🔱", hp:50, dmg:12, rate:1, range:3.2, spd:1.7, sp:1, cost:{w:35,s:0}, fl:1, col:"#2f7fc1",
-            info:"Throws spears from behind the warriors." },
+  spear:  { n:"Archer", em:"🏹", hp:50, dmg:12, rate:1, range:3.2, spd:1.7, sp:1, cost:{w:35,s:0}, fl:1, col:"#2f7fc1",
+            info:"Stands back and shoots arrows." },
   smasher:{ n:"Wall Smasher", em:"🔨", hp:70, dmg:10, wallx:8, rate:1, range:0.75, spd:1.9, sp:2, cost:{w:20,s:40}, fl:2, col:"#8a4fc8",
             info:"Runs for the nearest wall and knocks it flat." },
   chief:  { n:"Big Chief", em:"👑", hp:700, dmg:34, rate:1.1, range:0.8, spd:1.05, sp:6, cost:{w:150,s:100}, fl:3, col:"#e6a817",
@@ -182,11 +182,13 @@ const ALL_TRIBES = REG.flatMap((r, ri) => (r.tribes || []).map((t, j) => ({ ...t
 const KEY = "tribal_v1";
 let S;
 function newGame(){
-  const s = { v:1, name:"", w:600, s:350, nid:1, b:[], army:{ warrior:10, spear:4 }, nat:[], grow:[],
+  const s = { v:1, name:"", w:600, s:350, nid:1, b:[], squads:[], nat:[], grow:[],
               stars:{}, beat:{}, seen:{}, raids:0, wins:0, last:Date.now() };
   const add = (t, x, y, l = 1) => s.b.push({ id:s.nid++, t, x, y, l });
   add("fale", 7, 7); add("woodcut", 3, 4); add("quarry", 12, 4); add("camp", 3, 11); add("tower", 11, 11);
   S = s;
+  for(let i = 0; i < 10; i++) addMember("warrior");
+  for(let i = 0; i < 4; i++) addMember("spear");
   for(let i = 0; i < 14; i++) sprout("tree", true);
   for(let i = 0; i < 8; i++) sprout("rock", true);
   return s;
@@ -204,7 +206,7 @@ const limit = t => t === "fale" ? 1 : B[t].lim[faleL() - 1];
 const maxLv = t => t === "fale" ? 5 : Math.min(3, faleL());
 const cap = () => 800 + 400 * faleL() + S.b.filter(b => b.t === "store").reduce((a, b) => a + B.store.cap[b.l - 1], 0);
 const space = () => S.b.filter(b => b.t === "camp").reduce((a, b) => a + B.camp.space[b.l - 1], 0);
-const used = () => Object.keys(U).reduce((a, k) => a + (S.army[k] || 0) * U[k].sp, 0);
+const used = () => S.squads.reduce((a, q) => a + q.hp.length * U[q.k].sp, 0);
 const hpOf = b => B[b.t].hp[b.l - 1];
 /* warriors get better weapons as the tribe grows: +20% health and hitting power per Fale level */
 const power = () => 1 + 0.2 * (faleL() - 1);
@@ -443,13 +445,14 @@ function drawStructures(list, opts){
    HOME
    ============================================================ */
 let mode = "home";     // home | place | move | battle
-let sel = null, placing = null, ghost = null, BT = null;
+let sel = null, placing = null, ghost = null, BT = null, selSq = null, lastSq = "";
 
 function drawHome(){
   const reg = REG[0];
   drawIsland(reg);
   drawStructures(S.b, { showTraps:true, hide: mode === "move" ? sel : null });
   for(const n of S.nat) n.k === "tree" ? drawPalm(n) : drawRock(n);
+  drawWorkers(); drawSquads();
   if(sel && mode === "home"){
     const w = B[sel.t].w; cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.setLineDash([6, 4]);
     rr(sx(sel.x) - 2, sx(sel.y) - 2, w * T + 4, w * T + 4, T * 0.25); cx.stroke(); cx.setLineDash([]);
@@ -489,6 +492,7 @@ function homeTick(dt){
   S.s = Math.min(c, Math.max(S.s, S.s + prodPerMin("s") / 60 * dt));
   const now = Date.now();
   S.grow = S.grow.filter(g => { if(now >= g.at){ sprout(g.k); return false; } return true; });
+  tickSquads(dt); tickWorkers(dt);
 }
 
 function tapHome(tx, ty, first){
@@ -502,6 +506,13 @@ function tapHome(tx, ty, first){
     ghost = { t, x:nx, y:ny }; renderPanel(); return;
   }
   if(!first) return;
+  if(mode === "sqmove" && selSq){
+    selSq.tx = clamp(tx, 1.1, G - 1.1); selSq.ty = clamp(ty, 1.1, G - 0.5);
+    mode = "home"; snd(520, 0.08, "triangle", 0.08); save(); renderPanel(); return;
+  }
+  const hitSq = S.squads.find(q => Math.abs(tx - q.x) < 1.3 && ty > q.y - 1.3 && ty < q.y + 0.7);
+  if(hitSq){ selSq = selSq === hitSq ? null : hitSq; sel = null; renderPanel(); return; }
+  selSq = null;
   if(x < 0 || y < 0 || x >= G || y >= G){ sel = null; renderPanel(); return; }
   const n = S.nat.find(q => q.x === x && q.y === y);
   if(n){ chop(n); return; }
@@ -565,6 +576,226 @@ function upgradeAll(b){
 }
 
 /* ============================================================
+   SQUADS — your warriors wait around the village in groups of 10.
+   Tap a group to move it, or send it back to camp to heal.
+   ============================================================ */
+const SQ = 10;
+const nArmy = k => S.squads.reduce((a, q) => a + (q.k === k ? q.hp.length : 0), 0);
+const armyOf = () => { const a = {}; for(const k in U) a[k] = nArmy(k); return a; };
+const hpLists = () => { const a = {}; for(const k in U) a[k] = S.squads.filter(q => q.k === k).flatMap(q => q.hp).sort((x, y) => y - x); return a; };
+const camps = () => S.b.filter(b => b.t === "camp");
+function campSpots(){
+  const out = [];
+  for(const c of camps()){ const x = c.x, y = c.y;
+    out.push([x + 1.5, y + 4.2], [x + 1.5, y - 0.7], [x - 1.4, y + 1.6], [x + 4.4, y + 1.6], [x - 1.4, y + 3.9], [x + 4.4, y + 3.9], [x - 1.4, y - 0.7], [x + 4.4, y - 0.7]); }
+  return out.map(([x, y]) => [clamp(x, 1.2, G - 1.2), clamp(y, 1.1, G - 0.6)]);
+}
+function freeSpot(skip){
+  const sp = campSpots();
+  for(const [x, y] of sp) if(!S.squads.some(q => q !== skip && Math.hypot(q.tx - x, q.ty - y) < 1.3)) return [x, y];
+  const [x, y] = sp[0] || [8.5, 12]; return [clamp(x + (Math.random() - 0.5) * 2, 1.2, G - 1.2), y];
+}
+function addMember(k, hp = 1){
+  let q = S.squads.find(q => q.k === k && q.hp.length < SQ);
+  if(!q){ const [x, y] = freeSpot(); q = { id:S.nid++, k, x, y, tx:x, ty:y, hp:[] }; S.squads.push(q); }
+  q.hp.push(hp);
+}
+function setMembers(k, hps){
+  hps = hps.slice().sort((a, b) => b - a);
+  for(const q of S.squads.filter(q => q.k === k)) q.hp = hps.splice(0, SQ);
+  while(hps.length) addMember(k, hps.shift());
+  S.squads = S.squads.filter(q => q.hp.length);
+}
+const memberPos = (q, i) => [q.x + (i % 5 - 2) * 0.48, q.y + (Math.floor(i / 5) - 0.5) * 0.62];
+const atCamp = q => camps().some(c => Math.hypot(q.x - (c.x + 1.5), q.y - (c.y + 1.5)) < 4.3);
+const sqAvg = q => q.hp.reduce((a, b) => a + b, 0) / q.hp.length;
+function tickSquads(dt){
+  for(const q of S.squads){
+    const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy);
+    q.moving = d > 0.02;
+    if(q.moving){ const s = 1.6 * dt; if(d <= s){ q.x = q.tx; q.y = q.ty; } else { q.x += dx / d * s; q.y += dy / d * s; }
+      if(Math.abs(dx) > 0.01) q.face = dx > 0 ? 1 : -1; }
+    else if(atCamp(q)) q.hp = q.hp.map(h => Math.min(1, h + dt / 60));   // fully healed in a minute at camp
+  }
+}
+function idlePose(seed, t){
+  const slot = Math.floor(t / 3.4 + seed * 0.37);
+  const r = Math.abs(Math.sin(seed * 12.9898 + slot * 78.233) * 43758.5453) % 1;
+  return r < 0.42 ? "stand" : r < 0.62 ? "stretch" : "sharpen";
+}
+function drawSquads(){
+  for(const q of S.squads.slice().sort((a, b) => a.y - b.y)){
+    const s = T * (q.k === "chief" ? 1.35 : 1.08), avg = sqAvg(q);
+    if(q === selSq){ cx.strokeStyle = "#fff"; cx.lineWidth = 2.5; cx.setLineDash([5, 4]);
+      cx.beginPath(); cx.ellipse(sx(q.x), sx(q.y) - T * 0.2, T * 1.45, T * 1.05, 0, 0, 7); cx.stroke(); cx.setLineDash([]);
+      if(mode === "sqmove"){ cx.fillStyle = "rgba(255,255,255,.18)"; cx.fill(); } }
+    q.hp.forEach((h, i) => {
+      const [mx, my] = memberPos(q, i), seed = q.id * 11 + i;
+      const pose = q.moving ? "walk" : h < 0.4 ? "sit" : idlePose(seed, tick);
+      const face = q.moving ? (q.face || 1) : (i % 5 < 2 ? 1 : i % 5 > 2 ? -1 : (seed % 2 ? 1 : -1));
+      drawFigure(sx(mx), sx(my) + s * 0.25, q.k, "#ff9a1f", pose, tick + seed * 0.7, face, s, 0);
+    });
+    if(avg < 0.999 || q === selSq) hpBar(sx(q.x) - T * 0.9, sx(q.y) + T * 0.75, T * 1.8, avg);
+    if(!q.moving && avg < 0.999 && atCamp(q)){
+      cx.fillStyle = "#3fd46a"; cx.font = `700 ${Math.round(T * 0.8)}px Atkinson Hyperlegible, sans-serif`; cx.textAlign = "center";
+      cx.fillText("✚", sx(q.x), sx(q.y) - T * 1.25 - Math.abs(Math.sin(tick * 2)) * T * 0.3); }
+  }
+}
+
+/* ---------- the woodcutter and the stone cutter ----------
+   One worker per woodcutter hut and per quarry. Just for show:
+   they walk to a palm or rock, chop away, then carry it home. */
+let workers = [];
+function walkTo(o, x, y, spd, dt){
+  const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy); if(d < 0.05) return true;
+  o.moving = true; if(Math.abs(dx) > 0.01) o.face = dx > 0 ? 1 : -1;
+  const s = spd * dt; if(d <= s){ o.x = x; o.y = y; } else { o.x += dx / d * s; o.y += dy / d * s; } return false;
+}
+function tickWorkers(dt){
+  const huts = S.b.filter(b => b.t === "woodcut" || b.t === "quarry");
+  workers = workers.filter(w => huts.includes(w.hut));
+  for(const h of huts) if(!workers.some(w => w.hut === h)) workers.push({ hut:h, x:h.x + 1, y:h.y + 2.3, st:"go", t:Math.random() * 2, face:1, tg:null });
+  for(const w of workers){
+    const res = w.hut.t === "woodcut" ? "tree" : "rock";
+    w.t += dt; w.moving = false;
+    if(w.st === "go"){
+      if(!w.tg || !S.nat.includes(w.tg)){ let bd = 1e9; w.tg = null;
+        for(const n of S.nat) if(n.k === res){ const d = Math.hypot(n.x - w.hut.x, n.y - w.hut.y); if(d < bd){ bd = d; w.tg = n; } } }
+      const side = w.tg && w.x > w.tg.x + 0.5 ? 1.2 : -0.2;
+      const gx = w.tg ? w.tg.x + side : w.hut.x - 0.4, gy = w.tg ? w.tg.y + 0.85 : w.hut.y + 1.6;
+      if(walkTo(w, gx, gy, 1.2, dt)){ w.st = "work"; w.t = 0; w.face = w.tg ? (w.tg.x + 0.5 > w.x ? 1 : -1) : 1; }
+    } else if(w.st === "work"){
+      if(w.t > 3.3){ w.st = "back"; w.t = 0; }
+    } else if(w.st === "back"){
+      let st = null, bd = 1e9;
+      for(const b of S.b) if(b.t === "store" || b.t === "fale"){ const c = B[b.t].w / 2, d = Math.hypot(b.x + c - w.x, b.y + c - w.y); if(d < bd){ bd = d; st = b; } }
+      const ww = st ? B[st.t].w : 0;
+      if(!st || walkTo(w, st.x + ww / 2 + (w.hut.t === "woodcut" ? -0.4 : 0.4), st.y + ww + 0.35, 1.0, dt)){
+        w.st = "drop"; w.t = 0; floater(w.x, w.y - 1, res === "tree" ? "🪵" : "🪨", "#fff"); }
+    } else if(w.st === "drop"){ if(w.t > 0.7){ w.st = "go"; w.tg = null; w.t = 0; } }
+  }
+}
+function drawWorkers(){
+  for(const w of workers.slice().sort((a, b) => a.y - b.y)){
+    const k = w.hut.t === "woodcut" ? "axeman" : "miner", s = T * 1.08;
+    const pose = w.st === "work" ? "chop" : w.moving ? (w.st === "back" ? "carry" : "walk") : "stand";
+    drawFigure(sx(w.x), sx(w.y), k, k === "axeman" ? "#3f7d3a" : "#6a737b", pose, w.t, w.face, s, 0);
+  }
+}
+
+/* ---------- little people ----------
+   k = troop or worker, pose = stand | stretch | sharpen | sit | walk | carry | attack | chop | shoot.
+   (px, py) = where the feet are, s = how tall in pixels. */
+const WK = { axeman:{ col:"#2e7d32" }, miner:{ col:"#4d5a63" } };
+function ln(a, b, c, d){ cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); }
+function bowAt(hx, hy, s, pull){
+  const r = s * 0.24, ox = hx - r, tx = ox + r * Math.cos(0.95), ty = r * Math.sin(0.95);
+  cx.strokeStyle = "#6b3f1a"; cx.lineWidth = Math.max(1.2, s * 0.05); cx.beginPath(); cx.arc(ox, hy, r, -0.95, 0.95); cx.stroke();
+  cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = 0.8; const px = tx - pull * s * 0.17;
+  cx.beginPath(); cx.moveTo(tx, hy - ty); cx.lineTo(px, hy); cx.lineTo(tx, hy + ty); cx.stroke();
+  return px;
+}
+function weapon(k, hx, hy, a, s){
+  const c = Math.cos(a), si = Math.sin(a), L = k === "chief" ? 0.6 : k === "smasher" ? 0.48 : 0.44;
+  const ex = hx + c * s * L, ey = hy + si * s * L;
+  cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1.3, s * (k === "chief" ? 0.09 : k === "warrior" ? 0.075 : 0.05));
+  ln(hx - c * s * 0.08, hy - si * s * 0.08, ex, ey);
+  cx.save(); cx.translate(ex, ey); cx.rotate(a);
+  if(k === "warrior" || k === "chief"){
+    cx.fillStyle = k === "chief" ? "#3d230d" : "#6b4220"; cx.beginPath(); cx.ellipse(0, 0, s * 0.09, s * 0.065, 0, 0, 7); cx.fill();
+    if(k === "chief"){ cx.fillStyle = "#ffd23a"; cx.beginPath(); cx.arc(s * 0.03, 0, s * 0.03, 0, 7); cx.fill(); }
+  } else if(k === "smasher"){ cx.fillStyle = "#8d9196"; cx.fillRect(-s * 0.06, -s * 0.12, s * 0.13, s * 0.24); }
+  else if(k === "axeman"){ cx.fillStyle = "#c3cad0"; cx.beginPath(); cx.moveTo(-s * 0.03, 0); cx.lineTo(-s * 0.06, s * 0.13); cx.quadraticCurveTo(s * 0.06, s * 0.1, s * 0.04, 0); cx.closePath(); cx.fill(); }
+  else if(k === "miner"){ cx.strokeStyle = "#a6adb3"; cx.lineWidth = Math.max(1.3, s * 0.05); cx.beginPath(); cx.moveTo(-s * 0.06, -s * 0.15); cx.quadraticCurveTo(s * 0.05, 0, -s * 0.06, s * 0.15); cx.stroke(); }
+  cx.restore();
+}
+function drawFigure(px, py, k, team, pose, t, face, s, act){
+  const u = U[k] || WK[k], skin = "#8d5a3b", archer = k === "spear";
+  cx.save(); cx.translate(px, py); if(face < 0) cx.scale(-1, 1);
+  cx.lineCap = "round"; cx.lineJoin = "round";
+  const sit = pose === "sit", br = (pose === "stand" || pose === "sharpen") ? Math.sin(t * 3) * s * 0.012 : 0;
+  const hip = sit ? -s * 0.16 : -s * 0.4, sh = hip - s * 0.3 + br, hy = sh - s * 0.16, hr = s * 0.13;
+  cx.fillStyle = "rgba(0,0,0,.22)"; cx.beginPath(); cx.ellipse(0, 0, s * 0.22, s * 0.065, 0, 0, 7); cx.fill();
+  // legs
+  cx.strokeStyle = "#6e4329"; cx.lineWidth = Math.max(1.3, s * 0.09);
+  if(sit){ ln(-s * 0.04, hip, s * 0.2, -s * 0.02); ln(s * 0.04, hip, s * 0.26, -s * 0.03); }
+  else { const st = (pose === "walk" || pose === "carry") ? Math.sin(t * 13) * s * 0.12 : 0; ln(-s * 0.05, hip, -s * 0.05 + st, 0); ln(s * 0.05, hip, s * 0.05 - st, 0); }
+  if(archer){ cx.fillStyle = "#7a4a22"; cx.fillRect(-s * 0.18, sh - s * 0.08, s * 0.07, s * 0.24);
+    cx.fillStyle = "#e8e2d0"; cx.fillRect(-s * 0.18, sh - s * 0.12, s * 0.07, s * 0.05); }   // quiver of arrows
+  // body + lavalava in the team colour
+  cx.strokeStyle = skin; cx.lineWidth = s * 0.19; ln(0, hip, 0, sh + s * 0.04);
+  cx.fillStyle = team; cx.beginPath(); cx.moveTo(-s * 0.11, hip - s * 0.05); cx.lineTo(s * 0.11, hip - s * 0.05);
+  cx.lineTo(s * 0.16, hip + s * 0.13); cx.lineTo(-s * 0.16, hip + s * 0.13); cx.closePath(); cx.fill();
+  // arms and what they're holding
+  let fh, bh, wa = -1.2, tool = "hold", p = 0;
+  const swingA = q => q < 0.7 ? -2.2 + q / 0.7 * 0.4 : -1.8 + (q - 0.7) / 0.3 * 2.3;
+  if(pose === "stretch"){ const up = (Math.sin(t * 2.2) + 1) / 2 * s * 0.08; fh = [s * 0.1, hy - s * 0.13 - up]; bh = [-s * 0.1, hy - s * 0.13 - up]; tool = "none"; }
+  else if(pose === "sharpen"){ const r = Math.sin(t * 9) * s * 0.09; fh = [s * 0.14, sh + s * 0.14]; bh = [s * 0.22 + r, sh + s * 0.1]; wa = -0.15; if(archer) tool = "arrow"; }
+  else if(pose === "walk"){ const w = Math.sin(t * 13) * s * 0.09; fh = [s * 0.12 + w, sh + s * 0.16]; bh = [-s * 0.1 - w, sh + s * 0.16]; wa = -1.0; }
+  else if(pose === "carry"){ fh = [s * 0.1, sh - s * 0.1]; bh = [-s * 0.06, sh - s * 0.1]; tool = "load"; }
+  else if(pose === "attack" || pose === "chop"){
+    p = pose === "chop" ? (t * 1.5) % 1 : 1 - act; const a = swingA(p);
+    fh = [s * 0.06 + Math.cos(a) * s * 0.17, sh + Math.sin(a) * s * 0.17]; bh = [fh[0] * 0.6, fh[1] + s * 0.03]; wa = a;
+  }
+  else if(pose === "shoot"){ fh = [s * 0.27, sh + s * 0.02]; bh = [s * 0.12 - (1 - act) * s * 0.12, sh + s * 0.02]; tool = "bow"; }
+  else { fh = [s * 0.13, sh + s * 0.17]; bh = [-s * 0.11, sh + s * 0.17]; wa = sit ? -0.2 : -1.25; }
+  cx.strokeStyle = "#7a4c31"; cx.lineWidth = Math.max(1.2, s * 0.075); ln(-s * 0.06, sh + s * 0.03, bh[0], bh[1]);
+  if(tool === "hold"){ if(archer) bowAt(fh[0] + s * 0.02, fh[1] - s * 0.04, s, 0); else weapon(k, fh[0], fh[1], wa, s); }
+  else if(tool === "arrow"){ cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1, s * 0.035); ln(fh[0] - s * 0.08, fh[1], fh[0] + s * 0.3, fh[1]);
+    cx.fillStyle = "#c3cad0"; cx.beginPath(); cx.moveTo(fh[0] + s * 0.36, fh[1]); cx.lineTo(fh[0] + s * 0.29, fh[1] - s * 0.04); cx.lineTo(fh[0] + s * 0.29, fh[1] + s * 0.04); cx.fill(); }
+  else if(tool === "bow"){ const sp = bowAt(fh[0], fh[1], s, 1 - act);
+    if(act < 0.6){ cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1, s * 0.035); ln(sp, fh[1], fh[0] + s * 0.12, fh[1]); } }
+  else if(tool === "load"){
+    if(k === "axeman"){ cx.fillStyle = "#8a5a2b"; rr(-s * 0.28, sh - s * 0.2, s * 0.56, s * 0.11, s * 0.05); cx.fill();
+      cx.fillStyle = "#d8b07a"; cx.beginPath(); cx.arc(s * 0.27, sh - s * 0.145, s * 0.05, 0, 7); cx.fill(); }
+    else { cx.fillStyle = "#9a9ea3"; cx.beginPath(); cx.ellipse(s * 0.02, sh - s * 0.17, s * 0.15, s * 0.1, 0, 0, 7); cx.fill(); }
+  }
+  cx.strokeStyle = skin; cx.lineWidth = Math.max(1.2, s * 0.075); ln(s * 0.06, sh + s * 0.03, fh[0], fh[1]);
+  // head
+  cx.fillStyle = skin; cx.beginPath(); cx.arc(0, hy, hr, 0, 7); cx.fill();
+  cx.fillStyle = "#24160c"; cx.beginPath(); cx.arc(0, hy, hr, Math.PI * 1.02, Math.PI * 1.98); cx.fill();
+  cx.fillStyle = u.col; cx.fillRect(-hr, hy - hr * 0.5, hr * 2, hr * 0.42);
+  cx.fillStyle = "#1a1008"; cx.beginPath(); cx.arc(hr * 0.45, hy + hr * 0.12, Math.max(0.7, hr * 0.15), 0, 7); cx.fill();
+  if(k === "chief") ["#ffd23a", "#e0532f", "#ffd23a"].forEach((c, i) => { cx.fillStyle = c; cx.beginPath();
+    cx.ellipse((i - 1) * hr * 0.6, hy - hr * 1.3, hr * 0.22, hr * 0.6, (i - 1) * 0.4, 0, 7); cx.fill(); });
+  // sparks off the sharpening stone, chips off the tree or rock
+  if(pose === "sharpen" && Math.sin(t * 9) > 0.8){ cx.fillStyle = "#ffe066";
+    for(let i = 0; i < 3; i++){ cx.beginPath(); cx.arc(s * (0.32 + i * 0.06), sh + s * (0.02 - i * 0.05), Math.max(0.8, s * 0.025), 0, 7); cx.fill(); } }
+  if(pose === "chop" && p > 0.9){ cx.fillStyle = k === "miner" ? "#c9cdd1" : "#d8b07a";
+    for(let i = 0; i < 4; i++){ cx.fillRect(s * (0.38 + i * 0.05), -s * (0.25 + (i % 2) * 0.14) - (p - 0.9) * s * 2, s * 0.05, s * 0.05); } }
+  cx.restore();
+}
+function drawUnit(o, team){
+  const s = T * (o.k === "chief" ? 1.35 : 1.05), ranged = U[o.k].range > 1;
+  const pose = o.swing > 0 ? (ranged ? "shoot" : "attack") : o.moving ? "walk" : "stand";
+  drawFigure(sx(o.x), sx(o.y) + s * 0.25, o.k, team, pose, tick + o.bob, o.face, s, o.swing ? o.swing / 0.3 : 0);
+  if(o.hp < o.max) hpBar(sx(o.x) - s * 0.25, sx(o.y) - s * 0.95, s * 0.5, o.hp / o.max, team === "#2b2522" ? "#ff6a5a" : null);
+}
+
+/* ---------- your warriors fight back when raiders land ---------- */
+function moveUnit(o, x, y, spd, dt){ walkTo(o, x, y, spd, dt); o.walk = (o.walk || 0) + dt; }
+function hitUnit(a, v){
+  const u = U[a.k]; if(a.cd > 0) return; a.cd = u.rate; a.swing = 0.3; a.face = v.x >= a.x ? 1 : -1;
+  const dmg = u.dmg * BT.pm;
+  if(u.range > 1){ sArrow(); BT.proj.push({ k:"arrow", x0:a.x, y0:a.y - 0.35, x1:v.x, y1:v.y, t:0, dur:Math.hypot(v.x - a.x, v.y - a.y) / 12 + 0.05, follow:v, hit:() => hurtTroop(v, dmg) }); }
+  else { sHit(); hurtTroop(v, dmg); }
+}
+function updGuard(g, dt){
+  const u = U[g.k], ranged = u.range > 1, reach = ranged ? u.range + 1.3 : u.range;
+  g.cd -= dt; if(g.swing) g.swing = Math.max(0, g.swing - dt); g.moving = false;
+  let best = null, bd = 1e9;
+  for(const tr of BT.troops){ if(tr.dead) continue;
+    const d = Math.hypot(tr.x - g.x, tr.y - g.y);
+    const ok = ranged ? d <= reach : (Math.hypot(tr.x - g.post.x, tr.y - g.post.y) <= 7 || d <= 2);
+    if(ok && d < bd){ bd = d; best = tr; } }
+  if(best){
+    if(bd <= reach){ hitUnit(g, best); return; }
+    if(!ranged){ moveUnit(g, best.x + g.ox, best.y + g.oy, u.spd * 1.1, dt); return; }
+  }
+  if(Math.hypot(g.post.x - g.x, g.post.y - g.y) > 0.05) moveUnit(g, g.post.x, g.post.y, u.spd, dt);
+}
+
+/* ============================================================
    BATTLE — the same engine runs your raids and their raids on you
    ============================================================ */
 const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -579,6 +810,11 @@ function startBattle(kind, list, o){
          reg:o.reg, tribe:o.tribe, loot:o.loot, pool:o.pool, ai:o.ai, practice:o.practice, spd:1, pick:null, faleDead:false,
          deployedAny:false, redUntil: kind === "raid" ? 2.5 : 0, pm: power() };
   if(kind === "raid") BT.pick = Object.keys(U).find(k => BT.pool[k] > 0) || null;
+  BT.guards = [];
+  if(kind === "defend") for(const q of S.squads) q.hp.forEach((f, i) => {
+    const [x, y] = memberPos(q, i), max = Math.round(U[q.k].hp * BT.pm);
+    BT.guards.push({ k:q.k, x, y, post:{ x, y }, hp:Math.max(1, Math.round(max * f)), max, cd:Math.random() * 0.5, dead:false,
+                     face: i % 2 ? 1 : -1, bob:Math.random() * 6, q, ox:(Math.random() - 0.5) * 0.5, oy:(Math.random() - 0.5) * 0.5 }); });
   mode = "battle"; sel = null; floaters = [];
   $("#sub").textContent = kind === "raid" ? `Raiding ${o.tribe.n}` : `Defending your home`;
   renderPanel();
@@ -592,9 +828,9 @@ function canDeploy(x, y){
     if(c && !c.dead && c.t !== "spikes") return false; }
   return true;
 }
-function spawn(k, x, y){
-  const u = U[k], hp = Math.round(u.hp * BT.pm);
-  BT.troops.push({ k, x, y, hp, max:hp, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
+function spawn(k, x, y, frac = 1){
+  const u = U[k], max = Math.round(u.hp * BT.pm), hp = Math.max(1, Math.round(max * frac));
+  BT.troops.push({ k, x, y, hp, max, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
                    ox:(Math.random() - 0.5) * 0.44, oy:(Math.random() - 0.5) * 0.44, dead:false, face:1, bob:Math.random() * 6 });
 }
 function pickTarget(tr){
@@ -651,16 +887,16 @@ function hurtBuilding(b, d){
 }
 function attack(tr, b){
   const u = U[tr.k]; if(tr.cd > 0) return; tr.cd = u.rate;
-  tr.face = (b.x + b.w / 2) >= tr.x ? 1 : -1; tr.swing = 0.25;
+  tr.face = (b.x + b.w / 2) >= tr.x ? 1 : -1; tr.swing = 0.3;
   const dmg = u.dmg * BT.pm * (b.t === "wall" && u.wallx ? u.wallx : 1);
   if(u.range > 1){
     const px = clamp(tr.x, b.x, b.x + b.w), py = clamp(tr.y, b.y, b.y + b.w);
-    BT.proj.push({ k:"spear", x0:tr.x, y0:tr.y, x1:px, y1:py, t:0, dur:0.3, hit:() => hurtBuilding(b, dmg) });
+    BT.proj.push({ k:"arrow", x0:tr.x, y0:tr.y - 0.35, x1:px, y1:py, t:0, dur:0.3, hit:() => hurtBuilding(b, dmg) });
   } else hurtBuilding(b, dmg);
 }
 function updTroop(tr, dt){
   const u = U[tr.k];
-  tr.cd -= dt; if(tr.swing) tr.swing = Math.max(0, tr.swing - dt);
+  tr.cd -= dt; if(tr.swing) tr.swing = Math.max(0, tr.swing - dt); tr.moving = false;
   const c = cellAt(Math.floor(tr.x), Math.floor(tr.y));
   let slow = 1;
   if(c && !c.dead && c.t === "moat"){
@@ -672,6 +908,10 @@ function updTroop(tr, dt){
     BT.fx.push({ k:"boom", x:c.x + 0.5, y:c.y + 0.5, r:0.8, t:0, col:"#a07040" }); floater(c.x + 0.5, c.y, "Spikes!", "#ffb0a0"); sBoom();
   }
   if(tr.dead) return;
+  // raiders fight back against your warriors who get in close
+  let gb = null, gd = 1e9;
+  for(const g of BT.guards){ if(g.dead) continue; const d = Math.hypot(g.x - tr.x, g.y - tr.y); if(d < gd){ gd = d; gb = g; } }
+  if(gb && gd <= u.range + 0.25){ hitUnit(tr, gb); return; }
   if(!tr.tg || tr.tg.dead){
     tr.tg = pickTarget(tr); tr.wallHit = null; tr.pi = 0;
     tr.path = tr.tg ? findPath(tr, tr.tg) : null;
@@ -691,7 +931,7 @@ function updTroop(tr, dt){
   const dx = wx - tr.x, dy = wy - tr.y, d = Math.hypot(dx, dy), stepLen = u.spd * slow * dt;
   if(dx) tr.face = dx > 0 ? 1 : -1;
   if(d <= stepLen){ tr.x = wx; tr.y = wy; } else { tr.x += dx / d * stepLen; tr.y += dy / d * stepLen; }
-  tr.walk = (tr.walk || 0) + dt;
+  tr.walk = (tr.walk || 0) + dt; tr.moving = true;
 }
 function updDef(b, dt){
   const d = B[b.t]; b.cd -= dt; if(b.cd > 0) return;
@@ -723,6 +963,7 @@ function step(dt){
   if(bt.redUntil > 0) bt.redUntil -= dt;
   if(bt.kind === "defend") aiTick(dt);
   for(const tr of bt.troops) if(!tr.dead) updTroop(tr, dt);
+  for(const g of bt.guards) if(!g.dead) updGuard(g, dt);
   for(const b of bt.bs) if(!b.dead && B[b.t].def) updDef(b, dt);
   for(const p of bt.proj){ p.t += dt; if(p.follow && !p.follow.dead){ p.x1 = p.follow.x; p.y1 = p.follow.y; }
     if(p.t >= p.dur && !p.done){ p.done = true; p.hit(); } }
@@ -749,15 +990,17 @@ function startRaid(tribe){
   if(used() === 0){ toast("Train some warriors first ⚔️"); return; }
   closeSheet();
   const base = genBase(tribe.t), half = S.beat[tribe.id] ? 0.5 : 1;
-  startBattle("raid", base.bs, { reg:tribe.reg, tribe, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:{ ...S.army } });
+  startBattle("raid", base.bs, { reg:tribe.reg, tribe, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:armyOf() });
+  BT.hps = hpLists();
   toast("Tap the beach or grass outside the red zone to send warriors in");
 }
 function raidResults(){
   const bt = BT, tr = bt.tribe, pct = bt.pct;
   const got = gain(Math.floor(bt.loot.w * pct), Math.floor(bt.loot.s * pct));
-  const army = { ...bt.pool }; for(const t of bt.troops) if(!t.dead) army[t.k] = (army[t.k] || 0) + 1;
-  const lost = Object.keys(U).reduce((a, k) => a + (S.army[k] || 0) - (army[k] || 0), 0);
-  S.army = army; S.raids++;
+  const before0 = used(), n0 = S.squads.reduce((a, q) => a + q.hp.length, 0);
+  for(const k in U) setMembers(k, [...(bt.hps[k] || []), ...bt.troops.filter(t => !t.dead && t.k === k).map(t => t.hp / t.max)]);
+  const lost = n0 - S.squads.reduce((a, q) => a + q.hp.length, 0);
+  S.raids++;
   const before = regionsOpen();
   S.stars[tr.id] = Math.max(S.stars[tr.id] || 0, bt.stars);
   const won = bt.faleDead, firstWin = won && !S.beat[tr.id];
@@ -771,7 +1014,7 @@ function raidResults(){
     <p>${won ? (firstWin ? "Their Chief's Fale has fallen — the " + esc(tr.n) + " bow to your tribe!" : "You beat them again.")
              : "Their Chief's Fale is still standing. Build up, train more warriors and come back."}</p>
     <p><b>Loot:</b> 🪵 ${fmt(got.w)} &nbsp; 🪨 ${fmt(got.s)}${got.w < Math.floor(bt.loot.w * pct) || got.s < Math.floor(bt.loot.s * pct) ? " <small>(your storehouses were full)</small>" : ""}</p>
-    <p><b>Warriors lost:</b> ${lost}. Everyone else paddles home.</p>
+    <p><b>Warriors lost:</b> ${lost}. Everyone else paddles home — send wounded groups back to camp to heal.</p>
     <div class="btns"><button class="ok" id="home">Paddle home 🛶</button></div>`, false);
   $("#home").onclick = () => {
     goHome();
@@ -784,7 +1027,7 @@ function goHome(){ BT = null; mode = "home"; sel = null; floaters = []; closeShe
 
 /* ---------- they raid you ---------- */
 function aiArmy(){
-  const fl = faleL(); let sp = 12 + fl * 7 + Math.min(S.wins, 9) * 3; const q = [];
+  const fl = faleL(); let sp = 8 + fl * 9 + Math.min(S.wins, 9) * 4; const q = [];
   if(fl >= 3 && sp > 40){ q.push("chief"); sp -= 6; }
   while(sp > 0){ const r = Math.random(); const k = r < 0.5 ? "warrior" : r < 0.8 ? "spear" : fl >= 2 ? "smasher" : "warrior"; q.push(k); sp -= U[k].sp; }
   return q;
@@ -794,7 +1037,7 @@ function incoming(practice){
   const tr = open[Math.floor(Math.random() * open.length)] || ALL_TRIBES[0];
   sheet(`<h2>${practice ? "Practice raid 🛡️" : "Canoes spotted! ⚠️"}</h2>
     <p>${practice ? "A friendly tribe will test your fort. Nothing is lost — just watch how your walls and towers hold up."
-                  : `The <b>${esc(tr.n)}</b> want revenge and are paddling for your beach. Your towers, walls and sharks will have to hold them off.`}</p>
+                  : `The <b>${esc(tr.n)}</b> want revenge and are paddling for your beach. Your warriors, towers, walls and sharks will have to hold them off.`}</p>
     <div class="btns"><button class="go" id="watch">Watch the defence</button></div>`, false);
   $("#watch").onclick = () => {
     closeSheet();
@@ -805,13 +1048,17 @@ function incoming(practice){
 function defendResults(){
   const bt = BT, pct = bt.pct, held = !bt.faleDead && pct < 0.5;
   let w = 0, s = 0;
-  if(!bt.practice){ w = Math.floor(S.w * 0.3 * pct); s = Math.floor(S.s * 0.3 * pct); S.w -= w; S.s -= s; save(); paintRes(); }
+  let fell = 0;
+  if(!bt.practice){ w = Math.floor(S.w * 0.3 * pct); s = Math.floor(S.s * 0.3 * pct); S.w -= w; S.s -= s;
+    for(const q of S.squads){ const gs = bt.guards.filter(g => g.q === q); fell += gs.filter(g => g.dead).length; q.hp = gs.filter(g => !g.dead).map(g => g.hp / g.max); }
+    S.squads = S.squads.filter(q => q.hp.length); save(); paintRes(); }
   held ? sWin() : sLose();
   sheet(`<h2>${held ? "Your fort held! 🛡️" : "They broke in 😬"}</h2>
     <p>${starHtml(bt.stars)} &nbsp; They flattened <b>${Math.round(pct * 100)}%</b> of your village.</p>
     <p>${bt.practice ? "Practice only — nothing lost." : w || s ? `They carried off 🪵 ${fmt(w)} and 🪨 ${fmt(s)}.` : "They got nothing!"}</p>
     <p class="tip">${held ? "Great building. Keep upgrading — the next lot will be bigger." : "Tip: put the Fale in the middle, ring it with walls, then towers just inside the walls. Moats with sharks slow them right down."}</p>
-    <p class="tip">Everything is rebuilt for free.</p>
+    ${fell ? `<p>${fell} of your warriors fell defending the village. Send wounded groups back to camp to heal.</p>` : ""}
+    <p class="tip">Buildings are rebuilt for free.</p>
     <div class="btns"><button class="ok" id="home">Back to the village</button></div>`, false);
   $("#home").onclick = goHome;
 }
@@ -879,7 +1126,7 @@ function openArmy(){
   let h = `<h2>Train your army ⚔️</h2><p>Room in camps: <b>${u}/${sp}</b>${fl > 1 ? ` · weapons +${Math.round((power() - 1) * 100)}% from your Fale level` : ""}</p><div class="bar"><i style="width:${Math.min(100, u / sp * 100)}%"></i></div>`;
   for(const k in U){
     const d = U[k], lock = fl < d.fl;
-    h += `<div class="unit"><big>${d.em}</big><div class="tx"><b>${d.n} × ${S.army[k] || 0}</b>
+    h += `<div class="unit"><big>${d.em}</big><div class="tx"><b>${d.n} × ${nArmy(k)}</b>
       <small>${d.info}</small><small>${lock ? `🔒 Unlocks at Chief's Fale level ${d.fl}` : `${costTxt(d.cost)} · takes ${d.sp} space · ${Math.round(d.hp * power())} health`}</small></div>
       ${lock ? "" : `<button data-u="${k}" data-n="1">+1</button><button data-u="${k}" data-n="5" class="gold">+5</button>`}</div>`;
   }
@@ -889,7 +1136,7 @@ function openArmy(){
     const k = b.dataset.u, d = U[k]; let n = +b.dataset.n, made = 0;
     while(n-- > 0){ if(used() + d.sp > space()){ if(!made) toast("Camps are full — build or upgrade a Warrior Camp"); break; }
       if(!afford(d.cost)){ if(!made) toast("Not enough " + (S.w < d.cost.w ? "wood 🪵" : "stone 🪨")); break; }
-      pay(d.cost); S.army[k] = (S.army[k] || 0) + 1; made++; }
+      pay(d.cost); addMember(k); made++; }
     if(made){ snd(520, 0.08, "triangle", 0.08); save(); paintRes(); openArmy(); }
   });
   $("#cl").onclick = () => { closeSheet(); renderPanel(); };
@@ -923,6 +1170,8 @@ function renderPanel(){
       <div class="btns"><button data-a="cancel">Cancel</button><button class="ok" data-a="confirm">✓ ${mode === "move" ? "Move here" : "Place"}</button></div>`;
     return;
   }
+  if(selSq && S.squads.includes(selSq)){ lastSq = ""; renderSqPanel(); return; }
+  selSq = null;
   if(sel){
     const d = B[sel.t], nl = sel.l + 1, c = d.cost[nl - 1], can = nl <= maxLv(sel.t) && c;
     let st = `Health ${fmt(hpOf(sel))}`;
@@ -953,6 +1202,19 @@ function renderPanel(){
     <p class="tip">Tap 🌴 palms for wood and 🪨 rocks for stone. Woodcutters and quarries work on their own. Tap any building to upgrade or move it.</p>
     <div class="btns"><button data-a="help">❓ How to play</button><button data-a="mute">${muted ? "🔇 Sound off" : "🔊 Sound on"}</button></div>`;
 }
+function renderSqPanel(){
+  const q = selSq, u = U[q.k], n = q.hp.length, avg = Math.round(sqAvg(q) * 100), healing = !q.moving && atCamp(q) && avg < 100;
+  const html = mode === "sqmove"
+    ? `<div class="row"><b>${u.em} Moving ${n} ${u.n.toLowerCase()}${n > 1 ? "s" : ""}</b></div>
+       <p class="tip">Tap where the group should stand. When raiders come, they'll defend from there.</p>
+       <div class="btns"><button data-a="cancel">Cancel</button></div>`
+    : `<div class="row"><b>${u.em} ${u.n}s</b><span class="pill">${n} of ${SQ}</span><span class="pill">❤️ ${avg}%</span></div>
+       <p class="tip">${q.moving ? "On the move…" : healing ? "Resting at the camp and healing up." : avg < 100 ? "Wounded! Send them back to camp to heal." : "Fit and ready. When raiders land, they'll fight from here."}
+       ${u.range > 1 ? "Archers hold their spot and shoot." : "Warriors charge at raiders who come close."}</p>
+       <div class="btns"><button data-a="sqmove">↔️ Move group</button><button class="ok" data-a="sqcamp">⛺ Back to camp</button></div>
+       <div class="btns"><button data-a="close">Close</button></div>`;
+  if(html !== lastSq){ $("#panel").innerHTML = lastSq = html; }
+}
 function renderBattlePanel(){
   const p = $("#panel"), bt = BT;
   const pct = bt.total ? Math.round(bt.destroyed / bt.total * 100) : 0;
@@ -964,7 +1226,7 @@ function renderBattlePanel(){
   const head = `<div class="stats"><span>⏱ ${clock}</span><span>${pct}%</span>${starHtml(stars)}<span>${lootNow}</span></div>`;
   if(bt.kind === "raid"){
     let tb = "";
-    for(const k in U){ const n = bt.pool[k] || 0; if(!n && !(S.army[k] > 0)) continue;
+    for(const k in U){ const n = bt.pool[k] || 0; if(!n && !(nArmy(k) > 0)) continue;
       tb += `<button data-pick="${k}" class="${bt.pick === k ? "sel" : ""}" ${n ? "" : "disabled"}><big>${U[k].em}</big>${U[k].n.split(" ").pop()} ×${n}</button>`; }
     p.innerHTML = `<div class="row"><b>⚔️ ${esc(bt.tribe.n)}</b></div>${head}
       <div class="troops">${tb}</div>
@@ -972,7 +1234,7 @@ function renderBattlePanel(){
       <div class="btns"><button class="go" data-a="end" ${bt.over ? "disabled" : ""}>${bt.deployedAny ? "End raid" : "Go home"}</button></div>`;
   } else {
     p.innerHTML = `<div class="row"><b>🛡️ ${esc(bt.tribe.n)} attack!</b></div>${head}
-      <p class="tip">Watch your defences work. Raiders still to land: ${bt.ai.q.length}.</p>
+      <p class="tip">Your warriors charge, your archers hold back and shoot. Raiders still to land: ${bt.ai.q.length}.</p>
       <div class="btns"><button data-a="spd">${bt.spd === 1 ? "⏩ Speed up" : "▶️ Normal speed"}</button><button data-a="skip" ${bt.over ? "disabled" : ""}>⏭ Skip to the end</button></div>`;
   }
 }
@@ -989,7 +1251,9 @@ $("#panel").addEventListener("click", e => {
   else if(a === "upall") upgradeAll(sel);
   else if(a === "move"){ mode = "move"; ghost = { t:sel.t, x:sel.x, y:sel.y }; renderPanel(); }
   else if(a === "del"){ S.b.splice(S.b.indexOf(sel), 1); sel = null; save(); renderPanel(); }
-  else if(a === "close"){ sel = null; renderPanel(); }
+  else if(a === "close"){ sel = null; selSq = null; renderPanel(); }
+  else if(a === "sqmove"){ mode = "sqmove"; renderPanel(); }
+  else if(a === "sqcamp" && selSq){ const [x, y] = freeSpot(selSq); selSq.tx = x; selSq.ty = y; mode = "home"; save(); renderPanel(); }
   else if(a === "cancel" || a === "done"){ mode = "home"; ghost = null; placing = null; renderPanel(); }
   else if(a === "confirm") confirmPlace();
   else if(a === "end"){ if(!BT.deployedAny){ goHome(); } else endBattle(); }
@@ -1001,7 +1265,8 @@ function help(){
   sheet(`<h2>How to play</h2>
     <p><b>1. Gather.</b> Tap palm trees 🌴 for wood and rocks 🪨 for stone. Woodcutters and quarries gather more on their own, even when the phone is off.</p>
     <p><b>2. Build your fort.</b> Keep the Chief's Fale in the middle. Ring it with walls, put archer towers just inside, and dig shark moats 🦈 to slow raiders down. Hide spike traps where they'll walk.</p>
-    <p><b>3. Train.</b> Club warriors are tough, spear throwers hit from behind, wall smashers knock holes in walls and the Big Chief goes for towers.</p>
+    <p><b>3. Train.</b> Club warriors are tough, archers shoot from behind, wall smashers knock holes in walls and the Big Chief goes for towers.</p>
+    <p><b>Your warriors</b> stand around the village in groups of 10, stretching and sharpening their weapons. Tap a group to move it, or send it back to camp to heal. When raiders land, the warriors charge and the archers shoot.</p>
     <p><b>4. Raid!</b> Drop warriors outside the red zone. ⭐ for half the village, ⭐ for the Chief's Fale, ⭐ for all of it. Flatten the Fale to beat the tribe.</p>
     <p><b>5. Sail on.</b> Beat Tonga's three tribes, then sail to Samoa, then Aotearoa. Australia comes in version 2.</p>
     <p class="tip">Rival tribes raid back now and then — a strong fort keeps your loot safe. Your game is saved on this phone.</p>
@@ -1033,7 +1298,7 @@ function deployAt(x, y, first){
   const bt = BT; if(!bt || bt.kind !== "raid" || bt.over) return;
   const k = bt.pick; if(!k || !bt.pool[k]){ if(first) toast("Pick a warrior below first"); return; }
   if(!canDeploy(x, y)){ if(first){ bt.redUntil = 1.5; toast("Too close — drop them outside the red zone"); } return; }
-  bt.pool[k]--; spawn(k, x, y); bt.deployedAny = true; snd(420 + Math.random() * 80, 0.05, "triangle", 0.06);
+  bt.pool[k]--; spawn(k, x, y, bt.hps[k].shift()); bt.deployedAny = true; snd(420 + Math.random() * 80, 0.05, "triangle", 0.06);
   if(!bt.pool[k]) bt.pick = Object.keys(U).find(q => bt.pool[q] > 0) || null;
   renderBattlePanel();
 }
@@ -1049,8 +1314,9 @@ function drawBattle(){
     for(let y = 0; y < G; y++) for(let x = 0; x < G; x++) if(!canDeploy(x + 0.5, y + 0.5)) cx.fillRect(sx(x), sx(y), T + 0.5, T + 0.5);
   }
   drawStructures(bt.bs, { showTraps: bt.kind === "defend", pa: reg.pa });
-  const col = bt.kind === "raid" ? "#ff9a1f" : "#e23b2e";
-  for(const tr of bt.troops.filter(t => !t.dead).sort((a, b) => a.y - b.y)) drawTroop(tr, col);
+  const col = bt.kind === "raid" ? "#ff9a1f" : "#2b2522";
+  const units = bt.troops.filter(t => !t.dead).map(t => [t, col]).concat(bt.guards.filter(g => !g.dead).map(g => [g, "#ff9a1f"]));
+  units.sort((a, b) => a[0].y - b[0].y).forEach(([o, c]) => drawUnit(o, c));
   for(const p of bt.proj){
     const f = Math.min(1, p.t / p.dur), x = p.x0 + (p.x1 - p.x0) * f, y = p.y0 + (p.y1 - p.y0) * f;
     if(p.k === "arrow" || p.k === "spear"){
@@ -1071,23 +1337,6 @@ function drawBattle(){
   }
   drawFloaters();
 }
-function drawTroop(tr, team){
-  const u = U[tr.k], big = tr.k === "chief", r = T * (big ? 0.34 : 0.22);
-  const x = sx(tr.x), y = sx(tr.y) - Math.abs(Math.sin((tr.walk || 0) * 10 + tr.bob)) * T * 0.06;
-  cx.fillStyle = "rgba(0,0,0,.25)"; cx.beginPath(); cx.ellipse(x, sx(tr.y) + r * 0.8, r, r * 0.4, 0, 0, 7); cx.fill();
-  // weapon
-  const sw = tr.swing ? (tr.swing / 0.25) * 1.2 : 0, a = (tr.face > 0 ? -0.6 + sw : Math.PI + 0.6 - sw);
-  cx.strokeStyle = tr.k === "spear" ? "#6a4a24" : "#4a3018"; cx.lineWidth = Math.max(2, r * (tr.k === "spear" ? 0.18 : 0.38)); cx.lineCap = "round";
-  const wl = r * (tr.k === "spear" ? 2.2 : 1.6);
-  cx.beginPath(); cx.moveTo(x + tr.face * r * 0.5, y); cx.lineTo(x + tr.face * r * 0.5 + Math.cos(a) * wl * tr.face * tr.face, y + Math.sin(a) * wl); cx.stroke();
-  // body
-  cx.fillStyle = team; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
-  cx.fillStyle = "#8d5a3b"; cx.beginPath(); cx.arc(x, y - r * 0.15, r * 0.68, 0, 7); cx.fill();
-  cx.fillStyle = u.col; cx.fillRect(x - r * 0.68, y - r * 0.55, r * 1.36, r * 0.28);   // headband shows the type
-  if(big){ cx.fillStyle = "#ffd23a"; cx.beginPath(); cx.moveTo(x - r * 0.5, y - r * 0.6); cx.lineTo(x - r * 0.3, y - r * 1.05); cx.lineTo(x, y - r * 0.7);
-    cx.lineTo(x + r * 0.3, y - r * 1.05); cx.lineTo(x + r * 0.5, y - r * 0.6); cx.fill(); }
-  if(tr.hp < tr.max) hpBar(x - r, y - r - T * 0.28, r * 2, tr.hp / tr.max, team === "#e23b2e" ? "#ff6a5a" : null);
-}
 
 /* ============================================================
    LOOP
@@ -1107,7 +1356,7 @@ function frame(now){
     drawBattle(); renderBattlePanel();
   } else {
     homeTick(dt); drawHome();
-    resT += dt; if(resT > 0.5){ resT = 0; paintRes(); }
+    resT += dt; if(resT > 0.5){ resT = 0; paintRes(); if(selSq && S.squads.includes(selSq)) renderSqPanel(); }
   }
   saveT += dt; if(saveT > 6 && !BT){ saveT = 0; save(); }
   requestAnimationFrame(frame);
@@ -1130,6 +1379,8 @@ else {
   const mins = Math.min(480, (Date.now() - (S.last || Date.now())) / 60000);
   if(mins > 1){ const g = gain(prodPerMin("w") * mins, prodPerMin("s") * mins); if(g.w || g.s) setTimeout(() => toast(`While you were away: +🪵${fmt(g.w)} +🪨${fmt(g.s)}`), 400); }
 }
+// older saves kept a plain head count: turn it into groups
+if(!S.squads){ const a = S.army || {}; S.squads = []; for(const k in a) for(let i = 0; i < a[k]; i++) addMember(k); delete S.army; save(); }
 addEventListener("resize", resize);
 document.addEventListener("visibilitychange", () => { if(document.hidden && !BT) save(); });
 resize(); paintRes(); renderPanel(); requestAnimationFrame(frame);
