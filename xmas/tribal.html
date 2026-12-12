@@ -282,7 +282,18 @@ function genBase(t){
   if(t >= 7) ring(2, "wall", [0,0,0,0,0,0,0.85,1,1][t - 1], wl);
   const nSp = [0,1,2,2,3,3,4,4,5][t - 1];
   for(let i = 0, g = 0; i < nSp && g < 200; g++){ const x = 2 + Math.floor(r() * 13), y = 2 + Math.floor(r() * 13); if(add("spikes", x, y, wl)) i++; }
-  return { bs, loot:{ w:300 + t * 260, s:200 + t * 200 } };
+  // the tribe's own warriors and archers, gathered on open ground near their Fale
+  const spots = [];
+  for(let y = 1; y < G - 1; y++) for(let x = 1; x < G - 1; x++) if(!occ[y * G + x]) spots.push([x, y, Math.hypot(x + 0.5 - 8.5, y + 0.5 - 8.5) + r() * 2]);
+  spots.sort((a, b) => a[2] - b[2]);
+  const guards = [], kinds = [];
+  for(let i = 0; i < 2 + t; i++) kinds.push("warrior");
+  for(let i = 0; i < 1 + Math.ceil(t / 2); i++) kinds.push("spear");
+  if(t >= 5) kinds.push("smasher");
+  if(t >= 8) kinds.push("chief");
+  kinds.forEach((k, i) => { const sp = spots[i % Math.min(spots.length, 10)];
+    if(sp) guards.push({ k, x:sp[0] + 0.5 + (r() - 0.5) * 0.6, y:sp[1] + 0.5 + (r() - 0.5) * 0.6 }); });
+  return { bs, guards, epm:1 + 0.1 * (fl - 1), loot:{ w:300 + t * 260, s:200 + t * 200 } };
 }
 
 /* ============================================================
@@ -767,7 +778,7 @@ function drawFigure(px, py, k, team, pose, t, face, s, act){
 }
 function drawUnit(o, team){
   const s = T * (o.k === "chief" ? 1.35 : 1.05), ranged = U[o.k].range > 1;
-  const pose = o.swing > 0 ? (ranged ? "shoot" : "attack") : o.moving ? "walk" : "stand";
+  const pose = o.swing > 0 ? (ranged ? "shoot" : "attack") : o.moving ? "walk" : o.post ? idlePose(Math.floor(o.bob * 100), tick) : "stand";
   drawFigure(sx(o.x), sx(o.y) + s * 0.25, o.k, team, pose, tick + o.bob, o.face, s, o.swing ? o.swing / 0.3 : 0);
   if(o.hp < o.max) hpBar(sx(o.x) - s * 0.25, sx(o.y) - s * 0.95, s * 0.5, o.hp / o.max, team === "#2b2522" ? "#ff6a5a" : null);
 }
@@ -776,9 +787,9 @@ function drawUnit(o, team){
 function moveUnit(o, x, y, spd, dt){ walkTo(o, x, y, spd, dt); o.walk = (o.walk || 0) + dt; }
 function hitUnit(a, v){
   const u = U[a.k]; if(a.cd > 0) return; a.cd = u.rate; a.swing = 0.3; a.face = v.x >= a.x ? 1 : -1;
-  const dmg = u.dmg * BT.pm;
-  if(u.range > 1){ sArrow(); BT.proj.push({ k:"arrow", x0:a.x, y0:a.y - 0.35, x1:v.x, y1:v.y, t:0, dur:Math.hypot(v.x - a.x, v.y - a.y) / 12 + 0.05, follow:v, hit:() => hurtTroop(v, dmg) }); }
-  else { sHit(); hurtTroop(v, dmg); }
+  const dmg = u.dmg * (a.pm || BT.pm);
+  if(u.range > 1){ sArrow(); BT.proj.push({ k:"arrow", x0:a.x, y0:a.y - 0.35, x1:v.x, y1:v.y, t:0, dur:Math.hypot(v.x - a.x, v.y - a.y) / 12 + 0.05, follow:v, hit:() => hurtTroop(v, dmg, a) }); }
+  else { sHit(); hurtTroop(v, dmg, a); }
 }
 function updGuard(g, dt){
   const u = U[g.k], ranged = u.range > 1, reach = ranged ? u.range + 1.3 : u.range;
@@ -811,9 +822,13 @@ function startBattle(kind, list, o){
          deployedAny:false, redUntil: kind === "raid" ? 2.5 : 0, pm: power() };
   if(kind === "raid") BT.pick = Object.keys(U).find(k => BT.pool[k] > 0) || null;
   BT.guards = [];
+  if(kind === "raid") (o.guards || []).forEach((g0, i) => {
+    const max = Math.round(U[g0.k].hp * o.epm);
+    BT.guards.push({ k:g0.k, x:g0.x, y:g0.y, post:{ x:g0.x, y:g0.y }, hp:max, max, pm:o.epm, cd:Math.random() * 0.5, dead:false,
+                     face: i % 2 ? 1 : -1, bob:Math.random() * 6, ox:(Math.random() - 0.5) * 0.5, oy:(Math.random() - 0.5) * 0.5 }); });
   if(kind === "defend") for(const q of S.squads) q.hp.forEach((f, i) => {
     const [x, y] = memberPos(q, i), max = Math.round(U[q.k].hp * BT.pm);
-    BT.guards.push({ k:q.k, x, y, post:{ x, y }, hp:Math.max(1, Math.round(max * f)), max, cd:Math.random() * 0.5, dead:false,
+    BT.guards.push({ k:q.k, x, y, post:{ x, y }, hp:Math.max(1, Math.round(max * f)), max, pm:BT.pm, cd:Math.random() * 0.5, dead:false,
                      face: i % 2 ? 1 : -1, bob:Math.random() * 6, q, ox:(Math.random() - 0.5) * 0.5, oy:(Math.random() - 0.5) * 0.5 }); });
   mode = "battle"; sel = null; floaters = [];
   $("#sub").textContent = kind === "raid" ? `Raiding ${o.tribe.n}` : `Defending your home`;
@@ -830,9 +845,11 @@ function canDeploy(x, y){
 }
 function spawn(k, x, y, frac = 1){
   const u = U[k], max = Math.round(u.hp * BT.pm), hp = Math.max(1, Math.round(max * frac));
-  BT.troops.push({ k, x, y, hp, max, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
+  BT.troops.push({ k, x, y, hp, max, pm:BT.pm, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
                    ox:(Math.random() - 0.5) * 0.44, oy:(Math.random() - 0.5) * 0.44, dead:false, face:1, bob:Math.random() * 6 });
 }
+/* a moving warrior dressed up as a small "building", so the path finder can chase it */
+function proxyFor(a){ return { unit:a, w:0.6, get x(){ return a.x - 0.3; }, get y(){ return a.y - 0.3; }, get dead(){ return a.dead; } }; }
 function pickTarget(tr){
   if(BT.focus && !BT.focus.dead) return BT.focus;   // the target you picked comes first
   let cand = BT.bs.filter(b => !b.dead && targetable(b));
@@ -876,7 +893,7 @@ function findPath(tr, tg){
   }
   return null;
 }
-function hurtTroop(tr, d){ if(tr.dead) return; tr.hp -= d; if(tr.hp <= 0){ tr.dead = true; BT.fx.push({ k:"poof", x:tr.x, y:tr.y, t:0 }); } }
+function hurtTroop(tr, d, src){ if(tr.dead) return; if(src && !src.dead) tr.attacker = src; tr.hp -= d; if(tr.hp <= 0){ tr.dead = true; BT.fx.push({ k:"poof", x:tr.x, y:tr.y, t:0 }); } }
 function hurtBuilding(b, d){
   if(b.dead) return; b.hp -= d; sHit();
   if(b.hp <= 0){
@@ -890,7 +907,7 @@ function hurtBuilding(b, d){
 function attack(tr, b){
   const u = U[tr.k]; if(tr.cd > 0) return; tr.cd = u.rate;
   tr.face = (b.x + b.w / 2) >= tr.x ? 1 : -1; tr.swing = 0.3;
-  const dmg = u.dmg * BT.pm * (b.t === "wall" && u.wallx ? u.wallx : 1);
+  const dmg = u.dmg * (tr.pm || BT.pm) * (b.t === "wall" && u.wallx ? u.wallx : 1);
   if(u.range > 1){
     const px = clamp(tr.x, b.x, b.x + b.w), py = clamp(tr.y, b.y, b.y + b.w);
     BT.proj.push({ k:"arrow", x0:tr.x, y0:tr.y - 0.35, x1:px, y1:py, t:0, dur:0.3, hit:() => hurtBuilding(b, dmg) });
@@ -914,6 +931,14 @@ function updTroop(tr, dt){
   let gb = null, gd = 1e9;
   for(const g of BT.guards){ if(g.dead) continue; const d = Math.hypot(g.x - tr.x, g.y - tr.y); if(d < gd){ gd = d; gb = g; } }
   if(gb && gd <= u.range + 0.25){ hitUnit(tr, gb); return; }
+  // whoever is hurting them — a tower, a warrior or an archer — becomes the target, unless you picked one with 🎯
+  if(tr.attacker && tr.attacker.dead) tr.attacker = null;
+  const atk = tr.attacker;
+  if(atk && !(BT.focus && !BT.focus.dead)){
+    if(atk.k){ if(!tr.tg || tr.tg.unit !== atk){ tr.tg = proxyFor(atk); tr.wallHit = null; tr.repath = 0; } }
+    else if(tr.tg !== atk){ tr.tg = atk; tr.path = findPath(tr, atk); tr.pi = 0; tr.wallHit = null; }
+  }
+  if(tr.tg && tr.tg.unit && !tr.tg.dead){ tr.repath -= dt; if(tr.repath <= 0){ tr.repath = 0.8; tr.path = findPath(tr, tr.tg); tr.pi = 0; } }
   if(!tr.tg || tr.tg.dead){
     tr.tg = pickTarget(tr); tr.wallHit = null; tr.pi = 0;
     tr.path = tr.tg ? findPath(tr, tr.tg) : null;
@@ -922,7 +947,7 @@ function updTroop(tr, dt){
   const tg = tr.tg;
   if(tr.wallHit && !tr.wallHit.dead){ attack(tr, tr.wallHit); return; }
   tr.wallHit = null;
-  if(dRect(tr.x, tr.y, tg) <= u.range){ attack(tr, tg); return; }
+  if(dRect(tr.x, tr.y, tg) <= u.range){ tg.unit ? hitUnit(tr, tg.unit) : attack(tr, tg); return; }
   let wx, wy;
   if(tr.path && tr.pi < tr.path.length){
     const ci = tr.path[tr.pi], px = ci % G, py = (ci / G) | 0, occ = BT.cell[ci];
@@ -944,12 +969,12 @@ function updDef(b, dt){
   b.cd = d.rate; const dmg = d.dmg[b.l - 1];
   if(b.t === "tower"){
     sArrow(); const tr = best;
-    BT.proj.push({ k:"arrow", x0:cxp, y0:cyp - 0.4, x1:tr.x, y1:tr.y, t:0, dur:bd / 14, follow:tr, hit:() => hurtTroop(tr, dmg) });
+    BT.proj.push({ k:"arrow", x0:cxp, y0:cyp - 0.4, x1:tr.x, y1:tr.y, t:0, dur:bd / 14, follow:tr, hit:() => hurtTroop(tr, dmg, b) });
   } else {
     const tx = best.x, ty = best.y;
     BT.proj.push({ k:"rock", x0:cxp, y0:cyp - 0.4, x1:tx, y1:ty, t:0, dur:1.0, hit:() => {
       sBoom(); BT.fx.push({ k:"boom", x:tx, y:ty, r:d.splash, t:0, col:"#8a8a8a" });
-      for(const tr of BT.troops) if(!tr.dead && Math.hypot(tr.x - tx, tr.y - ty) <= d.splash) hurtTroop(tr, dmg); } });
+      for(const tr of BT.troops) if(!tr.dead && Math.hypot(tr.x - tx, tr.y - ty) <= d.splash) hurtTroop(tr, dmg, b); } });
   }
 }
 function aiTick(dt){
@@ -992,7 +1017,7 @@ function startRaid(tribe){
   if(used() === 0){ toast("Train some warriors first ⚔️"); return; }
   closeSheet();
   const base = genBase(tribe.t), half = S.beat[tribe.id] ? 0.5 : 1;
-  startBattle("raid", base.bs, { reg:tribe.reg, tribe, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:armyOf() });
+  startBattle("raid", base.bs, { reg:tribe.reg, tribe, guards:base.guards, epm:base.epm, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:armyOf() });
   BT.hps = hpLists();
   toast("Tap a building to target it, then tap the beach to send warriors in");
 }
@@ -1094,7 +1119,7 @@ function openMap(){
     r.tribes.forEach((t, j) => {
       const ok = j === 0 || S.beat[r.tribes[j - 1].id], st = S.stars[t.id] || 0, b = genBase(t.t), half = S.beat[t.id] ? 0.5 : 1;
       h += `<div class="tribe"><div class="tx"><b>${t.boss ? "👑 " : ""}${esc(t.n)}</b>
-        <small>${starHtml(st)} · Strength ${t.t}/9 · Loot 🪵${fmt(b.loot.w * half)} 🪨${fmt(b.loot.s * half)}</small></div>
+        <small>${starHtml(st)} · Strength ${t.t}/9 · ${b.guards.length} defenders · Loot 🪵${fmt(b.loot.w * half)} 🪨${fmt(b.loot.s * half)}</small></div>
         ${ok ? `<button class="${S.beat[t.id] ? "" : "go"}" data-raid="${t.id}">${S.beat[t.id] ? "Again" : "Raid!"}</button>` : `<span class="pill">🔒</span>`}</div>`;
     });
     h += `</div>`;
@@ -1340,7 +1365,7 @@ function drawBattle(){
     emo("🎯", sx(f.x + f.w / 2), sx(f.y) - T * (0.55 + 0.2 * Math.abs(Math.sin(tick * 4))), T * 0.9);
   }
   const col = bt.kind === "raid" ? "#ff9a1f" : "#2b2522";
-  const units = bt.troops.filter(t => !t.dead).map(t => [t, col]).concat(bt.guards.filter(g => !g.dead).map(g => [g, "#ff9a1f"]));
+  const units = bt.troops.filter(t => !t.dead).map(t => [t, col]).concat(bt.guards.filter(g => !g.dead).map(g => [g, bt.kind === "raid" ? "#2b2522" : "#ff9a1f"]));
   units.sort((a, b) => a[0].y - b[0].y).forEach(([o, c]) => drawUnit(o, c));
   for(const p of bt.proj){
     const f = Math.min(1, p.t / p.dur), x = p.x0 + (p.x1 - p.x0) * f, y = p.y0 + (p.y1 - p.y0) * f;
@@ -1409,7 +1434,7 @@ if(!S.squads){ const a = S.army || {}; S.squads = []; for(const k in a) for(let 
 addEventListener("resize", resize);
 document.addEventListener("visibilitychange", () => { if(document.hidden && !BT) save(); });
 resize(); paintRes(); renderPanel(); requestAnimationFrame(frame);
-window.TT = { get S(){ return S; }, get BT(){ return BT; }, startRaid, spawn, ALL_TRIBES, step, incoming, genBase };
+window.TT = { get S(){ return S; }, get BT(){ return BT; }, startRaid, spawn, addMember, ALL_TRIBES, step, incoming, genBase };
 </script>
 </body>
 </html>
