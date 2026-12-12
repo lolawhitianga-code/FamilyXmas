@@ -834,6 +834,7 @@ function spawn(k, x, y, frac = 1){
                    ox:(Math.random() - 0.5) * 0.44, oy:(Math.random() - 0.5) * 0.44, dead:false, face:1, bob:Math.random() * 6 });
 }
 function pickTarget(tr){
+  if(BT.focus && !BT.focus.dead) return BT.focus;   // the target you picked comes first
   let cand = BT.bs.filter(b => !b.dead && targetable(b));
   if(!cand.length) return null;
   if(tr.k === "smasher"){ const w = BT.bs.filter(b => !b.dead && b.t === "wall"); if(w.length) cand = w; }
@@ -882,6 +883,7 @@ function hurtBuilding(b, d){
     b.dead = true; sBoom();
     for(let y = b.y; y < b.y + b.w; y++) for(let x = b.x; x < b.x + b.w; x++) if(BT.cell[y * G + x] === b) BT.cell[y * G + x] = null;
     BT.fx.push({ k:"boom", x:b.x + b.w / 2, y:b.y + b.w / 2, r:b.w, t:0 });
+    if(BT.focus === b){ BT.focus = null; panelKey = ""; }
     if(targetable(b)){ BT.destroyed++; if(b.t === "fale"){ BT.faleDead = true; floater(b.x + 1.5, b.y, "Fale down! ⭐", "#ffe27a"); } }
   }
 }
@@ -992,7 +994,7 @@ function startRaid(tribe){
   const base = genBase(tribe.t), half = S.beat[tribe.id] ? 0.5 : 1;
   startBattle("raid", base.bs, { reg:tribe.reg, tribe, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:armyOf() });
   BT.hps = hpLists();
-  toast("Tap the beach or grass outside the red zone to send warriors in");
+  toast("Tap a building to target it, then tap the beach to send warriors in");
 }
 function raidResults(){
   const bt = BT, tr = bt.tribe, pct = bt.pct;
@@ -1221,7 +1223,7 @@ function renderBattlePanel(){
   const stars = (pct >= 50 ? 1 : 0) + (bt.faleDead ? 1 : 0) + (pct >= 100 ? 1 : 0);
   const tm = Math.max(0, Math.ceil(bt.time)), clock = `${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, "0")}`;
   const lootNow = bt.kind === "raid" ? ` · 🪵${fmt(bt.loot.w * pct / 100)} 🪨${fmt(bt.loot.s * pct / 100)}` : "";
-  const key = [bt.kind, pct, stars, tm, bt.pick, bt.over, bt.spd, bt.deployedAny, bt.kind === "raid" ? Object.values(bt.pool).join() : bt.ai.q.length].join("|");
+  const key = [bt.kind, pct, stars, tm, bt.pick, bt.over, bt.spd, bt.deployedAny, bt.focus ? bt.focus.x + "," + bt.focus.y : "", bt.kind === "raid" ? Object.values(bt.pool).join() : bt.ai.q.length].join("|");
   if(key === panelKey) return; panelKey = key;
   const head = `<div class="stats"><span>⏱ ${clock}</span><span>${pct}%</span>${starHtml(stars)}<span>${lootNow}</span></div>`;
   if(bt.kind === "raid"){
@@ -1230,7 +1232,9 @@ function renderBattlePanel(){
       tb += `<button data-pick="${k}" class="${bt.pick === k ? "sel" : ""}" ${n ? "" : "disabled"}><big>${U[k].em}</big>${U[k].n.split(" ").pop()} ×${n}</button>`; }
     p.innerHTML = `<div class="row"><b>⚔️ ${esc(bt.tribe.n)}</b></div>${head}
       <div class="troops">${tb}</div>
-      <p class="tip">${bt.over ? "The dust settles…" : bt.deployedAny ? "Hold your finger down to send a stream of warriors." : "Pick a warrior, then tap the beach or grass outside the red zone. The clock starts when the first one lands."}</p>
+      ${bt.focus ? `<div class="row" style="margin-top:8px"><span class="pill">🎯 Target: ${B[bt.focus.t].n}</span><button data-a="unfocus" style="padding:6px 10px;font-size:14px">✕ Clear</button></div>` : ""}
+      <p class="tip">${bt.over ? "The dust settles…" : (bt.deployedAny ? "Hold your finger down to send a stream of warriors." : "Pick a warrior, then tap the beach or grass outside the red zone. The clock starts when the first one lands.")
+        + (bt.over || bt.focus ? "" : " Tap an enemy building to make it everyone's first target.")}</p>
       <div class="btns"><button class="go" data-a="end" ${bt.over ? "disabled" : ""}>${bt.deployedAny ? "End raid" : "Go home"}</button></div>`;
   } else {
     p.innerHTML = `<div class="row"><b>🛡️ ${esc(bt.tribe.n)} attack!</b></div>${head}
@@ -1256,6 +1260,7 @@ $("#panel").addEventListener("click", e => {
   else if(a === "sqcamp" && selSq){ const [x, y] = freeSpot(selSq); selSq.tx = x; selSq.ty = y; mode = "home"; save(); renderPanel(); }
   else if(a === "cancel" || a === "done"){ mode = "home"; ghost = null; placing = null; renderPanel(); }
   else if(a === "confirm") confirmPlace();
+  else if(a === "unfocus"){ if(BT) setFocus(null); }
   else if(a === "end"){ if(!BT.deployedAny){ goHome(); } else endBattle(); }
   else if(a === "spd"){ BT.spd = BT.spd === 1 ? 3 : 1; renderBattlePanel(); }
   else if(a === "skip"){ let g = 0; while(!BT.over && g++ < 20000) step(0.05); }
@@ -1285,7 +1290,7 @@ function toTile(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX 
 cv.addEventListener("pointerdown", e => {
   e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
   const p = toTile(e); down = p; holdT = 0;
-  if(mode === "battle") deployAt(p.x, p.y, true); else tapHome(p.x, p.y, true);
+  if(mode === "battle"){ if(!aimAt(p.x, p.y)) deployAt(p.x, p.y, true); } else tapHome(p.x, p.y, true);
 });
 cv.addEventListener("pointermove", e => {
   if(!down) return; const p = toTile(e); down = p;
@@ -1294,6 +1299,20 @@ cv.addEventListener("pointermove", e => {
 const up = () => { down = null; if(mode === "move" || mode === "place") renderPanel(); };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 
+/* tap an enemy building (or wall) in a raid: everyone goes for it first. Tap it again to let them choose. */
+function aimAt(x, y){
+  const bt = BT; if(!bt || bt.kind !== "raid" || bt.over) return false;
+  const c = cellAt(Math.floor(x), Math.floor(y));
+  if(!c || c.dead || c.t === "moat" || c.t === "spikes") return false;
+  setFocus(bt.focus === c ? null : c);
+  down = null;   // don't start dropping warriors from this tap
+  return true;
+}
+function setFocus(b){
+  const bt = BT; bt.focus = b; panelKey = "";
+  for(const tr of bt.troops) if(!tr.dead){ tr.tg = null; tr.wallHit = null; }   // everyone already ashore turns to the new target
+  if(b){ snd(660, 0.1, "triangle", 0.09); floater(b.x + b.w / 2, b.y, "🎯 Target!", "#ffe27a"); }
+}
 function deployAt(x, y, first){
   const bt = BT; if(!bt || bt.kind !== "raid" || bt.over) return;
   const k = bt.pick; if(!k || !bt.pool[k]){ if(first) toast("Pick a warrior below first"); return; }
@@ -1314,6 +1333,12 @@ function drawBattle(){
     for(let y = 0; y < G; y++) for(let x = 0; x < G; x++) if(!canDeploy(x + 0.5, y + 0.5)) cx.fillRect(sx(x), sx(y), T + 0.5, T + 0.5);
   }
   drawStructures(bt.bs, { showTraps: bt.kind === "defend", pa: reg.pa });
+  if(bt.focus && !bt.focus.dead){   // pulsing ring and a bouncing target on the building you picked
+    const f = bt.focus, pad = T * (0.15 + 0.1 * Math.sin(tick * 6));
+    cx.strokeStyle = "#ff3b2f"; cx.lineWidth = 3; cx.setLineDash([7, 5]);
+    rr(sx(f.x) - pad, sx(f.y) - pad, f.w * T + pad * 2, f.w * T + pad * 2, T * 0.3); cx.stroke(); cx.setLineDash([]);
+    emo("🎯", sx(f.x + f.w / 2), sx(f.y) - T * (0.55 + 0.2 * Math.abs(Math.sin(tick * 4))), T * 0.9);
+  }
   const col = bt.kind === "raid" ? "#ff9a1f" : "#2b2522";
   const units = bt.troops.filter(t => !t.dead).map(t => [t, col]).concat(bt.guards.filter(g => !g.dead).map(g => [g, "#ff9a1f"]));
   units.sort((a, b) => a[0].y - b[0].y).forEach(([o, c]) => drawUnit(o, c));
