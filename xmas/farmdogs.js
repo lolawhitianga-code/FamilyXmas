@@ -93,6 +93,24 @@ const CSS = `
 #farmDogs .fd.lola .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:fdbreathe 2.4s ease-in-out infinite}
 #farmDogs .fd.lola .zz{animation:fdzz 2.4s ease-in-out infinite}
 #farmDogs .fd.hop .face{animation:fdhop .5s ease}
+#farmDogs .fd img{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#farmDogs .fd.pepper .pwalk{position:relative;display:none;width:48px}
+#farmDogs .fd.pepper .pwalk img{width:100%}
+#farmDogs .fd.pepper .pwalk .fa{animation:fdA .3s steps(1) infinite}
+#farmDogs .fd.pepper .pwalk .fb{position:absolute;left:0;top:0;animation:fdB .3s steps(1) infinite}
+#farmDogs .fd.pepper .prun{display:none;width:56px}
+#farmDogs .fd.pepper .psit{width:32px}
+#farmDogs .fd.pepper.walking .psit{display:none}
+#farmDogs .fd.pepper.walking .pwalk{display:block}
+#farmDogs .fd.pepper.walking.run .pwalk{display:none}
+#farmDogs .fd.pepper.walking.run .prun{display:block}
+#farmDogs .fd.lola .lwalk,#farmDogs .fd.lola .lflat{display:none}
+#farmDogs .fd.lola .lwalk{width:44px} #farmDogs .fd.lola .lstand{width:40px} #farmDogs .fd.lola .lflat{width:50px}
+#farmDogs .fd.lola.walking .lwalk{display:block}
+#farmDogs .fd.lola.walking .lstand,#farmDogs .fd.lola.lying .lstand{display:none}
+#farmDogs .fd.lola.lying:not(.walking) .lflat{display:block}
+@keyframes fdA{0%{opacity:1}50%{opacity:0}}
+@keyframes fdB{0%{opacity:0}50%{opacity:1}}
 #farmDogs .fdsay{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#3a2604;border-radius:12px;
   padding:3px 9px;font:800 13px system-ui,sans-serif;box-shadow:0 2px 6px #0004;animation:fdsay 1.3s ease-out forwards;pointer-events:none}
 @keyframes fdstep{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
@@ -145,7 +163,11 @@ function addDog(k, name){
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); }
   const pepper = k === "pepper", w = pepper ? 46 : 40;
   const el = document.createElement("div"); el.className = "fd " + k + (pepper ? "" : " lying");
-  el.innerHTML = `<span class="face">${pepper ? dogSvg(w) : frenchieSvg(w) + frenchieFlatSvg(w)}</span>`;
+  // the painted dogs from the farm game's picture library
+  const A = n => `../Casino/images/art/${n}.webp`;
+  el.innerHTML = pepper
+    ? `<span class="face"><span class="pwalk"><img class="fa" src="${A("pepper_walk_a")}" alt=""><img class="fb" src="${A("pepper_walk_b")}" alt=""></span><img class="prun" src="${A("pepper_run")}" alt=""><img class="psit" src="${A("pepper_sit")}" alt=""></span>`
+    : `<span class="face"><img class="lwalk" src="${A("lola_walk")}" alt=""><img class="lstand" src="${A("lola_stand")}" alt=""><img class="lflat" src="${A("lola_sploot")}" alt=""></span>`;
   el.title = name; el.setAttribute("aria-label", name);
   const saved = (() => { try{ return JSON.parse(sessionStorage.getItem(POS_KEY) || "{}"); }catch(e){ return {}; } })();
   const d = DOGS[k] = { k, el, w, name, x: saved[k] != null ? saved[k] : -60, speed: pepper ? 120 : 55, run: pepper ? 300 : 80 };
