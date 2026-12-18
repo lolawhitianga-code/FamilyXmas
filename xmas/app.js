@@ -2118,7 +2118,7 @@ export const SHOWCASE = [
     syms:["⭐","🌟","✨","🏆","👏","💫","🥇","🎉"], leads:["⭐ Gold stars", "🌟 Who's winning?", "✨ Give a star", "🏆 The ladder"] },
   { id:"comps", page:"games.html", icon:"🏆", nav:"Comps", lbl:"COMPS", name:"Tournaments", tag:"Bragging rights — draws, scores and who's through.", go:"Play →", theme:"festive",
     syms:["🏆","🏓","🎯","🃏","🏏","🎲","⚽","🥇"], leads:["🏆 Tournaments", "🎯 Bragging rights", "🏓 Who's up next?", "🎲 Game on"] },
-  { id:"farm", page:"../Casino/jasons_farm.html", icon:"🚜", nav:"Farm", lbl:"FARM", name:"Cargelligong Farms", tag:"Sow, harvest, run stock and sell the grain.", go:"Farm →", theme:"farm", pic:"../Casino/images/farm_tractor.jpg",
+  { id:"farm", page:"../Casino/jasons_farm.html", icon:"🚜", nav:"Farm", lbl:"FARM", name:"Cargelligong Farms", tag:"Sow, harvest, run stock and sell the grain.", go:"Farm →", theme:"farm", pic:"../Casino/images/art/tile_farm.webp",
     syms:["🚜","🌾","🐑","🐄","🐓","🌽","🍚","💰"], leads:["🚜 Cargelligong Farms", "🌾 Harvest's ready", "🐑 Check the mob", "💰 Sell the grain", "🐕 Pepper's waiting"] },
   { id:"outings", page:"places.html", icon:"🏖️", nav:"Outings", lbl:"OUT", name:"Things to do", tag:"Around Bateau Bay — beaches, walks and day trips.", go:"Go →", theme:"sea",
     syms:["🏖️","🌊","🥾","🍦","🐨","☀️","🚤","🏄"], leads:["🏖️ Things to do", "🌊 Day out?", "🍦 Around the bay", "🥾 Go for a walk"] }
