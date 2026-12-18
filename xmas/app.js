@@ -146,7 +146,6 @@ export function setMe(p){
   if(_lock && p.id !== _lock) return false;
   if(refusedHere(p.id)){ if(_visit){ _visit.tried = p.id; sendVisit(); } toast(`${p.name} is set up on their own phone, so they can't be picked on this one.`, 4200); return false; }
   rememberMe(p);
-  if(_lockState === "free") lockDevice(p.id);
   return true;
 }
 export const myHousehold = () => household(me ? me.hh : "");
@@ -341,15 +340,12 @@ export function askPin(why = "This bit is for the organisers."){
 export const setPin = pin => settings("admin").save({ pin:String(pin) });
 
 /* ============================================================
-   DEVICE LOCK — one person per phone. The first person to pick
-   their name on a device keeps it: nobody else can sign in on it.
-   Devices that were already used by more than one person go to
-   whoever has had the site on screen the longest there (from the
-   VISITS records, most seconds wins, then most page views).
-   Kept in settings "locks": { <device id>: <person id> }.
-   "" means an organiser has freed the device: the next name
-   picked on it locks it again. Also kept on the phone (xmas_lock)
-   so it holds when offline and before the cloud answers.
+   DEVICE LOCK — only the devices listed in settings "locks"
+   ({ <device id>: <person id> }) are locked to one person. Every
+   other device is open: anyone can pick any name on it, and no
+   new locks are made. "" or no entry means open. Also kept on the
+   phone (xmas_lock) so it holds when offline and before the cloud
+   answers.
    ============================================================ */
 let _lock = localStorage.getItem("xmas_lock") || "";
 let _lockState = _lock ? "locked" : "unknown";      // unknown → free | locked
@@ -366,11 +362,7 @@ function applyLock(who){
   }
   dispatchEvent(new Event("xmas-lock"));
 }
-function lockDevice(who){
-  applyLock(who);
-  settings("locks").save({ [deviceId()]: who }).catch(() => {});
-}
-/** Organiser only: let someone else sign in on this device. The next name picked locks it again. */
+/** Organiser only: open this device up, so anyone can sign in on it. */
 export async function unlockDevice(){
   if(!(await askPin("Let someone else sign in on this phone."))) return false;
   await settings("locks").save({ [deviceId()]: "" }).catch(() => {});
@@ -380,27 +372,11 @@ export async function unlockDevice(){
 /* if this phone already knows its person, be them straight away */
 if(_lock && me && me.id !== _lock) rememberMe(_people.find(p => p.id === _lock) || { id:_lock, name:"You", label:"You", hh:"", colour:"#3E5A63" });
 if(me && refusedHere(me.id)) forget();
-let _lockChecking = false;
 settings("locks").subscribe(l => {
-  const dev = deviceId();
-  if(l && dev in l){ if(refusedHere(l[dev])){ if(_lockState === "unknown") applyLock(""); return; } if((l[dev] || "") !== _lock || _lockState === "unknown") applyLock(l[dev]); return; }
-  if(_lockState !== "unknown" || _lockChecking) return;
-  _lockChecking = true;
-  (async () => {
-    // no entry yet: lock it to whoever has used this device the most
-    const vs = (await col("visits").where("dev", dev)).filter(v => v.who), tally = {};
-    vs.forEach(v => { const t = tally[v.who] = tally[v.who] || { secs:0, views:0 }; t.secs += v.secs || 0; t.views += v.views || 0; });
-    const best = Object.entries(tally).filter(([id]) => !refusedHere(id)).sort((a, b) => b[1].secs - a[1].secs || b[1].views - a[1].views)[0];
-    const who = best ? best[0] : me ? me.id : "";
-    const now = await col("settings").get("locks");       // look again, straight from the cloud, before writing
-    if(now && dev in now){ applyLock(now[dev]); return; }
-    if(who) lockDevice(who); else applyLock("");
-  })().catch(e => {
-    // couldn't read the visits: lock to whoever is signed in now, or to the next name picked
-    console.warn("device lock check didn't go through:", e && e.message);
-    if(_lockState === "unknown") me ? lockDevice(me.id) : applyLock("");
-  })
-      .finally(() => { _lockChecking = false; });
+  if(!l){ if(_lockState === "unknown") applyLock(""); return; }
+  const who = l[deviceId()] || "";
+  if(refusedHere(who)){ if(_lockState === "unknown") applyLock(""); return; }
+  if(who !== _lock || _lockState === "unknown") applyLock(who);
 });
 
 /* ============================================================
