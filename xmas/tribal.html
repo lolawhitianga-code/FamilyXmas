@@ -32,6 +32,7 @@ header h1 small{display:block;font:400 12px var(--body);opacity:.8}
 .res{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .res span{background:rgba(0,0,0,.28);border-radius:999px;padding:4px 9px;font-weight:700;font-size:14px;white-space:nowrap}
 .res span small{opacity:.65;font-weight:400}
+.ic{width:1.2em;height:1.2em;vertical-align:-.25em}
 #cv{display:block;width:100%;touch-action:none}
 #panel{flex:1;background:var(--paper);border-radius:18px 18px 0 0;margin-top:-6px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));position:relative;z-index:2}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -51,42 +52,51 @@ button[disabled]{opacity:.45}
 .troops button big{display:block;font-size:22px}
 .troops button.sel{outline:3px solid var(--red);background:#ffe9d6}
 .stats{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;margin-top:6px}
-.stars{color:var(--gold);letter-spacing:2px;font-size:20px}
-.stars i{color:#cdbb9a;font-style:normal}
+.stars{display:inline-flex;gap:2px;font-size:20px;vertical-align:middle}
+.stars .ic{vertical-align:0}
 /* sheets */
 #ov{position:fixed;inset:0;background:rgba(8,30,40,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #ov.on{display:flex}
+#ov.art{background:linear-gradient(rgba(8,30,40,.1),rgba(8,30,40,.45)),var(--art) center/cover}
 .sheet{background:var(--paper);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
 .sheet h2{font-family:var(--display);margin:0 0 4px;font-size:24px}
 .sheet p{margin:6px 0;line-height:1.45}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;box-shadow:none;font-weight:400}
-.card big{font-size:26px;display:block}
+.card big{font-size:40px;line-height:1;display:block}
+big .ic{width:1em;height:1em;vertical-align:0}
 .card b{display:block;font-size:15.5px}
 .card small{display:block;color:var(--soft);font-size:13px;margin-top:2px;line-height:1.3}
 .card.no{opacity:.5}
 .reg{border:1px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;margin-top:10px}
 .reg h3{margin:0;font-family:var(--display);font-size:20px}
 .reg.locked{opacity:.6}
+.rb{position:relative;margin-bottom:6px}
+.rb>img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px}
+.rb h3{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);background:linear-gradient(transparent,rgba(0,0,0,.65));border-radius:0 0 12px 12px}
+.map,.banner{display:block;width:100%;border-radius:14px;margin:8px auto}
+.map{max-width:300px}
+.banner{aspect-ratio:2/1;object-fit:cover}
 .tribe{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
 .tribe:first-of-type{border-top:0}
+.tribe .tp{flex:none;width:96px;aspect-ratio:2/1;object-fit:cover;border-radius:8px}
+.tribe .stars{display:flex}
+.tribe.no .tp{filter:grayscale(1);opacity:.6}
 .tribe .tx{flex:1;min-width:0}
 .tribe .tx b{display:block}
 .tribe .tx small{color:var(--soft);font-size:13px}
 .tribe button{padding:9px 12px;font-size:15px}
 .unit{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
-.unit big{font-size:30px}
+.unit big{font-size:38px;line-height:1}
 .unit .tx{flex:1;min-width:0}
 .unit .tx small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
 .unit button{padding:9px 11px;font-size:14px}
 .bar{height:12px;background:#ead7b4;border-radius:999px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--green)}
 input[type=text]{font:700 18px var(--body);width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);margin:8px 0}
-.voyage{height:90px;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(#8fd3f0,#1b8fbf 60%,#146d93);margin:10px 0}
-.voyage .boat{position:absolute;bottom:18px;font-size:40px;animation:sail 4.5s linear infinite}
-.voyage .wv{position:absolute;bottom:0;left:0;right:0;height:26px;background:repeating-radial-gradient(circle at 10px -6px,transparent 0 12px,rgba(255,255,255,.35) 12px 14px,transparent 14px 20px);background-size:20px 26px;animation:wv 1.2s linear infinite}
-@keyframes sail{from{left:-50px;transform:rotate(-4deg)}50%{transform:rotate(4deg)}to{left:100%;transform:rotate(-4deg)}}
-@keyframes wv{to{background-position:20px 0}}
+.voyage{height:150px;position:relative;overflow:hidden;border-radius:14px;background:url(tribal/voyage-scene.webp) center/cover;margin:10px 0}
+.voyage img{position:absolute;bottom:4px;width:110px;animation:sail 4.5s linear infinite}
+@keyframes sail{from{left:-120px;transform:rotate(-3deg)}50%{transform:rotate(3deg)}to{left:100%;transform:rotate(-3deg)}}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(30,20,10,.88);color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -121,26 +131,26 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    hp/cost etc are per level (index 0 = level 1). lim = how many you may
    have at Chief's Fale level 1..5. */
 const B = {
-  fale:   { n:"Chief's Fale", em:"🛖", w:3, c:"#c9a24a", hp:[1600,2200,3000,3900,5000],
+  fale:   { n:"Chief's Fale", ic:"fale", w:3, hp:[1600,2200,3000,3900,5000],
             cost:[null,{w:400,s:250},{w:1200,s:800},{w:3000,s:2200},{w:7000,s:5000}],
             info:"The heart of your tribe. If raiders flatten it, they win. Upgrade it to unlock more buildings and bigger levels." },
-  woodcut:{ n:"Woodcutter", em:"🪓", w:2, c:"#9c7444", hp:[350,450,600], prod:[12,20,30], res:"w",
+  woodcut:{ n:"Woodcutter", ic:"woodcutter", w:2, hp:[350,450,600], prod:[12,20,30], res:"w",
             cost:[{w:100,s:40},{w:300,s:150},{w:800,s:500}], lim:[1,2,2,3,3], info:"Chops wood for you, even while you are away." },
-  quarry: { n:"Stone Quarry", em:"⛏️", w:2, c:"#8f9296", hp:[350,450,600], prod:[8,14,22], res:"s",
+  quarry: { n:"Stone Quarry", ic:"quarry", w:2, hp:[350,450,600], prod:[8,14,22], res:"s",
             cost:[{w:150,s:0},{w:350,s:100},{w:900,s:400}], lim:[1,2,2,3,3], info:"Digs up stone for you, even while you are away." },
-  store:  { n:"Storehouse", em:"📦", w:2, c:"#a87b45", hp:[500,700,900], cap:[1200,2400,3600],
+  store:  { n:"Storehouse", ic:"store", w:2, hp:[500,700,900], cap:[1200,2400,3600],
             cost:[{w:200,s:100},{w:500,s:400},{w:1300,s:1000}], lim:[1,1,2,2,3], info:"Holds more wood and stone." },
-  camp:   { n:"Warrior Camp", em:"⛺", w:3, c:"#b5563a", hp:[400,550,700], space:[20,30,40],
+  camp:   { n:"Warrior Camp", ic:"camp", w:3, hp:[400,550,700], space:[20,30,40],
             cost:[{w:200,s:50},{w:600,s:300},{w:1500,s:900}], lim:[1,1,2,2,3], info:"Where your warriors live. Bigger camps, bigger army." },
-  tower:  { n:"Archer Tower", em:"🏹", w:2, c:"#7a5230", hp:[450,650,900], dmg:[13,19,27], rate:0.8, range:5.5, def:1,
+  tower:  { n:"Archer Tower", ic:"tower", w:2, hp:[450,650,900], dmg:[13,19,27], rate:0.8, range:5.5, def:1,
             cost:[{w:250,s:100},{w:600,s:350},{w:1400,s:1000}], lim:[1,2,3,4,5], info:"Archers shoot raiders up to 5.5 tiles away." },
-  thrower:{ n:"Stone Thrower", em:"🪨", w:2, c:"#74777c", hp:[500,700,950], dmg:[45,65,90], rate:2.6, range:6, min:1.5, splash:1.3, def:1,
+  thrower:{ n:"Stone Thrower", ic:"thrower", w:2, hp:[500,700,950], dmg:[45,65,90], rate:2.6, range:6, min:1.5, splash:1.3, def:1,
             cost:[{w:400,s:500},{w:900,s:1100},{w:2000,s:2400}], lim:[0,0,1,2,2], info:"Hurls big rocks that hit a whole group. Can't hit raiders right up close." },
-  wall:   { n:"Wall", em:"🧱", w:1, c:"#8a5a2b", hp:[300,600,1000],
+  wall:   { n:"Wall", ic:"wall", w:1, hp:[300,600,1000],
             cost:[{w:30,s:0},{w:40,s:80},{w:60,s:200}], lim:[10,25,40,60,80], info:"Level 1 is wooden stakes, level 2 stone, level 3 coral stone." },
-  moat:   { n:"Shark Moat", em:"🦈", w:1, c:"#2a8db5", hp:[1,1,1], bite:[10,15,20],
+  moat:   { n:"Shark Moat", ic:"moat", w:1, hp:[1,1,1], bite:[10,15,20],
             cost:[{w:0,s:60},{w:50,s:150},{w:100,s:400}], lim:[0,6,12,20,28], info:"Raiders wading through are slowed down — and the sharks bite." },
-  spikes: { n:"Spike Trap", em:"📌", w:1, c:"#a08050", hp:[1,1,1], dmg:[100,160,240],
+  spikes: { n:"Spike Trap", ic:"spikes", w:1, hp:[1,1,1], dmg:[100,160,240],
             cost:[{w:80,s:20},{w:200,s:80},{w:500,s:250}], lim:[0,2,3,4,6], info:"Hidden sharp stakes. Hurts the first raider to step on it. Raiders can't see it." }
 };
 const BUILD_ORDER = ["wall","tower","woodcut","quarry","store","camp","moat","spikes","thrower"];
@@ -149,30 +159,30 @@ const targetable = b => b.t !== "wall" && b.t !== "moat" && b.t !== "spikes";
 
 /* ---------- troops ---------- */
 const U = {
-  warrior:{ n:"Club Warrior", em:"🏏", hp:110, dmg:16, rate:1, range:0.75, spd:1.5, sp:1, cost:{w:25,s:0}, fl:1, col:"#e0532f",
+  warrior:{ n:"Club Warrior", ic:"warrior", hp:110, dmg:16, rate:1, range:0.75, spd:1.5, sp:1, cost:{w:25,s:0}, fl:1,
             info:"Tough. Smashes whatever is closest." },
-  spear:  { n:"Archer", em:"🏹", hp:50, dmg:12, rate:1, range:3.2, spd:1.7, sp:1, cost:{w:35,s:0}, fl:1, col:"#2f7fc1",
+  spear:  { n:"Archer", ic:"archer", hp:50, dmg:12, rate:1, range:3.2, spd:1.7, sp:1, cost:{w:35,s:0}, fl:1,
             info:"Stands back and shoots arrows." },
-  smasher:{ n:"Wall Smasher", em:"🔨", hp:70, dmg:10, wallx:8, rate:1, range:0.75, spd:1.9, sp:2, cost:{w:20,s:40}, fl:2, col:"#8a4fc8",
+  smasher:{ n:"Wall Smasher", ic:"smasher", hp:70, dmg:10, wallx:8, rate:1, range:0.75, spd:1.9, sp:2, cost:{w:20,s:40}, fl:2,
             info:"Runs for the nearest wall and knocks it flat." },
-  chief:  { n:"Big Chief", em:"👑", hp:700, dmg:34, rate:1.1, range:0.8, spd:1.05, sp:6, cost:{w:150,s:100}, fl:3, col:"#e6a817",
+  chief:  { n:"Big Chief", ic:"chief", hp:700, dmg:34, rate:1.1, range:0.8, spd:1.05, sp:6, cost:{w:150,s:100}, fl:3,
             info:"Huge and slow. Goes straight for the towers." }
 };
 
 /* ---------- the campaign ---------- */
 const REG = [
-  { id:"tonga", n:"Tonga", flag:"🇹🇴", grass:"#80bf5b", sand:"#f2dca5", sea:"#1b9cc0",
+  { id:"tonga", n:"Tonga", flag:"🇹🇴", art:"tonga",
     blurb:"Three rival tribes share the islands of Tonga. Beat all three and your tribe leads Tonga.",
-    tribes:[ {id:"t1",n:"Ha'apai Reef Clan",t:1}, {id:"t2",n:"Vava'u Hawks",t:2}, {id:"t3",n:"Tongatapu Stone Fale",t:3} ] },
-  { id:"samoa", n:"Samoa", flag:"🇼🇸", grass:"#5fa84b", sand:"#e3cd96", sea:"#1789ad",
+    tribes:[ {id:"t1",a:"haapai-reef-clan",n:"Ha'apai Reef Clan",t:1}, {id:"t2",a:"vavau-hawks",n:"Vava'u Hawks",t:2}, {id:"t3",a:"tongatapu-stone-fale",n:"Tongatapu Stone Fale",t:3} ] },
+  { id:"samoa", n:"Samoa", flag:"🇼🇸", art:"samoa",
     blurb:"Lava fields, big forts and the strongest tribe in the north. Topple the Great Chief of Upolu.",
     voyage:"Tonga is yours! The tribe loads the double-hulled canoes with wood, stone and taro and sails about 900 km north to Samoa.",
-    tribes:[ {id:"s1",n:"Savai'i Lava Clan",t:4}, {id:"s2",n:"Manono Fishers",t:5}, {id:"s3",n:"The Great Chief of Upolu",t:6,boss:1} ] },
-  { id:"nz", n:"Aotearoa", flag:"🇳🇿", grass:"#4f9a48", sand:"#d8c490", sea:"#1a6f96", pa:1,
+    tribes:[ {id:"s1",a:"savaii-lava-clan",n:"Savai'i Lava Clan",t:4}, {id:"s2",a:"manono-fishers",n:"Manono Fishers",t:5}, {id:"s3",a:"great-chief-upolu",n:"The Great Chief of Upolu",t:6,boss:1} ] },
+  { id:"nz", n:"Aotearoa", flag:"🇳🇿", art:"aotearoa", pa:1,
     blurb:"The fiercest forts of all: hilltop pā with deep ditches and tall palisades.",
     voyage:"Samoa bows to your tribe! Now the long voyage — about 2,900 km south-west, steering by the stars, to the cold green islands of Aotearoa.",
-    tribes:[ {id:"n1",n:"Northland Hill Pā",t:7}, {id:"n2",n:"Waikato River Pā",t:8}, {id:"n3",n:"Te Pā Nui — the Great Pā",t:9,boss:1} ] },
-  { id:"aus", n:"Australia", flag:"🇦🇺", soon:1, blurb:"Coming in version 2." }
+    tribes:[ {id:"n1",a:"northland-hill-pa",n:"Northland Hill Pā",t:7}, {id:"n2",a:"waikato-river-pa",n:"Waikato River Pā",t:8}, {id:"n3",a:"te-pa-nui",n:"Te Pā Nui — the Great Pā",t:9,boss:1} ] },
+  { id:"aus", n:"Australia", flag:"🇦🇺", art:"australia-locked", soon:1, blurb:"Coming in version 2." }
 ];
 const ALL_TRIBES = REG.flatMap((r, ri) => (r.tribes || []).map((t, j) => ({ ...t, ri, j, reg:r })));
 
@@ -212,7 +222,8 @@ const hpOf = b => B[b.t].hp[b.l - 1];
 const power = () => 1 + 0.2 * (faleL() - 1);
 const afford = c => S.w >= c.w && S.s >= c.s;
 const pay = c => { S.w -= c.w; S.s -= c.s; };
-const costTxt = c => (c.w ? `🪵${fmt(c.w)} ` : "") + (c.s ? `🪨${fmt(c.s)}` : "");
+const costTxt = c => (c.w ? `${ico("wood")}${fmt(c.w)} ` : "") + (c.s ? `${ico("stone")}${fmt(c.s)}` : "");
+const need = c => S.w < c.w ? `wood ${ico("wood")}` : `stone ${ico("stone")}`;
 function gain(w, s){
   const c = cap(), bw = S.w, bs = S.s;
   S.w = Math.min(c, S.w + w); S.s = Math.min(c, S.s + s);
@@ -322,119 +333,80 @@ const sLose = () => [330, 262, 196].forEach((f, i) => setTimeout(() => snd(f, 0.
    DRAWING HELPERS
    ============================================================ */
 const sx = v => (v + M) * T;
-let EC = {};
-function emo(e, x, y, s){
-  s = Math.max(6, Math.round(s)); const k = e + s; let c = EC[k];
-  if(!c){ c = document.createElement("canvas"); const p = Math.ceil(s * 1.5 * DPR); c.width = c.height = p;
-    const g = c.getContext("2d"); g.font = `${s * DPR}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, p / 2, p / 2 + s * DPR * 0.07); EC[k] = c; }
-  cx.drawImage(c, x - c.width / DPR / 2, y - c.height / DPR / 2, c.width / DPR, c.height / DPR);
+const ART = {};
+function art(n){
+  const a = ART[n] || (ART[n] = Object.assign(new Image(), { src:`tribal/${n}.webp` }));
+  return a.complete && a.naturalWidth ? a : null;
 }
-function shade(hex, a){ const n = parseInt(hex.slice(1), 16);
-  return `rgb(${clamp((n >> 16) + a, 0, 255)},${clamp((n >> 8 & 255) + a, 0, 255)},${clamp((n & 255) + a, 0, 255)})`; }
+function put(n, x, y, w, h){ const a = art(n); if(a) cx.drawImage(a, x, y, w, h); }
+const pic = (n, c = "ic") => `<img class="${c}" src="tribal/${n}.webp" alt="">`;
+const ico = n => pic("icon-" + n);
+for(const k of ["warrior", "archer", "smasher", "chief"]) for(const t of ["orange", "dark"]) art(`${k}-${t}`);
+for(const k of ["fale", "woodcutter", "quarry", "store", "camp", "tower", "thrower"]) for(let l = 1; l <= (k === "fale" ? 5 : 3); l++) art(`${k}-${l}`);
+for(const k of ["wall", "pa"]) for(let l = 1; l <= 3; l++) for(const p of ["post", "straight"]) art(`${k}-${l}-${p}`);
+["stonecutter", "palm", "palm-chopped", "rock-big", "rock-small", "spikes", "spikes-sprung", "rubble", "moat", "moat-empty", "shark-bite", "spear", "arrow", "boulder",
+ "hit-spark", "dust-puff", "wood-chips", "stone-chips", "heal-plus", "fire-torch", "target", "drum", "kumara-basket", "fale-flag-orange", "fale-flag-dark",
+ "ground-sea", "ground-sand", "ground-grass-tonga", "ground-grass-samoa", "ground-grass-aotearoa"].forEach(art);
+let PT = {};
+function tile(n, ts){
+  if(PT[n]) return PT[n];
+  const a = art(n); if(!a) return null;
+  const p = cx.createPattern(a, "repeat"); p.setTransform(new DOMMatrix().scale(ts / a.naturalWidth));
+  return PT[n] = p;
+}
 function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
   cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-function roof(x, y, s, base){
-  const c = x + s / 2, m = y + s / 2, p = s * 0.06;
-  const pts = [[x + p, y + p], [x + s - p, y + p], [x + s - p, y + s - p], [x + p, y + s - p]];
-  const sh = [22, -6, -24, 8];
-  for(let k = 0; k < 4; k++){ cx.beginPath(); cx.moveTo(c, m); cx.lineTo(...pts[k]); cx.lineTo(...pts[(k + 1) % 4]); cx.closePath();
-    cx.fillStyle = shade(base, sh[k]); cx.fill(); }
-  cx.strokeStyle = "rgba(60,35,10,.25)"; cx.lineWidth = Math.max(1, s * 0.015);
-  for(let k = 1; k < 4; k++){ const f = k / 4; cx.beginPath();
-    cx.moveTo(c + (pts[0][0] - c) * f, m + (pts[0][1] - m) * f);
-    for(const q of [1, 2, 3, 0]) cx.lineTo(c + (pts[q][0] - c) * f, m + (pts[q][1] - m) * f); cx.stroke(); }
-}
 function hpBar(x, y, w, f, col){
   cx.fillStyle = "rgba(0,0,0,.55)"; cx.fillRect(x, y, w, Math.max(3, T * 0.14));
   cx.fillStyle = col || (f > 0.5 ? "#5bd35b" : f > 0.25 ? "#f2c230" : "#e8452c"); cx.fillRect(x + 1, y + 1, (w - 2) * f, Math.max(1, T * 0.14 - 2));
 }
+function drawSorted(items){ items.sort((a, b) => a.y - b.y).forEach(i => i.f()); }
 
 /* ---------- the island ---------- */
 let tick = 0;
 function drawIsland(reg){
-  cx.fillStyle = reg.sea; cx.fillRect(0, 0, CW, CW);
-  // gentle wave lines
-  cx.strokeStyle = "rgba(255,255,255,.16)"; cx.lineWidth = Math.max(1, T * 0.07);
-  for(let i = 0; i < 9; i++){ const yy = (i + 0.5) * CW / 9; cx.beginPath();
-    for(let x = 0; x <= CW; x += 6){ const y = yy + Math.sin(x / (T * 1.3) + tick * 1.4 + i) * T * 0.15; x ? cx.lineTo(x, y) : cx.moveTo(x, y); }
-    cx.stroke(); }
+  const sea = tile("ground-sea", T * 8), sand = tile("ground-sand", T * 6), grass = tile("ground-grass-" + reg.art, T * 6);
+  if(sea){ const o = tick * T * 0.3 % (T * 8); cx.save(); cx.translate(-o, -o * 0.5); cx.fillStyle = sea; cx.fillRect(0, 0, CW + T * 8, CW + T * 8); cx.restore(); }
   cx.fillStyle = "rgba(255,255,255,.35)"; rr(sx(-0.95), sx(-0.95), (G + 1.9) * T, (G + 1.9) * T, T * 1.6); cx.fill();
-  cx.fillStyle = reg.sand; rr(sx(-0.8), sx(-0.8), (G + 1.6) * T, (G + 1.6) * T, T * 1.4); cx.fill();
-  cx.fillStyle = reg.grass; rr(sx(-0.1), sx(-0.1), (G + 0.2) * T, (G + 0.2) * T, T * 0.7); cx.fill();
-  cx.fillStyle = "rgba(0,0,0,.045)";
-  for(let y = 0; y < G; y++) for(let x = 0; x < G; x++) if((x + y) % 2) cx.fillRect(sx(x), sx(y), T, T);
+  if(sand){ cx.fillStyle = sand; rr(sx(-0.8), sx(-0.8), (G + 1.6) * T, (G + 1.6) * T, T * 1.4); cx.fill(); }
+  if(grass){ cx.fillStyle = grass; rr(sx(-0.1), sx(-0.1), (G + 0.2) * T, (G + 0.2) * T, T * 0.7); cx.fill(); }
 }
-function drawPalm(n){
-  const x = sx(n.x) + T / 2, y = sx(n.y) + T / 2, s = T;
-  const lean = Math.sin(tick * 1.2 + n.sway) * 0.05 * s;
-  cx.fillStyle = "rgba(0,0,0,.18)"; cx.beginPath(); cx.ellipse(x + s * 0.12, y + s * 0.32, s * 0.36, s * 0.14, 0, 0, 7); cx.fill();
-  cx.strokeStyle = "#8a6233"; cx.lineWidth = s * 0.14; cx.lineCap = "round";
-  cx.beginPath(); cx.moveTo(x, y + s * 0.35); cx.quadraticCurveTo(x - s * 0.05, y, x + lean, y - s * 0.22); cx.stroke();
-  const hx = x + lean, hy = y - s * 0.22, hurt = 1 - n.hp / 4 * 0.25;
-  cx.fillStyle = "#2f8a3a";
-  for(let k = 0; k < 6; k++){ const a = k / 6 * Math.PI * 2 + n.sway; cx.beginPath();
-    cx.ellipse(hx + Math.cos(a) * s * 0.24 * hurt, hy + Math.sin(a) * s * 0.18 * hurt, s * 0.26 * hurt, s * 0.09, a, 0, 7); cx.fill(); }
-  cx.fillStyle = "#6b4a1e"; cx.beginPath(); cx.arc(hx, hy, s * 0.07, 0, 7); cx.fill();
-}
-function drawRock(n){
-  const x = sx(n.x) + T / 2, y = sx(n.y) + T / 2, s = T * (0.6 + n.hp * 0.08);
-  cx.fillStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.ellipse(x + 2, y + s * 0.2, s * 0.5, s * 0.25, 0, 0, 7); cx.fill();
-  cx.fillStyle = "#8d9196"; cx.beginPath(); cx.ellipse(x, y, s * 0.46, s * 0.36, 0.3, 0, 7); cx.fill();
-  cx.fillStyle = "#b5b9bd"; cx.beginPath(); cx.ellipse(x - s * 0.12, y - s * 0.1, s * 0.18, s * 0.12, 0.3, 0, 7); cx.fill();
+function natItem(n){
+  const x = sx(n.x) + T / 2, y = sx(n.y) + T * 0.95, big = n.hp > 2;
+  return { y:n.y + 0.9, f(){
+    if(n.k === "tree"){ const s = T * (big ? 1.5 : 1.15);
+      cx.save(); cx.translate(x, y); cx.rotate(Math.sin(tick * 1.2 + n.sway) * 0.03); put(big ? "palm" : "palm-chopped", -s / 2, -s * 0.97, s, s); cx.restore(); }
+    else { const s = T * (big ? 1.25 : 1); put(big ? "rock-big" : "rock-small", x - s / 2, y - s * 0.9, s, s); }
+  } };
 }
 
 /* ---------- structures ---------- */
-function wallCol(l, pa){ return pa ? ["#7a4a22","#6a3e1a","#5a3314"][l - 1] : ["#8a5a2b","#9aa0a6","#ead8c0"][l - 1]; }
-function drawWalls(list, isAt, pa){
-  const r = T * 0.27;
-  for(const b of list){
-    const x = sx(b.x) + T / 2, y = sx(b.y) + T / 2, col = wallCol(b.l, pa);
-    cx.fillStyle = col;
-    for(const [dx, dy] of [[1,0],[0,1]]) if(isAt(b.x + dx, b.y + dy)){
-      cx.fillStyle = shade(col, -14);
-      if(dx) cx.fillRect(x, y - r * 0.7, T, r * 1.4); else cx.fillRect(x - r * 0.7, y, r * 1.4, T);
-    }
-    cx.fillStyle = shade(col, -35); rr(x - r, y - r + 2, r * 2, r * 2, r * 0.4); cx.fill();
-    cx.fillStyle = col; rr(x - r, y - r, r * 2, r * 2, r * 0.4); cx.fill();
-    if(b.l === 1 || pa){ cx.fillStyle = shade(col, 30); cx.beginPath(); cx.arc(x, y, r * 0.45, 0, 7); cx.fill(); }
-    else { cx.strokeStyle = shade(col, -30); cx.lineWidth = 1; cx.strokeRect(x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2); }
-    if(b.hp !== undefined && b.hp < b.max) hpBar(sx(b.x) + 1, sx(b.y) - 1, T - 2, b.hp / b.max);
-  }
+function drawWall(b, pa){
+  const x = sx(b.x) + T / 2, y = sx(b.y) + T * 0.5, W = T * 1.05, set = (pa ? "pa-" : "wall-") + b.l;
+  put(set + "-post", x - W / 2, y - W / 2, W, W);
+  if(b.hp !== undefined && b.hp < b.max) hpBar(sx(b.x) + 1, sx(b.y) - 1, T - 2, b.hp / b.max);
+}
+function drawStraight(b, pa){
+  const W = T * 1.05;
+  put((pa ? "pa-" : "wall-") + b.l + "-straight", sx(b.x) + T - W / 2, sx(b.y) + T * 0.5 - W / 2 + W * 0.12, W, W);
 }
 function drawMoat(b){
-  const x = sx(b.x), y = sx(b.y);
-  cx.fillStyle = "#1e7fae"; cx.fillRect(x, y, T + 0.5, T + 0.5);
-  cx.fillStyle = "rgba(255,255,255,.18)"; cx.fillRect(x, y + T * (0.3 + 0.1 * Math.sin(tick * 2 + b.x)), T, T * 0.08);
-  if((b.x * 7 + b.y * 3) % 3 === 0){ // a fin
-    const p = (tick * 0.5 + b.x * 0.37 + b.y * 0.21) % 1, fx = x + T * (0.15 + 0.7 * p), fy = y + T * 0.62;
-    cx.fillStyle = "#3b4a55"; cx.beginPath(); cx.moveTo(fx - T * 0.16, fy); cx.lineTo(fx + T * 0.04, fy - T * 0.3); cx.lineTo(fx + T * 0.14, fy); cx.closePath(); cx.fill();
-  }
+  put((b.x * 7 + b.y * 3) % 3 === 0 ? "moat" : "moat-empty", sx(b.x), sx(b.y), T + 0.5, T + 0.5);
 }
 function drawSpikes(b){
-  const x = sx(b.x), y = sx(b.y);
-  cx.fillStyle = b.armed === false ? "rgba(90,60,30,.5)" : "rgba(90,60,30,.85)";
-  for(let i = 0; i < 3; i++) for(let j = 0; j < 3; j++){ const px = x + T * (0.22 + i * 0.28), py = y + T * (0.3 + j * 0.25);
-    cx.beginPath(); cx.moveTo(px - T * 0.07, py + T * 0.06); cx.lineTo(px, py - T * 0.1); cx.lineTo(px + T * 0.07, py + T * 0.06); cx.fill(); }
-}
-function drawRubble(b){
-  const w = B[b.t].w, r = rng(b.x * 31 + b.y * 17);
-  for(let i = 0; i < 6 * w; i++){ cx.fillStyle = r() < 0.5 ? "#6e6358" : "#8b6a45";
-    cx.beginPath(); cx.arc(sx(b.x) + r() * w * T, sx(b.y) + r() * w * T, T * (0.06 + r() * 0.1), 0, 7); cx.fill(); }
+  const s = T * 1.15; put(b.dead ? "spikes-sprung" : "spikes", sx(b.x) + T / 2 - s / 2, sx(b.y) + T * 0.55 - s / 2, s, s);
 }
 function drawBuilding(b, ghost){
-  const d = B[b.t], w = d.w, x = sx(b.x), y = sx(b.y), s = w * T;
-  if(!ghost){ cx.fillStyle = "rgba(0,0,0,.22)"; rr(x + s * 0.08, y + s * 0.1, s * 0.94, s * 0.94, T * 0.3); cx.fill(); }
-  if(d.def){ // a raised platform on posts
-    cx.fillStyle = shade(d.c, -30); rr(x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, T * 0.2); cx.fill();
-    cx.fillStyle = d.c; rr(x + s * 0.1, y + s * 0.06, s * 0.8, s * 0.8, T * 0.18); cx.fill();
-    cx.strokeStyle = "rgba(0,0,0,.18)"; cx.lineWidth = 1;
-    for(let i = 1; i < 4; i++){ cx.beginPath(); cx.moveTo(x + s * 0.1, y + s * (0.06 + i * 0.2)); cx.lineTo(x + s * 0.9, y + s * (0.06 + i * 0.2)); cx.stroke(); }
-    emo(d.em, x + s / 2, y + s * 0.44, s * 0.5);
-  } else {
-    roof(x + s * 0.04, y + s * 0.02, s * 0.92, d.c);
-    emo(d.em, x + s / 2, y + s * 0.48, s * (b.t === "fale" ? 0.42 : 0.46));
+  const d = B[b.t], w = d.w, x = sx(b.x), y = sx(b.y), s = w * T, W = s * 1.1;
+  if(!ghost){ cx.fillStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.ellipse(x + s / 2, y + s * 0.92, s * 0.45, s * 0.13, 0, 0, 7); cx.fill(); }
+  put(`${d.ic}-${b.l}`, x + s / 2 - W / 2, y + s * 1.06 - W, W, W);
+  if(b.t === "fale") put(BT && BT.kind === "raid" ? "fale-flag-dark" : "fale-flag-orange", x + s * 0.48, y - s * 0.38, s * 0.25, s * 0.5);
+  if(b.t === "camp"){
+    const hop = raidAlert && !(BT && BT.over) ? Math.abs(Math.sin(tick * 9)) * T * 0.2 : 0;
+    put("drum", x + s * 0.02, y + s * 0.76 - hop, s * 0.26, s * 0.26);
+    put("fire-torch", x + s * 0.3, y + s * 0.66 - Math.sin(tick * 7) * T * 0.03, s * 0.2, s * 0.2);
   }
+  if(b.t === "store") put("kumara-basket", x - s * 0.12, y + s * 0.64, s * 0.34, s * 0.34);
   // level badge
   const r = Math.max(6, T * 0.32);
   cx.fillStyle = "rgba(30,20,10,.8)"; cx.beginPath(); cx.arc(x + s - r * 0.9, y + s - r * 0.9, r, 0, 7); cx.fill();
@@ -443,27 +415,31 @@ function drawBuilding(b, ghost){
   if(b.hp !== undefined && b.hp < b.max) hpBar(x + s * 0.1, y - T * 0.25, s * 0.8, b.hp / b.max);
 }
 function drawStructures(list, opts){
-  const alive = list.filter(b => !b.dead);
-  for(const b of list) if(b.dead && b.t !== "wall" && b.t !== "moat" && b.t !== "spikes") drawRubble(b);
+  const alive = list.filter(b => !b.dead), items = [];
+  for(const b of list) if(b.dead && targetable(b)){ const s = B[b.t].w * T * 1.1; put("rubble", sx(b.x) + B[b.t].w * T / 2 - s / 2, sx(b.y) + B[b.t].w * T / 2 - s / 2, s, s); }
   for(const b of alive) if(b.t === "moat") drawMoat(b);
-  for(const b of alive) if(b.t === "spikes" && (opts.showTraps || b.shown)) drawSpikes(b);
-  const wallAt = new Set(alive.filter(b => b.t === "wall").map(b => b.x + "," + b.y));
-  drawWalls(alive.filter(b => b.t === "wall"), (x, y) => wallAt.has(x + "," + y), opts.pa);
-  alive.filter(targetable).sort((a, b) => a.y - b.y).forEach(b => { if(b !== opts.hide) drawBuilding(b); });
+  for(const b of list) if(b.t === "spikes" && (opts.showTraps || b.shown)) drawSpikes(b);
+  const walls = alive.filter(b => b.t === "wall"), wallAt = new Set(walls.map(b => b.x + "," + b.y));
+  for(const b of walls){
+    items.push({ y:b.y + 0.85, f:() => drawWall(b, opts.pa) });
+    if(wallAt.has(b.x + 1 + "," + b.y)) items.push({ y:b.y + 0.84, f:() => drawStraight(b, opts.pa) });
+  }
+  for(const b of alive) if(targetable(b) && b !== opts.hide) items.push({ y:b.y + B[b.t].w, f:() => drawBuilding(b) });
+  return items;
 }
 
 /* ============================================================
    HOME
    ============================================================ */
 let mode = "home";     // home | place | move | battle
-let sel = null, placing = null, ghost = null, BT = null, selSq = null, lastSq = "";
+let raidAlert = false, sel = null, placing = null, ghost = null, BT = null, selSq = null, lastSq = "";
 
 function drawHome(){
-  const reg = REG[0];
-  drawIsland(reg);
-  drawStructures(S.b, { showTraps:true, hide: mode === "move" ? sel : null });
-  for(const n of S.nat) n.k === "tree" ? drawPalm(n) : drawRock(n);
-  drawWorkers(); drawSquads();
+  drawIsland(REG[0]);
+  const items = drawStructures(S.b, { showTraps:true, hide: mode === "move" ? sel : null });
+  for(const n of S.nat) items.push(natItem(n));
+  drawWorkers(items); drawSquads(items);
+  drawSorted(items);
   if(sel && mode === "home"){
     const w = B[sel.t].w; cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.setLineDash([6, 4]);
     rr(sx(sel.x) - 2, sx(sel.y) - 2, w * T + 4, w * T + 4, T * 0.25); cx.stroke(); cx.setLineDash([]);
@@ -471,7 +447,8 @@ function drawHome(){
   }
   if(ghost && (mode === "place" || mode === "move")){
     const t = ghost.t, ok = fits(t, ghost.x, ghost.y, mode === "move" ? sel.id : undefined);
-    cx.globalAlpha = 0.75; drawBuilding({ t, x:ghost.x, y:ghost.y, l: mode === "move" ? sel.l : 1 }, true); cx.globalAlpha = 1;
+    const g = { t, x:ghost.x, y:ghost.y, l: mode === "move" ? sel.l : 1 };
+    cx.globalAlpha = 0.75; t === "wall" ? drawWall(g) : t === "moat" ? drawMoat(g) : t === "spikes" ? drawSpikes(g) : drawBuilding(g, true); cx.globalAlpha = 1;
     cx.fillStyle = ok ? "rgba(60,220,90,.35)" : "rgba(230,50,40,.45)";
     cx.fillRect(sx(ghost.x), sx(ghost.y), B[t].w * T, B[t].w * T);
     rangeRing({ t, x:ghost.x, y:ghost.y });
@@ -485,15 +462,18 @@ function rangeRing(b){
   if(d.min){ cx.strokeStyle = "rgba(255,80,60,.6)"; cx.beginPath(); cx.arc(c.x, c.y, d.min * T, 0, 7); cx.stroke(); }
 }
 
-/* floating "+8 🪵" text, used at home and in battle */
+/* floating "+8" text with a small picture after it, used at home and in battle */
 let floaters = [];
-function floater(x, y, txt, col){ floaters.push({ x, y, txt, col: col || "#fff", t:0 }); }
+function floater(x, y, txt, col, pic){ floaters.push({ x, y, txt, col: col || "#fff", pic, t:0 }); }
 function drawFloaters(){
-  cx.textAlign = "center"; cx.textBaseline = "middle";
-  for(const f of floaters){ const a = 1 - f.t / 1.1;
-    cx.globalAlpha = Math.max(0, a); cx.font = `700 ${Math.round(T * 0.75)}px Atkinson Hyperlegible, sans-serif`;
-    cx.lineWidth = 3; cx.strokeStyle = "rgba(0,0,0,.6)"; cx.strokeText(f.txt, sx(f.x), sx(f.y) - f.t * T * 1.2);
-    cx.fillStyle = f.col; cx.fillText(f.txt, sx(f.x), sx(f.y) - f.t * T * 1.2); }
+  cx.textAlign = "left"; cx.textBaseline = "middle";
+  cx.font = `700 ${Math.round(T * 0.75)}px Atkinson Hyperlegible, sans-serif`;
+  for(const f of floaters){
+    const y = sx(f.y) - f.t * T * 1.2, ic = f.pic ? T * 0.8 : 0, w = cx.measureText(f.txt).width, x0 = sx(f.x) - (w + ic) / 2;
+    cx.globalAlpha = Math.max(0, 1 - f.t / 1.1);
+    cx.lineWidth = 3; cx.strokeStyle = "rgba(0,0,0,.6)"; cx.strokeText(f.txt, x0, y);
+    cx.fillStyle = f.col; cx.fillText(f.txt, x0, y);
+    if(f.pic) put(f.pic, x0 + w, y - ic / 2, ic, ic); }
   cx.globalAlpha = 1;
 }
 
@@ -535,7 +515,7 @@ function chop(n){
   n.hp--;
   const got = n.k === "tree" ? gain(8, 0) : gain(0, 6);
   const amt = n.k === "tree" ? got.w : got.s;
-  floater(n.x + 0.5, n.y, amt ? `+${amt} ${n.k === "tree" ? "🪵" : "🪨"}` : "Full!", amt ? "#fff" : "#ffb0a0");
+  floater(n.x + 0.5, n.y, amt ? `+${amt}` : "Full!", amt ? "#fff" : "#ffb0a0", amt ? (n.k === "tree" ? "icon-wood" : "icon-stone") : null);
   n.k === "tree" ? sChop() : sRock();
   if(n.hp <= 0){ S.nat.splice(S.nat.indexOf(n), 1); S.grow.push({ k:n.k, at:Date.now() + (n.k === "tree" ? 40000 : 60000) });
     floater(n.x + 0.5, n.y + 0.6, n.k === "tree" ? "Timber!" : "Cleared!", "#ffe27a"); }
@@ -545,7 +525,7 @@ function placeOne(x, y){
   const t = placing, c = B[t].cost[0];
   if(count(t) >= limit(t)){ toast(`That's all the ${B[t].n.toLowerCase()}s you can have for now`); return; }
   if(!fits(t, x, y)) return;
-  if(!afford(c)){ toast("Not enough " + (S.w < c.w ? "wood 🪵" : "stone 🪨")); return; }
+  if(!afford(c)){ toast("Not enough " + need(c)); return; }
   pay(c); S.b.push({ id:S.nid++, t, x, y, l:1 }); sBuild(); paintRes(); renderPanel(); save();
 }
 function confirmPlace(){
@@ -556,14 +536,14 @@ function confirmPlace(){
   }
   const t = placing, c = B[t].cost[0];
   if(!fits(t, ghost.x, ghost.y)){ toast("Can't go there — something's in the way"); return; }
-  if(!afford(c)){ toast("Not enough " + (S.w < c.w ? "wood 🪵" : "stone 🪨")); return; }
+  if(!afford(c)){ toast("Not enough " + need(c)); return; }
   pay(c); const b = { id:S.nid++, t, x:ghost.x, y:ghost.y, l:1 }; S.b.push(b);
   sBuild(); mode = "home"; ghost = null; placing = null; sel = b; paintRes(); renderPanel(); save();
 }
 function startPlace(t){
   closeSheet(); sel = null;
   if(count(t) >= limit(t)){ toast("Upgrade your Chief's Fale to build more"); return; }
-  if(!afford(B[t].cost[0])){ toast("Not enough " + (S.w < B[t].cost[0].w ? "wood 🪵" : "stone 🪨")); return; }
+  if(!afford(B[t].cost[0])){ toast("Not enough " + need(B[t].cost[0])); return; }
   mode = "place"; placing = t; ghost = null;
   if(!ONE(t)){ // start the ghost on the nearest free spot to the middle
     const w = B[t].w; let best = null, bd = 1e9;
@@ -575,7 +555,7 @@ function startPlace(t){
 function upgrade(b){
   const nl = b.l + 1, c = B[b.t].cost[nl - 1];
   if(nl > maxLv(b.t)){ toast(b.t === "fale" ? "Your Fale is as big as it gets!" : "Upgrade your Chief's Fale first"); return; }
-  if(!afford(c)){ toast("Not enough " + (S.w < c.w ? "wood 🪵" : "stone 🪨")); return; }
+  if(!afford(c)){ toast("Not enough " + need(c)); return; }
   pay(c); b.l = nl; sBuild(); floater(b.x + B[b.t].w / 2, b.y, `Level ${nl}!`, "#ffe27a");
   paintRes(); renderPanel(); save();
 }
@@ -629,28 +609,23 @@ function tickSquads(dt){
     else if(atCamp(q)) q.hp = q.hp.map(h => Math.min(1, h + dt / 60));   // fully healed in a minute at camp
   }
 }
-function idlePose(seed, t){
-  const slot = Math.floor(t / 3.4 + seed * 0.37);
-  const r = Math.abs(Math.sin(seed * 12.9898 + slot * 78.233) * 43758.5453) % 1;
-  return r < 0.42 ? "stand" : r < 0.62 ? "stretch" : "sharpen";
+function drawSquads(items){
+  for(const q of S.squads) items.push({ y:q.y + 0.3, f:() => drawSquad(q) });
 }
-function drawSquads(){
-  for(const q of S.squads.slice().sort((a, b) => a.y - b.y)){
-    const s = T * (q.k === "chief" ? 1.35 : 1.08), avg = sqAvg(q);
-    if(q === selSq){ cx.strokeStyle = "#fff"; cx.lineWidth = 2.5; cx.setLineDash([5, 4]);
-      cx.beginPath(); cx.ellipse(sx(q.x), sx(q.y) - T * 0.2, T * 1.45, T * 1.05, 0, 0, 7); cx.stroke(); cx.setLineDash([]);
-      if(mode === "sqmove"){ cx.fillStyle = "rgba(255,255,255,.18)"; cx.fill(); } }
-    q.hp.forEach((h, i) => {
-      const [mx, my] = memberPos(q, i), seed = q.id * 11 + i;
-      const pose = q.moving ? "walk" : h < 0.4 ? "sit" : idlePose(seed, tick);
-      const face = q.moving ? (q.face || 1) : (i % 5 < 2 ? 1 : i % 5 > 2 ? -1 : (seed % 2 ? 1 : -1));
-      drawFigure(sx(mx), sx(my) + s * 0.25, q.k, "#ff9a1f", pose, tick + seed * 0.7, face, s, 0);
-    });
-    if(avg < 0.999 || q === selSq) hpBar(sx(q.x) - T * 0.9, sx(q.y) + T * 0.75, T * 1.8, avg);
-    if(!q.moving && avg < 0.999 && atCamp(q)){
-      cx.fillStyle = "#3fd46a"; cx.font = `700 ${Math.round(T * 0.8)}px Atkinson Hyperlegible, sans-serif`; cx.textAlign = "center";
-      cx.fillText("✚", sx(q.x), sx(q.y) - T * 1.25 - Math.abs(Math.sin(tick * 2)) * T * 0.3); }
-  }
+function drawSquad(q){
+  const s = T * (q.k === "chief" ? 1.35 : 1.08), avg = sqAvg(q);
+  if(q === selSq){ cx.strokeStyle = "#fff"; cx.lineWidth = 2.5; cx.setLineDash([5, 4]);
+    cx.beginPath(); cx.ellipse(sx(q.x), sx(q.y) - T * 0.2, T * 1.45, T * 1.05, 0, 0, 7); cx.stroke(); cx.setLineDash([]);
+    if(mode === "sqmove"){ cx.fillStyle = "rgba(255,255,255,.18)"; cx.fill(); } }
+  q.hp.forEach((h, i) => {
+    const [mx, my] = memberPos(q, i), seed = q.id * 11 + i;
+    const pose = q.moving ? "walk" : h < 0.4 ? "sit" : "stand";
+    const face = q.moving ? (q.face || 1) : (i % 5 < 2 ? 1 : i % 5 > 2 ? -1 : (seed % 2 ? 1 : -1));
+    drawFigure(sx(mx), sx(my) + s * 0.25, `${U[q.k].ic}-orange`, pose, tick + seed * 0.7, face, s, 0);
+  });
+  if(avg < 0.999 || q === selSq) hpBar(sx(q.x) - T * 0.9, sx(q.y) + T * 0.75, T * 1.8, avg);
+  if(!q.moving && avg < 0.999 && atCamp(q)){
+    const h = T * 0.9; put("heal-plus", sx(q.x) - h / 2, sx(q.y) - T * 1.6 - Math.abs(Math.sin(tick * 2)) * T * 0.3, h, h); }
 }
 
 /* ---------- the woodcutter and the stone cutter ----------
@@ -682,105 +657,37 @@ function tickWorkers(dt){
       for(const b of S.b) if(b.t === "store" || b.t === "fale"){ const c = B[b.t].w / 2, d = Math.hypot(b.x + c - w.x, b.y + c - w.y); if(d < bd){ bd = d; st = b; } }
       const ww = st ? B[st.t].w : 0;
       if(!st || walkTo(w, st.x + ww / 2 + (w.hut.t === "woodcut" ? -0.4 : 0.4), st.y + ww + 0.35, 1.0, dt)){
-        w.st = "drop"; w.t = 0; floater(w.x, w.y - 1, res === "tree" ? "🪵" : "🪨", "#fff"); }
+        w.st = "drop"; w.t = 0; floater(w.x, w.y - 1, "", "#fff", res === "tree" ? "icon-wood" : "icon-stone"); }
     } else if(w.st === "drop"){ if(w.t > 0.7){ w.st = "go"; w.tg = null; w.t = 0; } }
   }
 }
-function drawWorkers(){
-  for(const w of workers.slice().sort((a, b) => a.y - b.y)){
-    const k = w.hut.t === "woodcut" ? "axeman" : "miner", s = T * 1.08;
+function drawWorkers(items){
+  for(const w of workers) items.push({ y:w.y, f(){
     const pose = w.st === "work" ? "chop" : w.moving ? (w.st === "back" ? "carry" : "walk") : "stand";
-    drawFigure(sx(w.x), sx(w.y), k, k === "axeman" ? "#3f7d3a" : "#6a737b", pose, w.t, w.face, s, 0);
-  }
+    drawFigure(sx(w.x), sx(w.y), w.hut.t === "woodcut" ? "woodcutter" : "stonecutter", pose, w.t, w.face, T * 1.08, 0);
+  } });
 }
 
 /* ---------- little people ----------
-   k = troop or worker, pose = stand | stretch | sharpen | sit | walk | carry | attack | chop | shoot.
+   name = sprite strip (6 frames facing right), pose = stand | sit | walk | carry | attack | shoot | chop.
    (px, py) = where the feet are, s = how tall in pixels. */
-const WK = { axeman:{ col:"#2e7d32" }, miner:{ col:"#4d5a63" } };
-function ln(a, b, c, d){ cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); }
-function bowAt(hx, hy, s, pull){
-  const r = s * 0.24, ox = hx - r, tx = ox + r * Math.cos(0.95), ty = r * Math.sin(0.95);
-  cx.strokeStyle = "#6b3f1a"; cx.lineWidth = Math.max(1.2, s * 0.05); cx.beginPath(); cx.arc(ox, hy, r, -0.95, 0.95); cx.stroke();
-  cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = 0.8; const px = tx - pull * s * 0.17;
-  cx.beginPath(); cx.moveTo(tx, hy - ty); cx.lineTo(px, hy); cx.lineTo(tx, hy + ty); cx.stroke();
-  return px;
-}
-function weapon(k, hx, hy, a, s){
-  const c = Math.cos(a), si = Math.sin(a), L = k === "chief" ? 0.6 : k === "smasher" ? 0.48 : 0.44;
-  const ex = hx + c * s * L, ey = hy + si * s * L;
-  cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1.3, s * (k === "chief" ? 0.09 : k === "warrior" ? 0.075 : 0.05));
-  ln(hx - c * s * 0.08, hy - si * s * 0.08, ex, ey);
-  cx.save(); cx.translate(ex, ey); cx.rotate(a);
-  if(k === "warrior" || k === "chief"){
-    cx.fillStyle = k === "chief" ? "#3d230d" : "#6b4220"; cx.beginPath(); cx.ellipse(0, 0, s * 0.09, s * 0.065, 0, 0, 7); cx.fill();
-    if(k === "chief"){ cx.fillStyle = "#ffd23a"; cx.beginPath(); cx.arc(s * 0.03, 0, s * 0.03, 0, 7); cx.fill(); }
-  } else if(k === "smasher"){ cx.fillStyle = "#8d9196"; cx.fillRect(-s * 0.06, -s * 0.12, s * 0.13, s * 0.24); }
-  else if(k === "axeman"){ cx.fillStyle = "#c3cad0"; cx.beginPath(); cx.moveTo(-s * 0.03, 0); cx.lineTo(-s * 0.06, s * 0.13); cx.quadraticCurveTo(s * 0.06, s * 0.1, s * 0.04, 0); cx.closePath(); cx.fill(); }
-  else if(k === "miner"){ cx.strokeStyle = "#a6adb3"; cx.lineWidth = Math.max(1.3, s * 0.05); cx.beginPath(); cx.moveTo(-s * 0.06, -s * 0.15); cx.quadraticCurveTo(s * 0.05, 0, -s * 0.06, s * 0.15); cx.stroke(); }
-  cx.restore();
-}
-function drawFigure(px, py, k, team, pose, t, face, s, act){
-  const u = U[k] || WK[k], skin = "#8d5a3b", archer = k === "spear";
+function drawFigure(px, py, name, pose, t, face, s, act){
+  const h = s * 1.15, p = (t * 1.5) % 1;
+  const frame = pose === "walk" ? 1 + (Math.floor(t * 7) & 1) : pose === "attack" || pose === "shoot" ? (act > 0.4 ? 3 : 4)
+    : pose === "chop" ? (p < 0.55 ? 3 : 4) : pose === "sit" || pose === "carry" ? 5 : 0;
   cx.save(); cx.translate(px, py); if(face < 0) cx.scale(-1, 1);
-  cx.lineCap = "round"; cx.lineJoin = "round";
-  const sit = pose === "sit", br = (pose === "stand" || pose === "sharpen") ? Math.sin(t * 3) * s * 0.012 : 0;
-  const hip = sit ? -s * 0.16 : -s * 0.4, sh = hip - s * 0.3 + br, hy = sh - s * 0.16, hr = s * 0.13;
   cx.fillStyle = "rgba(0,0,0,.22)"; cx.beginPath(); cx.ellipse(0, 0, s * 0.22, s * 0.065, 0, 0, 7); cx.fill();
-  // legs
-  cx.strokeStyle = "#6e4329"; cx.lineWidth = Math.max(1.3, s * 0.09);
-  if(sit){ ln(-s * 0.04, hip, s * 0.2, -s * 0.02); ln(s * 0.04, hip, s * 0.26, -s * 0.03); }
-  else { const st = (pose === "walk" || pose === "carry") ? Math.sin(t * 13) * s * 0.12 : 0; ln(-s * 0.05, hip, -s * 0.05 + st, 0); ln(s * 0.05, hip, s * 0.05 - st, 0); }
-  if(archer){ cx.fillStyle = "#7a4a22"; cx.fillRect(-s * 0.18, sh - s * 0.08, s * 0.07, s * 0.24);
-    cx.fillStyle = "#e8e2d0"; cx.fillRect(-s * 0.18, sh - s * 0.12, s * 0.07, s * 0.05); }   // quiver of arrows
-  // body + lavalava in the team colour
-  cx.strokeStyle = skin; cx.lineWidth = s * 0.19; ln(0, hip, 0, sh + s * 0.04);
-  cx.fillStyle = team; cx.beginPath(); cx.moveTo(-s * 0.11, hip - s * 0.05); cx.lineTo(s * 0.11, hip - s * 0.05);
-  cx.lineTo(s * 0.16, hip + s * 0.13); cx.lineTo(-s * 0.16, hip + s * 0.13); cx.closePath(); cx.fill();
-  // arms and what they're holding
-  let fh, bh, wa = -1.2, tool = "hold", p = 0;
-  const swingA = q => q < 0.7 ? -2.2 + q / 0.7 * 0.4 : -1.8 + (q - 0.7) / 0.3 * 2.3;
-  if(pose === "stretch"){ const up = (Math.sin(t * 2.2) + 1) / 2 * s * 0.08; fh = [s * 0.1, hy - s * 0.13 - up]; bh = [-s * 0.1, hy - s * 0.13 - up]; tool = "none"; }
-  else if(pose === "sharpen"){ const r = Math.sin(t * 9) * s * 0.09; fh = [s * 0.14, sh + s * 0.14]; bh = [s * 0.22 + r, sh + s * 0.1]; wa = -0.15; if(archer) tool = "arrow"; }
-  else if(pose === "walk"){ const w = Math.sin(t * 13) * s * 0.09; fh = [s * 0.12 + w, sh + s * 0.16]; bh = [-s * 0.1 - w, sh + s * 0.16]; wa = -1.0; }
-  else if(pose === "carry"){ fh = [s * 0.1, sh - s * 0.1]; bh = [-s * 0.06, sh - s * 0.1]; tool = "load"; }
-  else if(pose === "attack" || pose === "chop"){
-    p = pose === "chop" ? (t * 1.5) % 1 : 1 - act; const a = swingA(p);
-    fh = [s * 0.06 + Math.cos(a) * s * 0.17, sh + Math.sin(a) * s * 0.17]; bh = [fh[0] * 0.6, fh[1] + s * 0.03]; wa = a;
-  }
-  else if(pose === "shoot"){ fh = [s * 0.27, sh + s * 0.02]; bh = [s * 0.12 - (1 - act) * s * 0.12, sh + s * 0.02]; tool = "bow"; }
-  else { fh = [s * 0.13, sh + s * 0.17]; bh = [-s * 0.11, sh + s * 0.17]; wa = sit ? -0.2 : -1.25; }
-  cx.strokeStyle = "#7a4c31"; cx.lineWidth = Math.max(1.2, s * 0.075); ln(-s * 0.06, sh + s * 0.03, bh[0], bh[1]);
-  if(tool === "hold"){ if(archer) bowAt(fh[0] + s * 0.02, fh[1] - s * 0.04, s, 0); else weapon(k, fh[0], fh[1], wa, s); }
-  else if(tool === "arrow"){ cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1, s * 0.035); ln(fh[0] - s * 0.08, fh[1], fh[0] + s * 0.3, fh[1]);
-    cx.fillStyle = "#c3cad0"; cx.beginPath(); cx.moveTo(fh[0] + s * 0.36, fh[1]); cx.lineTo(fh[0] + s * 0.29, fh[1] - s * 0.04); cx.lineTo(fh[0] + s * 0.29, fh[1] + s * 0.04); cx.fill(); }
-  else if(tool === "bow"){ const sp = bowAt(fh[0], fh[1], s, 1 - act);
-    if(act < 0.6){ cx.strokeStyle = "#5a3818"; cx.lineWidth = Math.max(1, s * 0.035); ln(sp, fh[1], fh[0] + s * 0.12, fh[1]); } }
-  else if(tool === "load"){
-    if(k === "axeman"){ cx.fillStyle = "#8a5a2b"; rr(-s * 0.28, sh - s * 0.2, s * 0.56, s * 0.11, s * 0.05); cx.fill();
-      cx.fillStyle = "#d8b07a"; cx.beginPath(); cx.arc(s * 0.27, sh - s * 0.145, s * 0.05, 0, 7); cx.fill(); }
-    else { cx.fillStyle = "#9a9ea3"; cx.beginPath(); cx.ellipse(s * 0.02, sh - s * 0.17, s * 0.15, s * 0.1, 0, 0, 7); cx.fill(); }
-  }
-  cx.strokeStyle = skin; cx.lineWidth = Math.max(1.2, s * 0.075); ln(s * 0.06, sh + s * 0.03, fh[0], fh[1]);
-  // head
-  cx.fillStyle = skin; cx.beginPath(); cx.arc(0, hy, hr, 0, 7); cx.fill();
-  cx.fillStyle = "#24160c"; cx.beginPath(); cx.arc(0, hy, hr, Math.PI * 1.02, Math.PI * 1.98); cx.fill();
-  cx.fillStyle = u.col; cx.fillRect(-hr, hy - hr * 0.5, hr * 2, hr * 0.42);
-  cx.fillStyle = "#1a1008"; cx.beginPath(); cx.arc(hr * 0.45, hy + hr * 0.12, Math.max(0.7, hr * 0.15), 0, 7); cx.fill();
-  if(k === "chief") ["#ffd23a", "#e0532f", "#ffd23a"].forEach((c, i) => { cx.fillStyle = c; cx.beginPath();
-    cx.ellipse((i - 1) * hr * 0.6, hy - hr * 1.3, hr * 0.22, hr * 0.6, (i - 1) * 0.4, 0, 7); cx.fill(); });
-  // sparks off the sharpening stone, chips off the tree or rock
-  if(pose === "sharpen" && Math.sin(t * 9) > 0.8){ cx.fillStyle = "#ffe066";
-    for(let i = 0; i < 3; i++){ cx.beginPath(); cx.arc(s * (0.32 + i * 0.06), sh + s * (0.02 - i * 0.05), Math.max(0.8, s * 0.025), 0, 7); cx.fill(); } }
-  if(pose === "chop" && p > 0.9){ cx.fillStyle = k === "miner" ? "#c9cdd1" : "#d8b07a";
-    for(let i = 0; i < 4; i++){ cx.fillRect(s * (0.38 + i * 0.05), -s * (0.25 + (i % 2) * 0.14) - (p - 0.9) * s * 2, s * 0.05, s * 0.05); } }
+  const a = art(name); if(a) cx.drawImage(a, frame * 120, 0, 120, 120, -h / 2, -h * 0.94, h, h);
+  if(pose === "chop" && p >= 0.55 && p < 0.85) put(name === "woodcutter" ? "wood-chips" : "stone-chips", h * 0.12, -h * 0.55, h * 0.5, h * 0.5);
   cx.restore();
 }
-function drawUnit(o, team){
-  const s = T * (o.k === "chief" ? 1.35 : 1.05), ranged = U[o.k].range > 1;
-  const pose = o.swing > 0 ? (ranged ? "shoot" : "attack") : o.moving ? "walk" : o.post ? idlePose(Math.floor(o.bob * 100), tick) : "stand";
-  drawFigure(sx(o.x), sx(o.y) + s * 0.25, o.k, team, pose, tick + o.bob, o.face, s, o.swing ? o.swing / 0.3 : 0);
-  if(o.hp < o.max) hpBar(sx(o.x) - s * 0.25, sx(o.y) - s * 0.95, s * 0.5, o.hp / o.max, team === "#2b2522" ? "#ff6a5a" : null);
+const sprOf = o => `${U[o.k].ic}-${o.team}`;
+const unitSize = k => T * (k === "chief" ? 1.35 : 1.05);
+function drawUnit(o){
+  const s = unitSize(o.k), ranged = U[o.k].range > 1;
+  const pose = o.swing > 0 ? (ranged ? "shoot" : "attack") : o.moving ? "walk" : "stand";
+  drawFigure(sx(o.x), sx(o.y) + s * 0.25, sprOf(o), pose, tick + o.bob, o.face, s, o.swing ? o.swing / 0.3 : 0);
+  if(o.hp < o.max) hpBar(sx(o.x) - s * 0.25, sx(o.y) - s * 0.95, s * 0.5, o.hp / o.max, o.team === "dark" ? "#ff6a5a" : null);
 }
 
 /* ---------- your warriors fight back when raiders land ---------- */
@@ -824,11 +731,11 @@ function startBattle(kind, list, o){
   BT.guards = [];
   if(kind === "raid") (o.guards || []).forEach((g0, i) => {
     const max = Math.round(U[g0.k].hp * o.epm);
-    BT.guards.push({ k:g0.k, x:g0.x, y:g0.y, post:{ x:g0.x, y:g0.y }, hp:max, max, pm:o.epm, cd:Math.random() * 0.5, dead:false,
+    BT.guards.push({ k:g0.k, team:"dark", x:g0.x, y:g0.y, post:{ x:g0.x, y:g0.y }, hp:max, max, pm:o.epm, cd:Math.random() * 0.5, dead:false,
                      face: i % 2 ? 1 : -1, bob:Math.random() * 6, ox:(Math.random() - 0.5) * 0.5, oy:(Math.random() - 0.5) * 0.5 }); });
   if(kind === "defend") for(const q of S.squads) q.hp.forEach((f, i) => {
     const [x, y] = memberPos(q, i), max = Math.round(U[q.k].hp * BT.pm);
-    BT.guards.push({ k:q.k, x, y, post:{ x, y }, hp:Math.max(1, Math.round(max * f)), max, pm:BT.pm, cd:Math.random() * 0.5, dead:false,
+    BT.guards.push({ k:q.k, team:"orange", x, y, post:{ x, y }, hp:Math.max(1, Math.round(max * f)), max, pm:BT.pm, cd:Math.random() * 0.5, dead:false,
                      face: i % 2 ? 1 : -1, bob:Math.random() * 6, q, ox:(Math.random() - 0.5) * 0.5, oy:(Math.random() - 0.5) * 0.5 }); });
   mode = "battle"; sel = null; floaters = [];
   $("#sub").textContent = kind === "raid" ? `Raiding ${o.tribe.n}` : `Defending your home`;
@@ -845,7 +752,7 @@ function canDeploy(x, y){
 }
 function spawn(k, x, y, frac = 1){
   const u = U[k], max = Math.round(u.hp * BT.pm), hp = Math.max(1, Math.round(max * frac));
-  BT.troops.push({ k, x, y, hp, max, pm:BT.pm, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
+  BT.troops.push({ k, team: BT.kind === "raid" ? "orange" : "dark", x, y, hp, max, pm:BT.pm, cd:Math.random() * 0.4, tg:null, path:null, pi:0, wallHit:null,
                    ox:(Math.random() - 0.5) * 0.44, oy:(Math.random() - 0.5) * 0.44, dead:false, face:1, bob:Math.random() * 6 });
 }
 /* a moving warrior dressed up as a small "building", so the path finder can chase it */
@@ -893,15 +800,20 @@ function findPath(tr, tg){
   }
   return null;
 }
-function hurtTroop(tr, d, src){ if(tr.dead) return; if(src && !src.dead) tr.attacker = src; tr.hp -= d; if(tr.hp <= 0){ tr.dead = true; BT.fx.push({ k:"poof", x:tr.x, y:tr.y, t:0 }); } }
+function hurtTroop(tr, d, src){
+  if(tr.dead) return; if(src && !src.dead) tr.attacker = src; tr.hp -= d;
+  if(tr.hp <= 0){ tr.dead = true; BT.fx.push({ k:"poof", x:tr.x, y:tr.y, t:0, u:tr }); }
+  else BT.fx.push({ k:"spark", x:tr.x, y:tr.y - 0.4, t:0 });
+}
 function hurtBuilding(b, d){
   if(b.dead) return; b.hp -= d; sHit();
-  if(b.hp <= 0){
+  if(b.hp > 0) BT.fx.push({ k:"spark", x:b.x + b.w / 2, y:b.y + b.w / 2, t:0 });
+  else {
     b.dead = true; sBoom();
     for(let y = b.y; y < b.y + b.w; y++) for(let x = b.x; x < b.x + b.w; x++) if(BT.cell[y * G + x] === b) BT.cell[y * G + x] = null;
-    BT.fx.push({ k:"boom", x:b.x + b.w / 2, y:b.y + b.w / 2, r:b.w, t:0 });
+    BT.fx.push({ k:"boom", x:b.x + b.w / 2, y:b.y + b.w / 2, r:b.w, t:0, a:"dust-puff" });
     if(BT.focus === b){ BT.focus = null; panelKey = ""; }
-    if(targetable(b)){ BT.destroyed++; if(b.t === "fale"){ BT.faleDead = true; floater(b.x + 1.5, b.y, "Fale down! ⭐", "#ffe27a"); } }
+    if(targetable(b)){ BT.destroyed++; if(b.t === "fale"){ BT.faleDead = true; floater(b.x + 1.5, b.y, "Fale down!", "#ffe27a", "icon-star"); } }
   }
 }
 function attack(tr, b){
@@ -920,11 +832,11 @@ function updTroop(tr, dt){
   let slow = 1;
   if(c && !c.dead && c.t === "moat"){
     slow = 0.45; tr.bite = (tr.bite || 0.4) - dt;
-    if(tr.bite <= 0){ tr.bite = 1; hurtTroop(tr, B.moat.bite[c.l - 1]); if(Math.random() < 0.3) floater(tr.x, tr.y - 0.3, "🦈", "#fff"); }
+    if(tr.bite <= 0){ tr.bite = 1; hurtTroop(tr, B.moat.bite[c.l - 1]); if(Math.random() < 0.3) BT.fx.push({ k:"bite", x:tr.x, y:tr.y - 0.3, t:0 }); }
   }
   if(c && c.t === "spikes" && c.armed){
     c.armed = false; c.shown = true; c.dead = true; hurtTroop(tr, B.spikes.dmg[c.l - 1]);
-    BT.fx.push({ k:"boom", x:c.x + 0.5, y:c.y + 0.5, r:0.8, t:0, col:"#a07040" }); floater(c.x + 0.5, c.y, "Spikes!", "#ffb0a0"); sBoom();
+    BT.fx.push({ k:"boom", x:c.x + 0.5, y:c.y + 0.5, r:0.8, t:0, a:"hit-spark" }); floater(c.x + 0.5, c.y, "Spikes!", "#ffb0a0"); sBoom();
   }
   if(tr.dead) return;
   // raiders fight back against your warriors who get in close
@@ -969,11 +881,11 @@ function updDef(b, dt){
   b.cd = d.rate; const dmg = d.dmg[b.l - 1];
   if(b.t === "tower"){
     sArrow(); const tr = best;
-    BT.proj.push({ k:"arrow", x0:cxp, y0:cyp - 0.4, x1:tr.x, y1:tr.y, t:0, dur:bd / 14, follow:tr, hit:() => hurtTroop(tr, dmg, b) });
+    BT.proj.push({ k:"spear", x0:cxp, y0:cyp - 0.4, x1:tr.x, y1:tr.y, t:0, dur:bd / 14, follow:tr, hit:() => hurtTroop(tr, dmg, b) });
   } else {
     const tx = best.x, ty = best.y;
     BT.proj.push({ k:"rock", x0:cxp, y0:cyp - 0.4, x1:tx, y1:ty, t:0, dur:1.0, hit:() => {
-      sBoom(); BT.fx.push({ k:"boom", x:tx, y:ty, r:d.splash, t:0, col:"#8a8a8a" });
+      sBoom(); BT.fx.push({ k:"boom", x:tx, y:ty, r:d.splash, t:0, a:"stone-chips" });
       for(const tr of BT.troops) if(!tr.dead && Math.hypot(tr.x - tx, tr.y - ty) <= d.splash) hurtTroop(tr, dmg, b); } });
   }
 }
@@ -1010,11 +922,11 @@ function endBattle(){
   renderPanel();
   setTimeout(BT.kind === "raid" ? raidResults : defendResults, 1100);
 }
-function starHtml(n){ return `<span class="stars">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>`; }
+function starHtml(n){ return `<span class="stars">${ico("star").repeat(n)}${ico("star-empty").repeat(3 - n)}</span>`; }
 
 /* ---------- your raid ---------- */
 function startRaid(tribe){
-  if(used() === 0){ toast("Train some warriors first ⚔️"); return; }
+  if(used() === 0){ toast(`Train some warriors first ${ico("army")}`); return; }
   closeSheet();
   const base = genBase(tribe.t), half = S.beat[tribe.id] ? 0.5 : 1;
   startBattle("raid", base.bs, { reg:tribe.reg, tribe, guards:base.guards, epm:base.epm, loot:{ w:Math.round(base.loot.w * half), s:Math.round(base.loot.s * half) }, pool:armyOf() });
@@ -1040,9 +952,9 @@ function raidResults(){
     <p>${starHtml(bt.stars)} &nbsp; <b>${Math.round(pct * 100)}%</b> of ${esc(tr.n)} flattened.</p>
     <p>${won ? (firstWin ? "Their Chief's Fale has fallen — the " + esc(tr.n) + " bow to your tribe!" : "You beat them again.")
              : "Their Chief's Fale is still standing. Build up, train more warriors and come back."}</p>
-    <p><b>Loot:</b> 🪵 ${fmt(got.w)} &nbsp; 🪨 ${fmt(got.s)}${got.w < Math.floor(bt.loot.w * pct) || got.s < Math.floor(bt.loot.s * pct) ? " <small>(your storehouses were full)</small>" : ""}</p>
+    <p><b>Loot:</b> ${ico("wood")} ${fmt(got.w)} &nbsp; ${ico("stone")} ${fmt(got.s)}${got.w < Math.floor(bt.loot.w * pct) || got.s < Math.floor(bt.loot.s * pct) ? " <small>(your storehouses were full)</small>" : ""}</p>
     <p><b>Warriors lost:</b> ${lost}. Everyone else paddles home — send wounded groups back to camp to heal.</p>
-    <div class="btns"><button class="ok" id="home">Paddle home 🛶</button></div>`, false);
+    <div class="btns"><button class="ok" id="home">Paddle home 🛶</button></div>`, false, won ? "win" : "lose");
   $("#home").onclick = () => {
     goHome();
     if(endAll && !S.seen.end){ S.seen.end = 1; save(); showEnd(); return; }
@@ -1050,7 +962,7 @@ function raidResults(){
     if(S.wins >= 1 && Math.random() < 0.4) incoming();
   };
 }
-function goHome(){ BT = null; mode = "home"; sel = null; floaters = []; closeSheet(); $("#sub").textContent = "Tonga · home island"; renderPanel(); }
+function goHome(){ BT = null; raidAlert = false; mode = "home"; sel = null; floaters = []; closeSheet(); $("#sub").textContent = "Tonga · home island"; renderPanel(); }
 
 /* ---------- they raid you ---------- */
 function aiArmy(){
@@ -1062,7 +974,9 @@ function aiArmy(){
 function incoming(practice){
   const open = ALL_TRIBES.filter(t => t.ri < regionsOpen());
   const tr = open[Math.floor(Math.random() * open.length)] || ALL_TRIBES[0];
-  sheet(`<h2>${practice ? "Practice raid 🛡️" : "Canoes spotted! ⚠️"}</h2>
+  raidAlert = true;
+  sheet(`<h2>${practice ? `Practice raid ${ico("defend")}` : "Canoes spotted! ⚠️"}</h2>
+    <img class="banner" src="tribal/raid-incoming.webp" alt="">
     <p>${practice ? "A friendly tribe will test your fort. Nothing is lost — just watch how your walls and towers hold up."
                   : `The <b>${esc(tr.n)}</b> want revenge and are paddling for your beach. Your warriors, towers, walls and sharks will have to hold them off.`}</p>
     <div class="btns"><button class="go" id="watch">Watch the defence</button></div>`, false);
@@ -1080,13 +994,13 @@ function defendResults(){
     for(const q of S.squads){ const gs = bt.guards.filter(g => g.q === q); fell += gs.filter(g => g.dead).length; q.hp = gs.filter(g => !g.dead).map(g => g.hp / g.max); }
     S.squads = S.squads.filter(q => q.hp.length); save(); paintRes(); }
   held ? sWin() : sLose();
-  sheet(`<h2>${held ? "Your fort held! 🛡️" : "They broke in 😬"}</h2>
+  sheet(`<h2>${held ? `Your fort held! ${ico("defend")}` : "They broke in 😬"}</h2>
     <p>${starHtml(bt.stars)} &nbsp; They flattened <b>${Math.round(pct * 100)}%</b> of your village.</p>
-    <p>${bt.practice ? "Practice only — nothing lost." : w || s ? `They carried off 🪵 ${fmt(w)} and 🪨 ${fmt(s)}.` : "They got nothing!"}</p>
+    <p>${bt.practice ? "Practice only — nothing lost." : w || s ? `They carried off ${ico("wood")} ${fmt(w)} and ${ico("stone")} ${fmt(s)}.` : "They got nothing!"}</p>
     <p class="tip">${held ? "Great building. Keep upgrading — the next lot will be bigger." : "Tip: put the Fale in the middle, ring it with walls, then towers just inside the walls. Moats with sharks slow them right down."}</p>
     ${fell ? `<p>${fell} of your warriors fell defending the village. Send wounded groups back to camp to heal.</p>` : ""}
     <p class="tip">Buildings are rebuilt for free.</p>
-    <div class="btns"><button class="ok" id="home">Back to the village</button></div>`, false);
+    <div class="btns"><button class="ok" id="home">Back to the village</button></div>`, false, held ? "win" : "lose");
   $("#home").onclick = goHome;
 }
 
@@ -1094,37 +1008,36 @@ function defendResults(){
 function regionsOpen(){ let n = 1; for(let i = 0; i < 3; i++){ if(i + 1 < 3 && REG[i].tribes.every(t => S.beat[t.id])) n = i + 2; else break; } return n; }
 function showVoyage(reg){
   sheet(`<h2>Set sail for ${reg.n}! ${reg.flag}</h2>
-    <div class="voyage"><div class="boat">🛶</div><div class="wv"></div></div>
+    <div class="voyage"><img src="tribal/canoe.webp" alt=""></div>
     <p>${reg.voyage}</p><p class="tip">${reg.blurb}</p>
     <div class="btns"><button class="go" id="go">See the tribes of ${reg.n}</button></div>`, false);
   $("#go").onclick = openMap;
 }
 function showEnd(){
-  sheet(`<h2>Chief of the Pacific! 👑</h2>
-    <div class="voyage"><div class="boat">🛶</div><div class="wv"></div></div>
+  sheet(`<h2>Chief of the Pacific! ${ico("chief")}</h2>
     <p>Tonga, Samoa and Aotearoa all bow to <b>${esc(S.name || "your tribe")}</b>. Legend!</p>
     <p class="tip">Version 2 is coming: a voyage west to Australia. Keep raiding for loot and upgrading your fort until then.</p>
-    <div class="btns"><button class="ok" id="ok">Kia ora — back home</button></div>`, false);
+    <div class="btns"><button class="ok" id="ok">Kia ora — back home</button></div>`, false, "the-end");
   $("#ok").onclick = closeSheet;
 }
 function openMap(){
   const open = regionsOpen();
-  let h = `<h2>Raid a tribe 🛶</h2><p class="tip">Beat a tribe by flattening its Chief's Fale. Beat every tribe on an island group to sail on. Your army: <b>${used()}/${space()}</b>.</p>`;
+  let h = `<h2>Raid a tribe ${ico("raid")}</h2><img class="map" src="tribal/map-pacific.webp" alt=""><p class="tip">Beat a tribe by flattening its Chief's Fale. Beat every tribe on an island group to sail on. Your army: <b>${used()}/${space()}</b>.</p>`;
   REG.forEach((r, ri) => {
-    if(r.soon){ h += `<div class="reg locked"><h3>${r.flag} ${r.n}</h3><p class="tip">🔒 Coming in version 2.</p></div>`; return; }
-    const locked = ri >= open;
-    h += `<div class="reg${locked ? " locked" : ""}"><h3>${r.flag} ${r.n}</h3>`;
-    if(locked){ h += `<p class="tip">🔒 Beat every tribe in ${REG[ri - 1].n} to sail here.</p></div>`; return; }
+    const locked = r.soon || ri >= open;
+    h += `<div class="reg${locked ? " locked" : ""}"><div class="rb">${pic("region-" + r.art, "")}<h3>${locked ? ico("lock") : r.flag} ${r.n}</h3></div>`;
+    if(r.soon){ h += `<p class="tip">Coming in version 2.</p></div>`; return; }
+    if(locked){ h += `<p class="tip">Beat every tribe in ${REG[ri - 1].n} to sail here.</p></div>`; return; }
     h += `<p class="tip" style="margin-top:2px">${r.blurb}</p>`;
     r.tribes.forEach((t, j) => {
       const ok = j === 0 || S.beat[r.tribes[j - 1].id], st = S.stars[t.id] || 0, b = genBase(t.t), half = S.beat[t.id] ? 0.5 : 1;
-      h += `<div class="tribe"><div class="tx"><b>${t.boss ? "👑 " : ""}${esc(t.n)}</b>
-        <small>${starHtml(st)} · Strength ${t.t}/9 · ${b.guards.length} defenders · Loot 🪵${fmt(b.loot.w * half)} 🪨${fmt(b.loot.s * half)}</small></div>
-        ${ok ? `<button class="${S.beat[t.id] ? "" : "go"}" data-raid="${t.id}">${S.beat[t.id] ? "Again" : "Raid!"}</button>` : `<span class="pill">🔒</span>`}</div>`;
+      h += `<div class="tribe${ok ? "" : " no"}">${pic("tribe-" + t.a, "tp")}<div class="tx"><b>${t.boss ? ico("chief") + " " : ""}${esc(t.n)}</b>
+        <small>${starHtml(st)}Strength ${t.t}/9 · ${b.guards.length} defenders<br>Loot ${ico("wood")}${fmt(b.loot.w * half)} ${ico("stone")}${fmt(b.loot.s * half)}</small></div>
+        ${ok ? `<button class="${S.beat[t.id] ? "" : "go"}" data-raid="${t.id}">${S.beat[t.id] ? "Again" : "Raid!"}</button>` : `<span class="pill">${ico("lock")}</span>`}</div>`;
     });
     h += `</div>`;
   });
-  h += `<div class="btns"><button id="prac">🛡️ Test my defence</button><button id="cl">Close</button></div>`;
+  h += `<div class="btns"><button id="prac">${ico("defend")} Test my defence</button><button id="cl">Close</button></div>`;
   sheet(h);
   $("#sheet").querySelectorAll("[data-raid]").forEach(b => b.onclick = () => startRaid(ALL_TRIBES.find(t => t.id === b.dataset.raid)));
   $("#prac").onclick = () => incoming(true);
@@ -1136,11 +1049,11 @@ function openMap(){
    ============================================================ */
 function openBuild(){
   const fl = faleL();
-  let h = `<h2>Build 🔨</h2><p class="tip">Chief's Fale level ${fl}. Upgrade it to unlock more.</p><div class="cards">`;
+  let h = `<h2>Build ${ico("build")}</h2><p class="tip">Chief's Fale level ${fl}. Upgrade it to unlock more.</p><div class="cards">`;
   for(const t of BUILD_ORDER){
     const d = B[t], n = count(t), lim = limit(t), c = d.cost[0];
     const can = n < lim;
-    h += `<button class="card${can ? "" : " no"}" data-b="${t}"><big>${d.em}</big><b>${d.n}</b>
+    h += `<button class="card${can ? "" : " no"}" data-b="${t}"><big>${ico(d.ic)}</big><b>${d.n}</b>
       <small>${lim ? `${n}/${lim} built` : `Unlocks at Fale level ${d.lim.findIndex(v => v > 0) + 1}`}</small><small>${costTxt(c)}</small></button>`;
   }
   h += `</div><div class="btns"><button id="cl">Close</button></div>`;
@@ -1150,11 +1063,11 @@ function openBuild(){
 }
 function openArmy(){
   const fl = faleL(), sp = space(), u = used();
-  let h = `<h2>Train your army ⚔️</h2><p>Room in camps: <b>${u}/${sp}</b>${fl > 1 ? ` · weapons +${Math.round((power() - 1) * 100)}% from your Fale level` : ""}</p><div class="bar"><i style="width:${Math.min(100, u / sp * 100)}%"></i></div>`;
+  let h = `<h2>Train your army ${ico("army")}</h2><p>Room in camps: <b>${u}/${sp}</b>${fl > 1 ? ` · weapons +${Math.round((power() - 1) * 100)}% from your Fale level` : ""}</p><div class="bar"><i style="width:${Math.min(100, u / sp * 100)}%"></i></div>`;
   for(const k in U){
     const d = U[k], lock = fl < d.fl;
-    h += `<div class="unit"><big>${d.em}</big><div class="tx"><b>${d.n} × ${nArmy(k)}</b>
-      <small>${d.info}</small><small>${lock ? `🔒 Unlocks at Chief's Fale level ${d.fl}` : `${costTxt(d.cost)} · takes ${d.sp} space · ${Math.round(d.hp * power())} health`}</small></div>
+    h += `<div class="unit"><big>${ico(d.ic)}</big><div class="tx"><b>${d.n} × ${nArmy(k)}</b>
+      <small>${d.info}</small><small>${lock ? `${ico("lock")} Unlocks at Chief's Fale level ${d.fl}` : `${costTxt(d.cost)} · takes ${d.sp} space · ${Math.round(d.hp * power())} health`}</small></div>
       ${lock ? "" : `<button data-u="${k}" data-n="1">+1</button><button data-u="${k}" data-n="5" class="gold">+5</button>`}</div>`;
   }
   h += `<div class="btns"><button id="cl">Done</button></div>`;
@@ -1162,17 +1075,18 @@ function openArmy(){
   $("#sheet").querySelectorAll("[data-u]").forEach(b => b.onclick = () => {
     const k = b.dataset.u, d = U[k]; let n = +b.dataset.n, made = 0;
     while(n-- > 0){ if(used() + d.sp > space()){ if(!made) toast("Camps are full — build or upgrade a Warrior Camp"); break; }
-      if(!afford(d.cost)){ if(!made) toast("Not enough " + (S.w < d.cost.w ? "wood 🪵" : "stone 🪨")); break; }
+      if(!afford(d.cost)){ if(!made) toast("Not enough " + need(d.cost)); break; }
       pay(d.cost); addMember(k); made++; }
     if(made){ snd(520, 0.08, "triangle", 0.08); save(); paintRes(); openArmy(); }
   });
   $("#cl").onclick = () => { closeSheet(); renderPanel(); };
 }
-function sheet(html, closable = true){
+function sheet(html, closable = true, bg = ""){
   $("#sheet").innerHTML = html; $("#ov").classList.add("on"); $("#ov").dataset.closable = closable ? "1" : "";
+  $("#ov").classList.toggle("art", !!bg); $("#ov").style.setProperty("--art", `url(tribal/${bg}.webp)`);
   $("#sheet").scrollTop = 0;
 }
-function closeSheet(){ $("#ov").classList.remove("on"); }
+function closeSheet(){ $("#ov").classList.remove("on", "art"); }
 $("#ov").addEventListener("click", e => { if(e.target.id === "ov" && $("#ov").dataset.closable) closeSheet(); });
 
 /* ============================================================
@@ -1181,8 +1095,8 @@ $("#ov").addEventListener("click", e => { if(e.target.id === "ov" && $("#ov").da
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
 function paintRes(){
   const c = cap();
-  $("#rw").innerHTML = `🪵 ${fmt(S.w)}<small>/${fmt(c)}</small>`;
-  $("#rs").innerHTML = `🪨 ${fmt(S.s)}<small>/${fmt(c)}</small>`;
+  $("#rw").innerHTML = `${ico("wood")} ${fmt(S.w)}<small>/${fmt(c)}</small>`;
+  $("#rs").innerHTML = `${ico("stone")} ${fmt(S.s)}<small>/${fmt(c)}</small>`;
 }
 let panelKey = "";
 function renderPanel(){
@@ -1190,9 +1104,9 @@ function renderPanel(){
   if(mode === "battle"){ renderBattlePanel(); return; }
   if(mode === "place" || mode === "move"){
     const t = mode === "move" ? sel.t : placing, d = B[t];
-    if(ONE(t)) p.innerHTML = `<div class="row"><b>${d.em} Placing ${d.n.toLowerCase()}s</b><span class="pill">${count(t)}/${limit(t)}</span><span class="pill">${costTxt(d.cost[0])} each</span></div>
+    if(ONE(t)) p.innerHTML = `<div class="row"><b>${ico(d.ic)} Placing ${d.n.toLowerCase()}s</b><span class="pill">${count(t)}/${limit(t)}</span><span class="pill">${costTxt(d.cost[0])} each</span></div>
       <p class="tip">Tap or drag your finger across the grass to lay them down.</p><div class="btns"><button class="ok" data-a="done">Done</button></div>`;
-    else p.innerHTML = `<div class="row"><b>${d.em} ${mode === "move" ? "Moving" : "Placing"} ${d.n}</b>${mode === "place" ? `<span class="pill">${costTxt(d.cost[0])}</span>` : ""}</div>
+    else p.innerHTML = `<div class="row"><b>${ico(d.ic)} ${mode === "move" ? "Moving" : "Placing"} ${d.n}</b>${mode === "place" ? `<span class="pill">${costTxt(d.cost[0])}</span>` : ""}</div>
       <p class="tip">Tap where it should go (green = fits), then press Place.</p>
       <div class="btns"><button data-a="cancel">Cancel</button><button class="ok" data-a="confirm">✓ ${mode === "move" ? "Move here" : "Place"}</button></div>`;
     return;
@@ -1210,35 +1124,35 @@ function renderPanel(){
     if(sel.t === "spikes") st = `Hurts for ${d.dmg[sel.l - 1]}`;
     if(sel.t === "moat") st = st.replace(/^Health 1 · /, "");
     const sameLv = S.b.filter(q => q.t === sel.t && q.l === sel.l).length;
-    p.innerHTML = `<div class="row"><b>${d.em} ${d.n}</b><span class="pill">Level ${sel.l}</span></div>
+    p.innerHTML = `<div class="row"><b>${ico(d.ic)} ${d.n}</b><span class="pill">Level ${sel.l}</span></div>
       <p class="tip">${d.info}<br><b>${st}</b></p>
       <div class="btns">
-        ${can ? `<button class="gold" data-a="up">⬆️ Level ${nl} · ${costTxt(c)}</button>` : `<button disabled>${nl > (sel.t === "fale" ? 5 : 3) ? "Top level" : "Upgrade the Fale first"}</button>`}
+        ${can ? `<button class="gold" data-a="up">${ico("upgrade")} Level ${nl} · ${costTxt(c)}</button>` : `<button disabled>${nl > (sel.t === "fale" ? 5 : 3) ? "Top level" : "Upgrade the Fale first"}</button>`}
         <button data-a="move">↔️ Move</button>
       </div>
       <div class="btns">
-        ${can && ONE(sel.t) && sameLv > 1 ? `<button data-a="upall">⬆️ All level ${sel.l} (${sameLv})</button>` : ""}
+        ${can && ONE(sel.t) && sameLv > 1 ? `<button data-a="upall">${ico("upgrade")} All level ${sel.l} (${sameLv})</button>` : ""}
         ${ONE(sel.t) ? `<button data-a="del">🗑️ Remove</button>` : ""}
         <button data-a="close">Close</button>
       </div>`;
     return;
   }
   const fl = faleL();
-  p.innerHTML = `<div class="row"><b>🏝️ ${esc(S.name || "Your tribe")}</b><span class="pill">Fale level ${fl}</span><span class="pill">⚔️ ${used()}/${space()}</span><span class="pill">⭐ ${Object.values(S.stars).reduce((a, b) => a + b, 0)}</span></div>
-    <div class="btns"><button data-a="build">🔨 Build</button><button data-a="army">⚔️ Army</button><button class="go" data-a="map">🛶 Raid</button></div>
-    <p class="tip">Tap 🌴 palms for wood and 🪨 rocks for stone. Woodcutters and quarries work on their own. Tap any building to upgrade or move it.</p>
+  p.innerHTML = `<div class="row"><b>${ico("fale")} ${esc(S.name || "Your tribe")}</b><span class="pill">Fale level ${fl}</span><span class="pill">${ico("army")} ${used()}/${space()}</span><span class="pill">${ico("star")} ${Object.values(S.stars).reduce((a, b) => a + b, 0)}</span></div>
+    <div class="btns"><button data-a="build">${ico("build")} Build</button><button data-a="army">${ico("army")} Army</button><button class="go" data-a="map">${ico("raid")} Raid</button></div>
+    <p class="tip">Tap 🌴 palms for wood and ${ico("stone")} rocks for stone. Woodcutters and quarries work on their own. Tap any building to upgrade or move it.</p>
     <div class="btns"><button data-a="help">❓ How to play</button><button data-a="mute">${muted ? "🔇 Sound off" : "🔊 Sound on"}</button></div>`;
 }
 function renderSqPanel(){
   const q = selSq, u = U[q.k], n = q.hp.length, avg = Math.round(sqAvg(q) * 100), healing = !q.moving && atCamp(q) && avg < 100;
   const html = mode === "sqmove"
-    ? `<div class="row"><b>${u.em} Moving ${n} ${u.n.toLowerCase()}${n > 1 ? "s" : ""}</b></div>
+    ? `<div class="row"><b>${ico(u.ic)} Moving ${n} ${u.n.toLowerCase()}${n > 1 ? "s" : ""}</b></div>
        <p class="tip">Tap where the group should stand. When raiders come, they'll defend from there.</p>
        <div class="btns"><button data-a="cancel">Cancel</button></div>`
-    : `<div class="row"><b>${u.em} ${u.n}s</b><span class="pill">${n} of ${SQ}</span><span class="pill">❤️ ${avg}%</span></div>
+    : `<div class="row"><b>${ico(u.ic)} ${u.n}s</b><span class="pill">${n} of ${SQ}</span><span class="pill">❤️ ${avg}%</span></div>
        <p class="tip">${q.moving ? "On the move…" : healing ? "Resting at the camp and healing up." : avg < 100 ? "Wounded! Send them back to camp to heal." : "Fit and ready. When raiders land, they'll fight from here."}
        ${u.range > 1 ? "Archers hold their spot and shoot." : "Warriors charge at raiders who come close."}</p>
-       <div class="btns"><button data-a="sqmove">↔️ Move group</button><button class="ok" data-a="sqcamp">⛺ Back to camp</button></div>
+       <div class="btns"><button data-a="sqmove">↔️ Move group</button><button class="ok" data-a="sqcamp">${ico("camp")} Back to camp</button></div>
        <div class="btns"><button data-a="close">Close</button></div>`;
   if(html !== lastSq){ $("#panel").innerHTML = lastSq = html; }
 }
@@ -1247,22 +1161,22 @@ function renderBattlePanel(){
   const pct = bt.total ? Math.round(bt.destroyed / bt.total * 100) : 0;
   const stars = (pct >= 50 ? 1 : 0) + (bt.faleDead ? 1 : 0) + (pct >= 100 ? 1 : 0);
   const tm = Math.max(0, Math.ceil(bt.time)), clock = `${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, "0")}`;
-  const lootNow = bt.kind === "raid" ? ` · 🪵${fmt(bt.loot.w * pct / 100)} 🪨${fmt(bt.loot.s * pct / 100)}` : "";
+  const lootNow = bt.kind === "raid" ? ` · ${ico("wood")}${fmt(bt.loot.w * pct / 100)} ${ico("stone")}${fmt(bt.loot.s * pct / 100)}` : "";
   const key = [bt.kind, pct, stars, tm, bt.pick, bt.over, bt.spd, bt.deployedAny, bt.focus ? bt.focus.x + "," + bt.focus.y : "", bt.kind === "raid" ? Object.values(bt.pool).join() : bt.ai.q.length].join("|");
   if(key === panelKey) return; panelKey = key;
   const head = `<div class="stats"><span>⏱ ${clock}</span><span>${pct}%</span>${starHtml(stars)}<span>${lootNow}</span></div>`;
   if(bt.kind === "raid"){
     let tb = "";
     for(const k in U){ const n = bt.pool[k] || 0; if(!n && !(nArmy(k) > 0)) continue;
-      tb += `<button data-pick="${k}" class="${bt.pick === k ? "sel" : ""}" ${n ? "" : "disabled"}><big>${U[k].em}</big>${U[k].n.split(" ").pop()} ×${n}</button>`; }
-    p.innerHTML = `<div class="row"><b>⚔️ ${esc(bt.tribe.n)}</b></div>${head}
+      tb += `<button data-pick="${k}" class="${bt.pick === k ? "sel" : ""}" ${n ? "" : "disabled"}><big>${ico(U[k].ic)}</big>${U[k].n.split(" ").pop()} ×${n}</button>`; }
+    p.innerHTML = `<div class="row"><b>${ico("raid")} ${esc(bt.tribe.n)}</b></div>${head}
       <div class="troops">${tb}</div>
-      ${bt.focus ? `<div class="row" style="margin-top:8px"><span class="pill">🎯 Target: ${B[bt.focus.t].n}</span><button data-a="unfocus" style="padding:6px 10px;font-size:14px">✕ Clear</button></div>` : ""}
+      ${bt.focus ? `<div class="row" style="margin-top:8px"><span class="pill">${pic("target")} Target: ${B[bt.focus.t].n}</span><button data-a="unfocus" style="padding:6px 10px;font-size:14px">✕ Clear</button></div>` : ""}
       <p class="tip">${bt.over ? "The dust settles…" : (bt.deployedAny ? "Hold your finger down to send a stream of warriors." : "Pick a warrior, then tap the beach or grass outside the red zone. The clock starts when the first one lands.")
         + (bt.over || bt.focus ? "" : " Tap an enemy building to make it everyone's first target.")}</p>
       <div class="btns"><button class="go" data-a="end" ${bt.over ? "disabled" : ""}>${bt.deployedAny ? "End raid" : "Go home"}</button></div>`;
   } else {
-    p.innerHTML = `<div class="row"><b>🛡️ ${esc(bt.tribe.n)} attack!</b></div>${head}
+    p.innerHTML = `<div class="row"><b>${ico("defend")} ${esc(bt.tribe.n)} attack!</b></div>${head}
       <p class="tip">Your warriors charge, your archers hold back and shoot. Raiders still to land: ${bt.ai.q.length}.</p>
       <div class="btns"><button data-a="spd">${bt.spd === 1 ? "⏩ Speed up" : "▶️ Normal speed"}</button><button data-a="skip" ${bt.over ? "disabled" : ""}>⏭ Skip to the end</button></div>`;
   }
@@ -1293,11 +1207,11 @@ $("#panel").addEventListener("click", e => {
 
 function help(){
   sheet(`<h2>How to play</h2>
-    <p><b>1. Gather.</b> Tap palm trees 🌴 for wood and rocks 🪨 for stone. Woodcutters and quarries gather more on their own, even when the phone is off.</p>
-    <p><b>2. Build your fort.</b> Keep the Chief's Fale in the middle. Ring it with walls, put archer towers just inside, and dig shark moats 🦈 to slow raiders down. Hide spike traps where they'll walk.</p>
+    <p><b>1. Gather.</b> Tap palm trees 🌴 for wood and rocks ${ico("stone")} for stone. Woodcutters and quarries gather more on their own, even when the phone is off.</p>
+    <p><b>2. Build your fort.</b> Keep the Chief's Fale in the middle. Ring it with walls, put archer towers just inside, and dig shark moats ${ico("moat")} to slow raiders down. Hide spike traps where they'll walk.</p>
     <p><b>3. Train.</b> Club warriors are tough, archers shoot from behind, wall smashers knock holes in walls and the Big Chief goes for towers.</p>
     <p><b>Your warriors</b> stand around the village in groups of 10, stretching and sharpening their weapons. Tap a group to move it, or send it back to camp to heal. When raiders land, the warriors charge and the archers shoot.</p>
-    <p><b>4. Raid!</b> Drop warriors outside the red zone. ⭐ for half the village, ⭐ for the Chief's Fale, ⭐ for all of it. Flatten the Fale to beat the tribe.</p>
+    <p><b>4. Raid!</b> Drop warriors outside the red zone. ${ico("star")} for half the village, ${ico("star")} for the Chief's Fale, ${ico("star")} for all of it. Flatten the Fale to beat the tribe.</p>
     <p><b>5. Sail on.</b> Beat Tonga's three tribes, then sail to Samoa, then Aotearoa. Australia comes in version 2.</p>
     <p class="tip">Rival tribes raid back now and then — a strong fort keeps your loot safe. Your game is saved on this phone.</p>
     <div class="btns"><button class="ok" id="cl">Got it</button><button id="reset">Start over</button></div>`);
@@ -1305,7 +1219,7 @@ function help(){
   $("#reset").onclick = () => { if(confirm("Start a brand new tribe? Your fort and progress will be wiped.")){ localStorage.removeItem(KEY); location.reload(); } };
 }
 let toastT = 0;
-function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); }
+function toast(m){ const t = $("#toast"); t.innerHTML = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); }
 
 /* ============================================================
    INPUT
@@ -1336,7 +1250,7 @@ function aimAt(x, y){
 function setFocus(b){
   const bt = BT; bt.focus = b; panelKey = "";
   for(const tr of bt.troops) if(!tr.dead){ tr.tg = null; tr.wallHit = null; }   // everyone already ashore turns to the new target
-  if(b){ snd(660, 0.1, "triangle", 0.09); floater(b.x + b.w / 2, b.y, "🎯 Target!", "#ffe27a"); }
+  if(b){ snd(660, 0.1, "triangle", 0.09); floater(b.x + b.w / 2, b.y, "Target!", "#ffe27a", "target"); }
 }
 function deployAt(x, y, first){
   const bt = BT; if(!bt || bt.kind !== "raid" || bt.over) return;
@@ -1357,34 +1271,34 @@ function drawBattle(){
     cx.fillStyle = bt.redUntil > 0 ? "rgba(230,40,30,.32)" : "rgba(230,40,30,.16)";
     for(let y = 0; y < G; y++) for(let x = 0; x < G; x++) if(!canDeploy(x + 0.5, y + 0.5)) cx.fillRect(sx(x), sx(y), T + 0.5, T + 0.5);
   }
-  drawStructures(bt.bs, { showTraps: bt.kind === "defend", pa: reg.pa });
+  const items = drawStructures(bt.bs, { showTraps: bt.kind === "defend", pa: reg.pa });
+  for(const o of bt.troops.concat(bt.guards)) if(!o.dead) items.push({ y:o.y + 0.26, f:() => drawUnit(o) });
+  drawSorted(items);
   if(bt.focus && !bt.focus.dead){   // pulsing ring and a bouncing target on the building you picked
-    const f = bt.focus, pad = T * (0.15 + 0.1 * Math.sin(tick * 6));
+    const f = bt.focus, pad = T * (0.15 + 0.1 * Math.sin(tick * 6)), h = T * 0.9;
     cx.strokeStyle = "#ff3b2f"; cx.lineWidth = 3; cx.setLineDash([7, 5]);
     rr(sx(f.x) - pad, sx(f.y) - pad, f.w * T + pad * 2, f.w * T + pad * 2, T * 0.3); cx.stroke(); cx.setLineDash([]);
-    emo("🎯", sx(f.x + f.w / 2), sx(f.y) - T * (0.55 + 0.2 * Math.abs(Math.sin(tick * 4))), T * 0.9);
+    put("target", sx(f.x + f.w / 2) - h / 2, sx(f.y) - T * (0.55 + 0.2 * Math.abs(Math.sin(tick * 4))) - h / 2, h, h);
   }
-  const col = bt.kind === "raid" ? "#ff9a1f" : "#2b2522";
-  const units = bt.troops.filter(t => !t.dead).map(t => [t, col]).concat(bt.guards.filter(g => !g.dead).map(g => [g, bt.kind === "raid" ? "#2b2522" : "#ff9a1f"]));
-  units.sort((a, b) => a[0].y - b[0].y).forEach(([o, c]) => drawUnit(o, c));
   for(const p of bt.proj){
     const f = Math.min(1, p.t / p.dur), x = p.x0 + (p.x1 - p.x0) * f, y = p.y0 + (p.y1 - p.y0) * f;
-    if(p.k === "arrow" || p.k === "spear"){
-      const a = Math.atan2(p.y1 - p.y0, p.x1 - p.x0), L = T * (p.k === "spear" ? 0.6 : 0.45);
-      cx.strokeStyle = p.k === "spear" ? "#5a3a1a" : "#3a2a1a"; cx.lineWidth = p.k === "spear" ? 2 : 1.5;
-      cx.beginPath(); cx.moveTo(sx(x) - Math.cos(a) * L, sx(y) - Math.sin(a) * L); cx.lineTo(sx(x), sx(y)); cx.stroke();
-    } else {
-      const h = Math.sin(f * Math.PI) * 2.2;
+    if(p.k === "rock"){
+      const h = Math.sin(f * Math.PI) * 2.2, r = T * 0.6;
       cx.fillStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.arc(sx(x), sx(y), T * 0.18, 0, 7); cx.fill();
-      cx.fillStyle = "#7d7f83"; cx.beginPath(); cx.arc(sx(x), sx(y - h), T * 0.24, 0, 7); cx.fill();
+      put("boulder", sx(x) - r / 2, sx(y - h) - r / 2, r, r);
+    } else {
+      const L = T * (p.k === "spear" ? 1.3 : 0.9);
+      cx.save(); cx.translate(sx(x), sx(y)); cx.rotate(Math.atan2(p.y1 - p.y0, p.x1 - p.x0)); put(p.k, -L / 2, -L / 2, L, L); cx.restore();
     }
   }
   for(const f of bt.fx){
-    const a = 1 - f.t / 0.6;
-    if(f.k === "boom"){ cx.fillStyle = f.col ? `rgba(120,110,100,${a * 0.6})` : `rgba(255,170,60,${a * 0.7})`;
-      cx.beginPath(); cx.arc(sx(f.x), sx(f.y), T * f.r * (0.4 + f.t * 1.2), 0, 7); cx.fill(); }
-    else { cx.fillStyle = `rgba(255,255,255,${a * 0.7})`; cx.beginPath(); cx.arc(sx(f.x), sx(f.y), T * (0.2 + f.t), 0, 7); cx.fill(); }
+    cx.globalAlpha = 1 - f.t / 0.6;
+    if(f.k === "boom"){ const z = T * f.r * (1 + f.t * 1.5); put(f.a, sx(f.x) - z / 2, sx(f.y) - z / 2, z, z); }
+    else if(f.k === "poof") drawFigure(sx(f.x), sx(f.y) + unitSize(f.u.k) * 0.25, sprOf(f.u), "sit", 0, f.u.face, unitSize(f.u.k), 0);
+    else if(f.k === "bite"){ const z = T * 1.2; put("shark-bite", sx(f.x) - z / 2, sx(f.y) - z / 2 - f.t * T, z, z); }
+    else if(f.t < 0.2){ const z = T * 0.8; put("hit-spark", sx(f.x) - z / 2, sx(f.y) - z / 2, z, z); }
   }
+  cx.globalAlpha = 1;
   drawFloaters();
 }
 
@@ -1393,7 +1307,7 @@ function drawBattle(){
    ============================================================ */
 function resize(){
   const w = Math.min(innerWidth, 560); CW = w; DPR = Math.min(window.devicePixelRatio || 1, 2.5);
-  cv.width = Math.round(w * DPR); cv.height = Math.round(w * DPR); cv.style.height = w + "px"; T = w / (G + 2 * M); EC = {};
+  cv.width = Math.round(w * DPR); cv.height = Math.round(w * DPR); cv.style.height = w + "px"; T = w / (G + 2 * M); PT = {};
 }
 let lastT = performance.now(), saveT = 0, resT = 0;
 function frame(now){
@@ -1419,7 +1333,7 @@ function intro(){
     <p>Then raid the rival tribes. Lead all of Tonga, sail to Samoa to take on the Great Chief, then on to the pā of Aotearoa.</p>
     <p><b>What's your tribe called?</b></p>
     <input type="text" id="tn" maxlength="24" placeholder="e.g. The Mighty Kumaras">
-    <div class="btns"><button class="go" id="go">Let's go!</button></div>`, false);
+    <div class="btns"><button class="go" id="go">Let's go!</button></div>`, false, "title");
   $("#go").onclick = () => { S.name = ($("#tn").value.trim() || "The Mighty Kumaras"); save(); closeSheet(); renderPanel(); };
 }
 S = load();
@@ -1427,7 +1341,7 @@ if(!S){ newGame(); save(); setTimeout(intro, 50); }
 else {
   // the woodcutters and quarries kept working while you were away (up to 8 hours)
   const mins = Math.min(480, (Date.now() - (S.last || Date.now())) / 60000);
-  if(mins > 1){ const g = gain(prodPerMin("w") * mins, prodPerMin("s") * mins); if(g.w || g.s) setTimeout(() => toast(`While you were away: +🪵${fmt(g.w)} +🪨${fmt(g.s)}`), 400); }
+  if(mins > 1){ const g = gain(prodPerMin("w") * mins, prodPerMin("s") * mins); if(g.w || g.s) setTimeout(() => toast(`While you were away: +${ico("wood")}${fmt(g.w)} +${ico("stone")}${fmt(g.s)}`), 400); }
 }
 // older saves kept a plain head count: turn it into groups
 if(!S.squads){ const a = S.army || {}; S.squads = []; for(const k in a) for(let i = 0; i < a[k]; i++) addMember(k); delete S.army; save(); }
