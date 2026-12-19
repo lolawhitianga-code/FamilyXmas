@@ -1427,14 +1427,12 @@ export async function guessBaby(photo){
   if(!img || !img.data || document.getElementById("kfile")) return false;
   popupCSS();
   const [head, sub] = BABY_LINES[Math.floor(Math.random() * BABY_LINES.length)];
-  const names = [...new Set(people().map(p => p.name))].sort();
   const el = document.createElement("div"); el.id = "kfile"; el.className = "baby"; el.setAttribute("role", "dialog");
   el.innerHTML = `<div class="box"><div class="tape"><span>👶 WHO'S THE BABY? · No. ${esc(photo.n || "?")} 👶</span></div>
     <h3>${esc(head)}</h3><p>${esc(sub)}</p>
     <img class="babypic" alt="Baby photo number ${esc(photo.n || "")}" src="${img.data}">
     <label class="f" for="bbGuess">Who is it?</label>
-    <input class="in" id="bbGuess" maxlength="40" list="bbNames" autocomplete="off" placeholder="Type a name">
-    <datalist id="bbNames">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    <input class="in" id="bbGuess" maxlength="40" autocomplete="off" placeholder="Type a name">
     <p class="anon" style="margin-top:12px">🤫 Only Kay and the organisers can see your guess. Answers are revealed at Kay's photo booth.</p>
     <div class="acts"><button class="btn ghost" id="bbNo">${BABY_DODGES[Math.floor(Math.random() * BABY_DODGES.length)]}</button><button class="btn red" id="bbGo">Submit guess</button></div></div>`;
   document.body.appendChild(el);
