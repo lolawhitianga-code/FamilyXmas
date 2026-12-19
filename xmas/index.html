@@ -97,6 +97,8 @@ body{padding-bottom:40px;
 .tip{font-size:15px;color:var(--ink-soft);margin:14px 0 0}
 .spin{display:inline-flex;align-items:center;gap:8px;margin-top:6px;min-height:52px;color:#fff;background:#1E1240;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 22px;box-shadow:0 3px 0 #0B0520}
 .buildstamp{margin-top:26px}
+.maint{background:#FFF1C9;border:2px solid #F2B33D;border-radius:20px;padding:14px 16px;margin:18px 0 0;font-size:17px;line-height:1.4;box-shadow:var(--shadow)}
+.maint b{display:block;font-family:var(--display);font-size:22px;margin-bottom:4px}
 @keyframes popin{from{transform:translateY(10px);opacity:0}}
 .door > *{animation:popin .28s ease both}
 </style>
@@ -108,6 +110,7 @@ body{padding-bottom:40px;
   <div class="logo"><picture><source srcset="logo-clear.webp" type="image/webp"><img src="logo-clear.png" alt="Townsend Family Christmas 2026 — Bateau Bay NSW" width="900" height="626"></picture></div>
   <p class="sleeps" id="sleeps">&nbsp;</p>
   <div class="album" id="album" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="maint hide" id="maint"><b>🛠️ Maintenance being carried out</b>You can look around, but nothing can be saved, sent or changed until tomorrow morning. Some things may not show until this evening.</div>
   <section class="door" id="door" aria-live="polite"></section>
   <div id="installSlot"></div>
 
@@ -118,9 +121,10 @@ body{padding-bottom:40px;
   <p class="buildstamp">build x56</p>
 </div>
 <script type="module">
-import { households, people, onPeople, setMe, addPerson, me, lockedTo, unlockDevice, XMAS_DAY, LUCKY_LAUREN, gameUrl, esc, noPokies,
+import { households, people, onPeople, setMe, addPerson, me, lockedTo, unlockDevice, XMAS_DAY, MAINTENANCE, LUCKY_LAUREN, gameUrl, esc, noPokies,
          BUILTIN_SHOTS, shotY, installCard, track, musicButton, bigText, setBigText } from "./app.js";
 const $ = id => document.getElementById(id);
+$("maint").classList.toggle("hide", !MAINTENANCE);
 
 /* Bigger writing */
 const paintBig = () => { const on = bigText(); $("bigBtn").setAttribute("aria-pressed", on); $("bigTxt").textContent = on ? "Normal writing" : "Bigger writing"; };
