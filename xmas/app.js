@@ -32,7 +32,6 @@ export const FIREBASE = {
 /* Monday 21 December to Wednesday 30 December 2026 — change in the app if it moves */
 export const DEFAULT_TRIP = { start:"2026-12-21", days:10 };
 export const XMAS_DAY = "2026-12-25";
-export const MAINTENANCE = Date.now() < Date.parse("2026-12-21T08:00:00+13:00");
 
 export const SLOTS = [
   { key:"morning", label:"Morning",           glyph:"🌅" },
@@ -185,10 +184,6 @@ function cloud(){
           localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() })
         });
       }catch(e){ db = fs.getFirestore(app); }
-      if(MAINTENANCE){
-        const ro = () => Promise.reject(new Error("the app is read-only while maintenance is being carried out"));
-        return { fs: { ...fs, addDoc: ro, setDoc: ro, updateDoc: ro, deleteDoc: ro, runTransaction: ro, writeBatch: ro }, db };
-      }
       return { fs, db };
     }catch(e){
       banner("Couldn't reach the shared Christmas site, so this is saving on your phone only. (" + e.message + ")");
