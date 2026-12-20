@@ -143,6 +143,7 @@ function card(e){
     <h3>${esc(e.emoji || "🎱")} ${esc(e.name)}</h3>
     <div class="meta">${when(e) || "Day to be decided"} · <span class="pill">${SIDES[e.sides] || "Families"}</span></div>
     ${e.note ? `<div class="small" style="margin-top:4px">${esc(e.note)}</div>` : ""}
+    ${!done && e.sides === "teams" && (e.teams || []).length ? `<div class="small" style="margin-top:6px">${e.teams.map(t => `<b>${esc(t.name)}</b>: ${esc(t.members.map(pname).join(", "))}`).join("<br>")}</div>` : ""}
     ${places ? `<div style="margin-top:8px">${places}</div>` : ""}
     <div class="acts2"><button class="btn small ${done ? "ghost" : "red"}" data-a="res">${done ? "Edit result" : "Log the result"}</button>
       <button class="btn small ghost" data-a="edit">Edit event</button></div></div>`;
