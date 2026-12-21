@@ -1,0 +1,154 @@
+import { T, small, rad, hash, blockedOut, inPool, groundY, bodyY, SEA, buildWorld, makeSky, Crowd, instanced, VEHICLES, place, canvasTex, doorOf, frontOf, Builder, matSolid } from "./campworld.js";
+import { S, toW, toP, TYPES, SITES, SITE, siteName, ROADS, SAND, SHORE, lineY, POOL, COURT, CHESS, PLACE, BUILDINGS, TOWN } from "./campmap.js";
+import { makeRoom } from "./camprooms.js";
+
+const TAU = Math.PI * 2, turn = (a, b) => ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const STROLL = ROADS.filter(r => !r.town).map(r => { const p = r.p.map(q => toW(...q)), d = [0]; for(let i = 1; i < p.length; i++) d.push(d[i-1] + Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1])); return { p, d, len:d[d.length-1] }; }).filter(r => r.len > 25);
+function along(r, s){ const n = Math.floor(s / r.len), back = n % 2, q = back ? r.len - s % r.len : s % r.len; let i = 1; while(i < r.d.length - 1 && r.d[i] < q) i++; const t = (q - r.d[i-1]) / (r.d[i] - r.d[i-1]), [ax, az] = r.p[i-1], [bx, bz] = r.p[i], a = Math.atan2(bx - ax, bz - az) + (back ? Math.PI : 0); return [ax + (bx - ax) * t + Math.cos(a) * 1.7, az + (bz - az) * t - Math.sin(a) * 1.7, a]; }
+
+const DAYSPOTS = (() => { const l = [], add = (px, py, f, pose) => l.push([...toW(px, py), rad(f), pose]);
+  for(let i = 0; i < 6; i++) add(POOL.x - 30 + i * 11, POOL.y - 6 + (i % 3) * 6, i * 70, "swim");
+  const [px, pz] = toW(POOL.x, POOL.y); for(let i = 0; i < 7; i++) l.push([px - 14 + i * 4.4, pz - 9, 0, "sit"]);
+  for(let i = 0; i < 14; i++){ const x = 600 + i * 40, a = lineY(SAND, x), b = lineY(SHORE, x); add(x, a + (b - a) * (.3 + (i % 4) * .17), i * 47, ["sit", "cheer", "", ""][i % 4]); }
+  for(let i = 0; i < 5; i++){ const x = 640 + i * 75; add(x, lineY(SHORE, x) + 38, 180 + i * 30, "swim"); }
+  add(COURT.x - 6, COURT.y - 4, 180, "cheer"); add(COURT.x + 5, COURT.y + 6, 200, ""); add(CHESS.x - 17, CHESS.y, 90, ""); add(CHESS.x + 17, CHESS.y + 2, 270, "");
+  add(PLACE.playground[0] + 7, PLACE.playground[1] + 12, 180, "cheer"); add(PLACE.playground[0] - 14, PLACE.playground[1] + 13, 160, "wave"); add(PLACE.bbqE[0] - 2, PLACE.bbqE[1] + 3, 180, ""); add(PLACE.bbqM[0] - 2, PLACE.bbqM[1] + 3, 180, ""); return l; })();
+const NIGHTSPOTS = [[640, 252, 0, "cheer"], [652, 250, 350, ""], [634, 246, 60, "wave"], [600, 236, 90, ""], [600, 244, 80, ""], [1115, 305, 180, ""], [786, 288, 180, ""], [610, 505, 10, "sit"], [622, 507, 350, "sit"], [700, 498, 0, ""]].map(([x, y, f, p]) => [...toW(x, y), rad(f), p]);
+
+export let camp = null;
+export function startCamp({ canvas, tags, stick, names, quiet, games, casino, onSpot, onPerson, onPlace, sound }){
+  const R = new T.WebGLRenderer({ canvas, antialias:!small, powerPreference:"high-performance" });
+  let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75); R.setPixelRatio(ratio); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .15, 1000), sky = makeSky(scene); scene.fog = new T.Fog("#cde8f4", 110, 640);
+  const world = buildWorld(scene, names, quiet), crowd = new Crowd(scene, 64), cars = new T.Group(); world.group.add(cars);
+  const im = { WAGON:instanced(cars, VEHICLES.WAGON, 40), UTE:instanced(cars, VEHICLES.UTE, 40), VAN:instanced(cars, VEHICLES.VAN, 80), TENT:instanced(cars, VEHICLES.TENT, 60) };
+
+  const boards = {}; { const [bx, bz] = toW(...PLACE.boards), b = new Builder(0), g = new T.Group();
+    [["plan", -2.5], ["baby", 0], ["news", 2.5]].forEach(([k, o]) => { for(const s of [-1.05, 1.05]) b.box(o + s, 0, 0, .12, 2.75, .12, "#6B4A32"); b.box(o, .85, -.03, 2.2, 1.6, .08, "#8A5A3C"); b.gable(o, 2.6, 0, .9, .4, 2.5, "#A3162F", Math.PI / 2);
+      const t = boards[k] = canvasTex(600, 440, (x, w, h) => { x.fillStyle = "#FFFDF3"; x.fillRect(0, 0, w, h); }), m = new T.Mesh(new T.PlaneGeometry(2.05, 1.48), new T.MeshLambertMaterial({ map:t })); m.position.set(o, 1.65, .03); g.add(m); });
+    b.into(g, matSolid); g.position.set(bx, 0, bz); g.rotation.y = -Math.PI / 2; world.group.add(g); }
+
+  const me = { id:"", name:"", look:null, x:0, z:0, ry:Math.PI / 2, y:0, t:0, walk:0, pose:"", poseTill:0, mode:"walk", room:"", at:"" };
+  const [sx, sz] = toW(...PLACE.spawn); me.x = sx; me.z = sz;
+  let room = null, roomKey = "", others = new Map(), folk = [], vehicles = [], myCar = null, hour = 12, spots = [], spot = null, walkTo = null, stuck = 0, dragAt = 0, clock = 0, night = false, seatsUsed = {};
+  const view = { yaw:-Math.PI / 2, pitch:.34, dist:7.5, x:sx, y:1.5, z:sz }, keys = {}, joy = { x:0, y:0 }, bubbles = new Map(), rooms = new Map();
+
+  const fixed = []; const spotAt = (x, z, r, o) => fixed.push({ x, z, r, ...o });
+  Object.entries(BUILDINGS).forEach(([k, b]) => { if(b.closed || (quiet && k === "casino")) return; const [x, z] = doorOf(k); spotAt(x, z, 2.6, { icon:b.icon, label:"Go in: " + b.name, name:b.name, act:"enter", room:k, big:1 }); });
+  { const [x, z] = toW(...PLACE.boards); spotAt(x - 2, z, 4.2, { icon:"📌", label:"Read the notice boards", name:"Notice boards", act:"boards", big:1 }); }
+  [PLACE.bbqE, PLACE.bbqM].forEach(p => { const [x, z] = toW(...p); spotAt(x, z, 3, { icon:"🍖", label:"BBQ ideas", name:"BBQ", act:"recipes" }); });
+  TOWN.forEach(t => { const [x, z] = toW(t.x, t.y), a = rad(t.f), d = t.d / 2 + 3.5; spotAt(x + Math.sin(a) * d, z + Math.cos(a) * d, Math.max(6, t.w * .4), { icon:t.icon, label:"Stop at " + names[t.place], name:names[t.place], act:"town", place:t.place, big:1 }); });
+  SITES.filter(s => TYPES[s.type].group === "cabin").forEach(s => { const L = ["villa", "access", "deluxe", "studio", "tiny"].includes(s.type), t = TYPES[s.type], [x, z, a] = frontOf(s, 1.4), o = L ? -t.w / 4 : t.w / 2 - .85; spotAt(x + Math.cos(a) * o, z - Math.sin(a) * o, 1.9, { icon:"🏠", label:"Go in " + siteName(s), act:"enter", room:"cabin", site:s.id }); });
+
+  const tagEls = new Map(); let frame = 0;
+  const v3 = new T.Vector3();
+  function tag(key, x, y, z, cls, name, bubble, onTap, dark){
+    v3.set(x, y, z).project(cam); if(v3.z > 1 || Math.abs(v3.x) > 1.15 || Math.abs(v3.y) > 1.15) return;
+    let e = tagEls.get(key); if(!e){ e = { el:document.createElement("div"), b:document.createElement("p"), n:document.createElement("button") }; e.b.hidden = true; e.el.append(e.b, e.n); tags.append(e.el); tagEls.set(key, e); }
+    if(e.cls !== cls) e.el.className = "ctag " + (e.cls = cls); if(e.name !== name) e.n.textContent = e.name = name; const bt = bubble ? bubble.text : ""; if(e.bt !== bt){ e.b.textContent = e.bt = bt; e.b.hidden = !bt; e.b.className = bubble && bubble.big ? "yell" : ""; }
+    e.n.onclick = onTap; e.el.style.opacity = dark; e.el.style.transform = `translate(${((v3.x + 1) / 2 * W).toFixed(1)}px,${((1 - v3.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; e.frame = frame;
+  }
+
+  let W = 1, H = 1; const size = () => { W = innerWidth; H = innerHeight; R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 66 : 54; cam.updateProjectionMatrix(); }; addEventListener("resize", size); size();
+
+  const free = (x, z) => room ? Math.abs(x) < room.w / 2 - .35 && Math.abs(z) < room.d / 2 - .35 && !room.blocks.some(([a, b, w, d]) => Math.abs(x - a) < w && Math.abs(z - b) < d) : !blockedOut(x, z);
+  function stepBy(o, dx, dz, test){ if(!test(o.x, o.z)){ o.x += dx; o.z += dz; return 1; } for(const a of [0, .6, -.6, 1.2, -1.2]){ const c = Math.cos(a), s = Math.sin(a), nx = o.x + dx * c - dz * s, nz = o.z + dx * s + dz * c; if(test(nx, nz)){ o.x = nx; o.z = nz; return c; } } return 0; }
+  const parked = s => { const t = TYPES[s.type], [x, z] = toW(s.x, s.y), a = rad(s.f), back = ["villa", "access", "deluxe", "studio", "tiny"].includes(s.type), at = (lx, lz, r) => [x + Math.cos(a) * lx + Math.sin(a) * lz, z - Math.sin(a) * lx + Math.cos(a) * lz, a + r];
+    return t.group === "site" ? at(-2.3, .5, 0) : s.type === "retreat" ? at(-.4, t.d / 2 - 1.5, Math.PI / 2) : at((back ? 1 : -1) * t.w / 4, t.d / 2 + 1.5, Math.PI / 2); };
+  const bay = i => i < 9 ? [...toW(570 + (i < 2 ? i : i + 2) * 7.6, 386), Math.PI] : [...toW(507.5 + (i - 9) * 9, 41.5), 0];
+
+  const setSky = () => { sky.set(hour); night = sky.night; light(); };
+  function light(){ sky.show(!room); if(room){ scene.background = new T.Color(roomKey === "casino" ? "#16060D" : roomKey === "bar" ? "#141D1A" : "#CFDDE0"); scene.fog.near = 900; scene.fog.far = 1000; sky.hemiL.intensity = 2.3; sky.hemiL.color.set("#FFF6E6"); sky.sunL.intensity = 1.5; sky.sunL.color.set("#FFE9C4"); }
+    else { scene.background = null; scene.fog.near = night ? 40 : 110; scene.fog.far = night ? 430 : 640; scene.fog.color.copy(sky.fog); sky.hemiL.intensity = sky.hemi; sky.hemiL.color.copy(sky.tint).lerp(new T.Color("#fff"), night ? .1 : .6); sky.sunL.intensity = sky.sun; sky.sunL.color.copy(sky.tint); } }
+  const whereName = () => { if(room) return roomKey === "cabin" ? siteName(SITE[me.at]) : BUILDINGS[roomKey].name; const [px, py] = toP(me.x, me.z); if(inPool(me.x, me.z)) return "In the pool"; if(py < 20) return me.mode === "drive" ? "Driving to town" : "In town"; if(py > lineY(SHORE, px) + 4) return "In the surf"; if(py > lineY(SAND, px)) return "Bateau Bay Beach"; if(py < 60) return "Bateau Bay Road";
+    let best = null, bd = 1e9; ROADS.forEach(r => { if(!r.town) r.p.forEach((q, i) => { if(!i) return; const [ax, ay] = r.p[i-1], dx = q[0] - ax, dy = q[1] - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1), d = Math.hypot(px - ax - dx * t, py - ay - dy * t); if(d < bd){ bd = d; best = r.n; } }); }); return bd < 60 ? best : "Blue Lagoon"; };
+
+  const arrived = () => { spot = null; onSpot(null, false); onPlace(); };
+  function enter(key, siteId){
+    const id = key === "cabin" ? "cabin:" + SITE[siteId].type : key; if(!rooms.has(id)){ const m = makeRoom(key, { games, casino, site:SITE[siteId] }); scene.add(m.group); rooms.set(id, m); }
+    if(room) room.group.visible = false; if(me.mode === "drive") me.mode = "walk"; room = rooms.get(id); room.group.visible = true; roomKey = key; me.room = key; me.at = key === "cabin" ? siteId : ""; world.group.visible = false; [me.x, me.z] = room.door; me.ry = Math.PI; me.pose = ""; me.y = 0; walkTo = null;
+    Object.assign(view, { yaw:0, pitch:.62, dist:small ? 8.5 : 8, x:me.x, z:me.z }); light(); sound("door"); arrived();
+  }
+  function leave(){ const [x, z, a] = roomKey === "cabin" ? frontOf(SITE[me.at], 2.4) : doorOf(roomKey); room.group.visible = false; room = null; roomKey = ""; me.room = me.at = ""; world.group.visible = true; go(x, z, a); }
+  function go(x, z, a){ if(room){ room.group.visible = false; room = null; roomKey = ""; me.room = me.at = ""; world.group.visible = true; } me.mode = "walk"; me.x = x; me.z = z; me.ry = a; me.pose = ""; me.y = 0; walkTo = null; Object.assign(view, { yaw:a + Math.PI, pitch:.34, dist:7.5, x, z }); light(); arrived(); }
+  function drive(){ if(!myCar) return; if(room) leave(); me.mode = "drive"; me.pose = "drive"; myCar.v = 0; view.dist = 10; view.pitch = .36; view.yaw = myCar.r + Math.PI; walkTo = null; sound("car"); arrived(); }
+  function park(){ me.mode = "walk"; me.pose = ""; const a = myCar.r; me.x = myCar.x + Math.cos(a) * 1.7; me.z = myCar.z - Math.sin(a) * 1.7; if(blockedOut(me.x, me.z)){ me.x = myCar.x - Math.cos(a) * 1.7; me.z = myCar.z + Math.sin(a) * 1.7; } me.ry = a; view.dist = 7.5; myCar.v = 0; arrived(); }
+  function act(pose, secs){ if(me.mode === "drive") return; walkTo = null; me.y = 0; if(pose === "sit" && room){ const s = room.seats.filter(q => q[3] === "sit").map(q => [Math.hypot(q[0] - me.x, q[1] - me.z), q]).sort((a, b) => a[0] - b[0])[0]; if(s && s[0] < 2.2){ [me.x, me.z, me.ry] = s[1]; me.y = s[1][4] || 0; } } me.pose = pose; me.poseTill = secs ? clock + secs : 1e9; }
+  function stage(){ const s = room.seats.find(q => q[3] === "dance"); [me.x, me.z, me.ry] = s; me.y = s[4]; me.pose = "dance"; me.poseTill = 1e9; }
+
+  const ptrs = new Map(); let pinch = 0, tapAt = null;
+  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); tapAt = ptrs.size === 1 ? [e.clientX, e.clientY, performance.now()] : null; });
+  canvas.addEventListener("pointermove", e => { const p = ptrs.get(e.pointerId); if(!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+    if(ptrs.size === 1){ view.yaw -= dx * .0062; view.pitch = clamp(view.pitch + dy * .0045, .06, 1.35); dragAt = clock; if(tapAt && Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) > 9) tapAt = null; }
+    else { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(pinch) view.dist = clamp(view.dist * pinch / d, 3, room ? 16 : 34); pinch = d; } });
+  const up = e => { ptrs.delete(e.pointerId); pinch = 0; if(tapAt && e.type === "pointerup" && performance.now() - tapAt[2] < 420) tapOn(e.clientX, e.clientY); tapAt = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("wheel", e => { e.preventDefault(); view.dist = clamp(view.dist * (1 + e.deltaY * .001), 3, room ? 16 : 34); }, { passive:false });
+  function tapOn(cx, cy){ let best = null, bd = 42; shown.forEach(p => { v3.set(p.x, p.y0 + 1.1, p.z).project(cam); if(v3.z > 1) return; const d = Math.hypot((v3.x + 1) / 2 * W - cx, (1 - v3.y) / 2 * H - cy); if(d < bd){ bd = d; best = p; } }); if(best) return onPerson(best); if(me.mode === "drive") return;
+    v3.set(cx / W * 2 - 1, 1 - cy / H * 2, .5).unproject(cam).sub(cam.position).normalize(); if(v3.y > -.03) return; const t = -cam.position.y / v3.y, x = cam.position.x + v3.x * t, z = cam.position.z + v3.z * t; if(t < 90){ walkTo = [x, z]; stuck = 0; } }
+  const KEY = { ArrowUp:"u", KeyW:"u", ArrowDown:"d", KeyS:"d", ArrowLeft:"l", KeyA:"l", ArrowRight:"r", KeyD:"r", ShiftLeft:"run" }, typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  addEventListener("keydown", e => { if(typing(e)) return; if(KEY[e.code]){ keys[KEY[e.code]] = 1; e.preventDefault(); } if((e.code === "KeyE" || e.code === "Enter") && spot && e.target.tagName !== "BUTTON" && !document.getElementById("xmas-sheet")) onSpot(spot, true); }); addEventListener("keyup", e => { if(KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener("blur", () => { for(const k in keys) keys[k] = 0; });
+  { const knob = stick.firstElementChild; let id = null; const mv = e => { if(e.pointerId !== id) return; const r = stick.getBoundingClientRect(), m = r.width / 2; let x = (e.clientX - r.left - m) / (m * .8), y = (e.clientY - r.top - m) / (m * .8); const d = Math.hypot(x, y); if(d > 1){ x /= d; y /= d; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * m * .55}px,${y * m * .55}px)`; }; const end = e => { if(e.pointerId !== id) return; id = null; joy.x = joy.y = 0; knob.style.transform = ""; };
+    stick.addEventListener("pointerdown", e => { id = e.pointerId; stick.setPointerCapture(id); mv(e); }); stick.addEventListener("pointermove", mv); stick.addEventListener("pointerup", end); stick.addEventListener("pointercancel", end); }
+
+  const shown = [];
+  function crowdTick(dt, now){
+    crowd.begin(); shown.length = 0; seatsUsed = {};
+    const show = (p, label) => { const far = Math.hypot(p.x - me.x, p.z - me.z); if(far > (room ? 60 : 150)) return; p.y0 = p.y ?? (room ? 0 : bodyY(p.x, p.z)); if(p.pose !== "sit" && !room && p.y0 < -.7 && !p.driving) p.pose = "swim"; crowd.put({ id:p.id, x:p.x, y:p.pose === "swim" ? Math.max(p.y0, SEA - .62) + (inPool(p.x, p.z) ? -.35 : .1) : p.y0, z:p.z, ry:p.ry, t:p.t, walk:p.walk, pose:p.pose, look:p.driving ? { ...p.look, hat:"none" } : p.look }); if(p.id !== me.id){ shown.push(p); } if(label && (far < 26 || bubbles.has(p.id))) labels.push([far, p]); };
+    const labels = [];
+    if(me.look){ const p = { ...me, ry:me.mode === "drive" ? myCar.r : me.ry, y:me.mode === "drive" ? .28 : me.y || (room ? 0 : undefined), driving:me.mode === "drive" }; if(me.mode === "drive"){ p.x = myCar.x + Math.cos(myCar.r) * .38; p.z = myCar.z - Math.sin(myCar.r) * .38; } show(p, bubbles.has(me.id)); }
+    others.forEach(o => { const dx = o.tx - o.x, dz = o.tz - o.z, d = Math.hypot(dx, dz); if(d > 45){ o.x = o.tx; o.z = o.tz; } else if(d > .08){ const v = Math.min(d, Math.max(o.v, 1.2) * dt); o.x += dx / d * v; o.z += dz / d * v; o.ry += turn(o.ry, d > .5 ? Math.atan2(dx, dz) : o.tr) * Math.min(1, dt * 8); o.walk = Math.min(1, o.walk + dt * 5); } else { o.ry += turn(o.ry, o.tr) * Math.min(1, dt * 6); o.walk = Math.max(0, o.walk - dt * 5); }
+      o.t += dt; if(o.emoTill < now) o.pose = o.base; if(o.mode === "drive"){ const c = vehicles.find(q => q.hh === o.hh); if(c && c !== myCar){ c.x = o.x; c.z = o.z; c.r = o.ry; } o.y = .28; o.driving = 1; o.pose = "drive"; o.walk = 0; } else { o.y = room ? o.seatY : undefined; o.driving = 0; } if(o.room === me.room && o.at === me.at) show(o, true); });
+    folk.forEach(f => { if(others.has(f.id) || f.id === me.id) return; const PER = 260000, h = hash(f.id), k = Math.floor((now + h * PER) / PER), r = hash(f.id + ":" + k), r2 = hash(k + f.id); let s = null; f.t = clock + h * 9; f.walk = 0; f.y = undefined; f.driving = 0;
+      const inside = r2 < (night ? .42 : .24) ? ["bar", "kitchen", "games"][Math.floor(r * 3)] : ""; if(inside){ if(me.room !== inside) return; const q = room.seats, u = seatsUsed; let i = Math.floor(r2 * 997) % q.length, n = 0; while(u[i] && n++ < q.length) i = (i + 1) % q.length; if(u[i]) return; u[i] = 1; const [x, z, ry, pose, y] = q[i]; Object.assign(f, { x, z, ry, pose:pose === "stand" ? "" : pose, y:y || 0 }); return show(f, true); }
+      if(room) return; if(r2 < .72){ const l = STROLL[Math.floor(r * STROLL.length)], [x, z, a] = along(l, (now / 1000 % 86400) * (.9 + h * .4) + h * 200); Object.assign(f, { x, z, ry:a, walk:.62, pose:"" }); f.t *= .8; }
+      else if(f.site && r2 < .84){ const [x, z, a] = frontOf(SITE[f.site], .6 + (f.n % 2) * .9), o = 1.2 - f.n * 1.1; Object.assign(f, { x:x + Math.cos(a) * o, z:z - Math.sin(a) * o, ry:a, pose:f.n % 3 === 1 ? "wave" : "" }); }
+      else { const l = night ? NIGHTSPOTS : DAYSPOTS; let i = Math.floor(r * l.length), n = 0; while(seatsUsed["o" + i] && n++ < l.length) i = (i + 1) % l.length; seatsUsed["o" + i] = 1; s = l[i]; Object.assign(f, { x:s[0], z:s[1], ry:s[2] + h, pose:s[3] }); } show(f, true); });
+    if(room && room.staff) room.staff.forEach(([x, z, ry], i) => crowd.put({ id:"staff" + i, x, y:0, z, ry, t:clock + i * 3, walk:0, pose:"", look:{ skin:["#EBBE9F", "#B97D57", "#F6D3BD"][i % 3], hair:"#2B211C", style:i % 2 ? "bun" : "short", shirt:"#2F3338", hat:"santa", size:"middle" } }));
+    crowd.end(); labels.sort((a, b) => a[0] - b[0]).slice(0, small ? 11 : 18).forEach(([far, p]) => tag("p:" + p.id, p.x, p.y0 + (p.pose === "sit" ? 1.75 : 2.25) * (p.look.size === "little" ? .66 : p.look.size === "small" ? .82 : 1), p.z, p.id === me.id ? "mine" : p.live ? "live" : "npc", p.id === me.id ? "You" : p.name, bubbles.get(p.id), () => p.id === me.id || onPerson(p), clamp(1.5 - far / 26, .45, 1)));
+  }
+
+  function carsTick(){ const n = { WAGON:0, UTE:0, VAN:0, TENT:0 }; vehicles.forEach(c => { if(c.kind) place(im[c.kind], n[c.kind]++, c.x, Math.max(-.2, groundY(c.x, c.z)), c.z, c.r, c.col); }); for(const k in n) im[k].count = n[k]; }
+  function driveTick(dt, ix, iy){ const c = myCar, py = toP(c.x, c.z)[1], max = py > 60 ? 8.5 : 17, gas = clamp(-iy, -1, 1); c.v += (gas * (gas < 0 ? 5 : max) - c.v) * Math.min(1, dt * (Math.abs(gas) > .1 ? 1.1 : 1.8)); if(Math.abs(c.v) < .06 && !gas) c.v = 0; c.r -= ix * clamp(c.v / 5, -1, 1) * dt * 1.75;
+    const nx = c.x + Math.sin(c.r) * c.v * dt, nz = c.z + Math.cos(c.r) * c.v * dt, bad = (x, z) => { const s = Math.sign(c.v) * 1.9; return blockedOut(x + Math.sin(c.r) * s, z + Math.cos(c.r) * s) || inPool(x, z) || groundY(x, z) < -.3; }; if(!bad(nx, nz) || bad(c.x, c.z)){ c.x = nx; c.z = nz; } else { if(Math.abs(c.v) > 4) sound("bump"); c.v *= -.25; } me.x = c.x; me.z = c.z; me.ry = c.r; }
+
+  let slow = 0, level = 0, spotT = 0, last = performance.now(), raf = 0;
+  function tick(ms){
+    raf = requestAnimationFrame(tick); const real = Math.min(.25, (ms - last) / 1000), dt = Math.min(.05, real); last = ms; clock += dt; frame++;
+    if(!document.hidden && frame > 40){ slow = real > .04 ? slow + 1 : Math.max(0, slow - 1); if(slow > 45 && level < 3){ slow = 0; level++; if(level === 1) R.setPixelRatio(ratio = Math.min(ratio, 1)); if(level === 2) sky.sunL.castShadow = false; if(level === 3) R.setPixelRatio(.75); size(); } }
+    let ix = joy.x + (keys.r ? 1 : 0) - (keys.l ? 1 : 0), iy = joy.y + (keys.d ? 1 : 0) - (keys.u ? 1 : 0); const len = Math.hypot(ix, iy);
+    if(me.mode === "drive") driveTick(dt, ix, iy);
+    else { let dx = 0, dz = 0, sp = 0; if(len > .12){ walkTo = null; const k = Math.min(1, len) / len, s = Math.sin(view.yaw), c = Math.cos(view.yaw); dx = (ix * c + iy * s) * k; dz = (-ix * s + iy * c) * k; sp = (room ? 3.4 : 4.6) * (keys.run || (!room && joy.y && len > .93) ? 1.65 : 1) * Math.min(1, len); if(clock - dragAt > .8 && !room) view.yaw -= ix * dt * 1.1 * (iy > .3 ? 0 : 1); }
+      else if(walkTo){ const ax = walkTo[0] - me.x, az = walkTo[1] - me.z, d = Math.hypot(ax, az); if(d < .25) walkTo = null; else { dx = ax / d; dz = az / d; sp = Math.min(room ? 3.4 : 5.4, d * 6); } }
+      if(sp){ const l = Math.hypot(dx, dz), wade = !room && bodyY(me.x, me.z) < -.6 ? .5 : 1, got = stepBy(me, dx / l * sp * dt * wade, dz / l * sp * dt * wade, free); if(walkTo){ stuck = got > .5 ? 0 : stuck + dt; if(stuck > .5) walkTo = null; } me.ry += turn(me.ry, Math.atan2(dx, dz)) * Math.min(1, dt * 11); me.walk = Math.min(1, me.walk + dt * 6); me.t += dt * clamp(sp / 4.6, .7, 1.4); me.pose = ""; me.y = 0; } else { me.walk = Math.max(0, me.walk - dt * 6); me.t += dt; if(me.pose === "swim" || clock > me.poseTill) me.pose = ""; } }
+    if(me.mode === "drive" && clock - dragAt > 1.2) view.yaw += turn(view.yaw, myCar.r + Math.PI) * Math.min(1, dt * 2.2);
+    const now = Date.now(); bubbles.forEach((b, k) => { if(b.till < now) bubbles.delete(k); });
+    const ty = (room ? 1.1 : Math.max(-.6, bodyY(me.x, me.z)) + 1.45), e = Math.min(1, dt * 9); view.x += (me.x - view.x) * e; view.z += (me.z - view.z) * e; view.y += (ty - view.y) * e;
+    const cp = Math.cos(view.pitch), sp2 = Math.sin(view.pitch), syaw = Math.sin(view.yaw), cyaw = Math.cos(view.yaw); let d = view.dist; if(!room) for(let q = 1.2; q < view.dist; q += .5){ const h = view.y + sp2 * q; if(h < (view.z < -140 ? 6.4 : 3.9) && blockedOut(view.x + syaw * cp * q, view.z + cyaw * cp * q)){ d = Math.max(1.6, q - .4); break; } } view.d = view.d ? view.d + (d - view.d) * Math.min(1, dt * (d < view.d ? 14 : 4)) : d;
+    cam.position.set(view.x + syaw * cp * view.d, Math.max(view.y + sp2 * view.d, .35), view.z + cyaw * cp * view.d); cam.lookAt(view.x, view.y + (me.mode === "drive" ? .4 : .25), view.z); cam.updateMatrixWorld();
+    if(!room){ world.tick(clock); carsTick(); const near = [me, ...others.values()].some(o => !o.room && Math.hypot(o.x - world.gateAt[0], o.z - world.gateAt[1]) < 10); world.gate.rotation.z += ((near ? -1.35 : 0) - world.gate.rotation.z) * Math.min(1, dt * 3); sky.follow(Math.round(me.x / 4) * 4, Math.round(me.z / 4) * 4); }
+    else { sky.sunL.target.position.set(0, 0, 0); sky.sunL.position.set(5, 22, 9); }
+    crowdTick(dt, now);
+    const list = room ? room.spots : fixed; if((spotT += dt) > .12){ spotT = 0; let best = null, bd = 1; if(me.mode === "drive"){ list.forEach(s => { if(s.act !== "town") return; const q = Math.hypot(s.x - me.x, s.z - me.z) / (s.r + 3); if(q < bd){ bd = q; best = s; } }); }
+      else { list.forEach(s => { const q = Math.hypot(s.x - me.x, s.z - me.z) / s.r; if(q < bd){ bd = q; best = s; } }); if(!room && myCar){ const q = Math.hypot(myCar.x - me.x, myCar.z - me.z) / 3.2; if(q < 1 && q < bd + .35) best = carSpot; } }
+      if(best !== spot){ spot = best; onSpot(spot, false); } }
+    if(room) room.spots.forEach((s, i) => { const far = Math.hypot(s.x - me.x, s.z - me.z); if(s !== spot && far < 9) tag("s:" + roomKey + i, s.x, .9, s.z, "spot", s.icon, null, () => { walkTo = [s.x, s.z]; stuck = 0; }, 1); });
+    else fixed.forEach((s, i) => { if(!s.big || s === spot) return; const far = Math.hypot(s.x - me.x, s.z - me.z); if(far < 85) tag("f" + i, s.x, s.room === "casino" ? 5.4 : 3.6, s.z, "sign", s.icon + " " + s.name, null, () => { walkTo = [s.x, s.z]; stuck = 0; }, clamp(1.4 - far / 85, .35, 1)); });
+    if(!room && myCar && me.mode !== "drive" && spot !== carSpot){ const far = Math.hypot(myCar.x - me.x, myCar.z - me.z); if(far < 45) tag("car", myCar.x, 2.1, myCar.z, "sign", "🚗 Your car", null, () => { walkTo = [myCar.x + 1.5, myCar.z]; stuck = 0; }, clamp(1.3 - far / 45, .35, 1)); }
+    tagEls.forEach((t, k) => { if(t.frame !== frame){ if(t.frame < frame - 600){ t.el.remove(); tagEls.delete(k); } else t.el.style.transform = "translate(-999px,-999px)"; } });
+    R.render(scene, cam);
+  }
+  const carSpot = { icon:"🚗", label:"Drive your car", act:"drive" };
+
+  setSky();
+  camp = { me, view, enter, leave, go, drive, park, act, stage, boards, keys, sun:() => night, info:() => ({ calls:R.info.render.calls, tris:R.info.render.triangles, level }), kitchenList:() => rooms.has("kitchen") ? rooms.get("kitchen").list.material.map : null,
+    where:whereName, room:() => room, car:() => myCar, near:() => shown.filter(p => Math.hypot(p.x - me.x, p.z - me.z) < 3).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0],
+    setHour(h){ hour = h; setSky(); },
+    walk(x, z){ walkTo = [x, z]; stuck = 0; },
+    say(id, text, big){ bubbles.set(id, { text, big, till:Date.now() + Math.max(5000, text.length * 130) }); },
+    setFolk(l){ folk = l; },
+    setVehicles(l, mine){ const old = myCar; vehicles = l; myCar = l.find(c => c.hh === mine && c.car) || null; if(old && myCar && (me.mode === "drive" || old.moved)) Object.assign(myCar, { x:old.x, z:old.z, r:old.r, v:old.v, moved:1 }); },
+    parked, bay,
+    live(id, p){ let o = others.get(id); if(!p){ others.delete(id); return; } const fresh = !o; if(!o) others.set(id, o = { id, x:p.x, z:p.z, ry:p.r, walk:0, t:hash(id) * 9, v:2, emoTill:0, base:"", pose:"" }); if(o.room !== p.room || o.at !== p.at || fresh){ o.x = p.x; o.z = p.z; } o.v = Math.max(1.4, Math.hypot(p.x - o.x, p.z - o.z) / Math.max(1, p.gap)); Object.assign(o, { live:1, name:p.name, hh:p.hh, look:p.look, tx:p.x, tz:p.z, tr:p.r, mode:p.mode, room:p.room, at:p.at, base:p.base, seatY:p.y || 0 }); if(p.emo){ o.pose = p.emo; o.emoTill = p.emoTill; } },
+    stop(){ cancelAnimationFrame(raf); }, start(){ cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick); } };
+  camp.start(); return camp;
+}

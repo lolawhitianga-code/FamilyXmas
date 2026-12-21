@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E2F3FA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Family Xmas">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>The 3D Camp · Christmas at Bateau Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{padding:0;background:#BFE1EE}
+html.bigtext body{zoom:1}
+body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.ctag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.ctag button{pointer-events:auto;border:0;font:700 14px/1 var(--body);padding:5px 9px;border-radius:999px;background:rgba(22,58,46,.78);color:#fff;white-space:nowrap;cursor:pointer}
+.ctag.live button{background:#fff;color:var(--ink);box-shadow:0 0 0 2px #2FA866}
+.ctag.live button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2FA866;margin-right:5px}
+.ctag.npc button{background:rgba(22,58,46,.55);font-weight:400}
+.ctag.mine button{background:var(--red)}
+.ctag.sign button{background:rgba(255,253,248,.94);color:var(--ink);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.ctag.spot button{background:var(--card);font-size:20px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ctag p{margin:0 0 5px;max-width:220px;background:#fff;color:var(--ink);font-size:16px;line-height:1.25;padding:8px 12px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);overflow-wrap:anywhere}
+.ctag p.yell{background:var(--red);color:#fff;font-weight:700;font-size:20px;max-width:280px}
+.hud{position:fixed;z-index:20;display:flex;gap:8px;align-items:center}
+.pillbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;min-width:48px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,253,248,.95);color:var(--ink);font:700 16px/1.1 var(--body);text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 rgba(28,37,65,.1),0 8px 20px -8px rgba(28,37,65,.5);cursor:pointer}
+#top .pillbtn{flex:none}
+.pillbtn:active{transform:translateY(1px)}
+.pillbtn.on{background:var(--green);color:#fff}
+#top{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+#here{flex:0 1 auto;min-width:0;text-align:center;padding:7px 14px;border-radius:18px;background:rgba(22,58,46,.86);color:#fff;border:0;font:inherit;cursor:pointer}
+#here b{display:block;font:600 18px/1.15 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#here span{font-size:14px}
+#stick{position:fixed;z-index:20;left:calc(16px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,253,248,.4);border:2px solid rgba(255,253,248,.85);touch-action:none;display:grid;place-items:center}
+#stick i{width:56px;height:56px;border-radius:50%;background:rgba(255,253,248,.96);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#side{right:calc(12px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-end}
+#go{max-width:min(62vw,340px);min-height:58px;padding:8px 20px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 3px 0 #650B1C,0 10px 24px -8px rgba(0,0,0,.5);white-space:normal;text-align:left}
+#go i{font-style:normal;font-size:26px}
+#side .row{display:flex;gap:8px}
+#side .pillbtn{flex:none}
+#moves{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+#talk{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(255,253,248,.98);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);touch-action:auto}
+#talk .log{max-height:24vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:16px}
+#talk .log b{color:var(--red)}
+#talk .acts{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}
+#talk small{display:block;color:var(--ink-soft);margin-top:7px;font-size:14px}
+#load{position:fixed;inset:0;z-index:60;display:grid;place-content:center;text-align:center;gap:10px;padding:24px;background:linear-gradient(#5FB3E0,#BFE4F0 55%,#F3DDAA);color:var(--ink)}
+#load b{font:600 34px/1.1 var(--display)}
+.sheet,.sheet *{touch-action:pan-x pan-y}
+.sheet{overscroll-behavior:contain}
+.golist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.golist .btn{justify-content:flex-start;text-align:left;padding:10px 12px;font-size:16px;min-height:54px}
+.mapbox{overflow:auto;border-radius:16px;border:1px solid var(--line);height:44vh;background:#7DBCCB}
+.mapbox svg{display:block;width:1150px}
+.mapbox .s{cursor:pointer}.mapbox .s:hover rect,.mapbox .s:focus rect{stroke:#000;stroke-width:3}
+.mapbox text{font:700 9px var(--body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.keyd{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--green)}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
+.rec b{font-size:18px}.rec small{display:block;color:var(--ink-soft)}
+.rows{list-style:none;margin:10px 0;padding:0}.rows li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.rows li.done{opacity:.55;text-decoration:line-through}.rows input{width:24px;height:24px;flex:none}
+.bpic{display:block;width:min(100%,300px);margin:8px auto;border-radius:12px;border:8px solid #fff;box-shadow:var(--shadow)}
+.poolbox{position:fixed;inset:0;z-index:65;background:#14241E;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.poolbox canvas{flex:1;min-height:0;aspect-ratio:300/540;max-width:100%;object-fit:contain;touch-action:none;border-radius:12px}
+.poolbox p{margin:0;font-size:15px;text-align:center}
+.poolhead{display:flex;gap:8px;align-items:center;width:min(100%,520px)}.poolhead b{flex:1}.poolhead .btn{min-height:44px;padding:6px 14px;font-size:15px}
+.buildstamp{display:none}
+@media(hover:hover) and (pointer:fine){#stick{width:104px;height:104px;opacity:.75}}
+@media(max-height:480px){#stick{width:108px;height:108px}#go{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="3D camp. Use the arrow keys to walk."></canvas>
+<div id="tags"></div>
+<div class="hud" id="top">
+  <a class="pillbtn" href="home.html" aria-label="Back to the app">← Home</a>
+  <button id="here"><b id="place">Blue Lagoon</b><span id="count"></span></button>
+  <button class="pillbtn" id="menu">☰ Menu</button>
+</div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div class="hud" id="side">
+  <div id="moves" class="hide"></div>
+  <span id="goSlot"></span>
+  <div class="row"><button class="pillbtn" id="mapBtn">🗺️ Go to</button><button class="pillbtn" id="moveBtn" aria-label="Wave, dance and hug">👋</button><button class="pillbtn" id="talkBtn" aria-label="Chat">💬</button></div>
+</div>
+<form id="talk" class="hide">
+  <div class="log" id="talkLog"></div>
+  <input class="in" id="talkText" maxlength="300" autocomplete="off" placeholder="Say something…">
+  <div class="acts"><button class="btn ghost" type="submit">💬 Say</button><button class="btn red" type="button" id="yell">📣 Yell out</button><button class="btn ghost" type="button" id="talkShut" aria-label="Close chat">✕</button></div>
+  <small>Say: only people near you in the camp see it. Yell out: goes to the whole family chat.</small>
+</form>
+<div id="load"><b>Setting up camp…</b><span id="loadText">Pitching the tents and filling the pool</span></div>
+<main><p class="buildstamp">build x119</p></main>
+
+<script type="module">
+import { boot, me, col, people, households, household, person, pname, onPeople, atCamp, hereOn, saveHousehold, badge, esc, toast, openSheet, closeSheet, celebrate, playSound, isMuted, setMuted, watchTrip, tripDays, tripDayToday, fmtLong, SLOTS, todayIso, CHAT_ALL, onChat, chatRows, sendChat, openDm, chatViewing, chatSeen, babyPics, isKay, GAMES, gameUrl, casinoLobby, casinoBalance, noPokies, mapsLink } from "./app.js";
+import { PLACES } from "./places.js";
+import { RECIPES, DRINKS } from "./camprecipes.js";
+import { S, TYPES, SITES, SITE, siteName, findSite, toW, toP, ROADS, PATHS, SAND, SHORE, lineY, BUSH, SCRUB, POOL, BUILDINGS, PLACE } from "./campmap.js";
+
+const $ = id => document.getElementById(id), sorry = e => toast("Couldn't save that. " + e.message);
+const start3d = async () => {
+  try{ return await import("./camp3d.js"); }catch(e){ return null; }
+};
+
+if(boot("camp.html")){
+  const quiet = noPokies(), hh = () => household(me.hh), store = k => { try{ return JSON.parse(localStorage.getItem("xmas_camp_" + k + "_" + me.id)); }catch(e){ return null; } }, keep = (k, v) => localStorage.setItem("xmas_camp_" + k + "_" + me.id, JSON.stringify(v));
+  const world = col("world"), square = { name:"Bateau Bay Square", blurb:"The shopping centre in town. Handy for the big food shop.", address:"Bateau Bay Square, Bateau Bay NSW", place_id:"", phone:"" };
+  const placeOf = id => id === "square" ? square : PLACES.find(p => p.id === id), names = { square:square.name }; PLACES.forEach(p => names[p.id] = p.name);
+  const TABLE = ["chocolate_wheel.html", "craps.html"], ICON = { "lucky_lauren.html":"🍀", "poppy_roys_fishing_trip.html":"🐟", "gilded_slots.html":"👑", "daisy_slots.html":"🏖️", "slovak_slots.html":"🍺", "whisker_wild.html":"🐱", "outback_dash.html":"🦘", "planets_pleasures.html":"🛍️", "blackjack.html":"🃏", "texas_holdem.html":"♠️", "baccarat.html":"🎴", "chocolate_wheel.html":"🎡", "craps.html":"🎲", "rock_paper_scissors.html":"✂️", "frenchie_bubble_pop.html":"🐶", "lost_spring.html":"♨️", "exterminator.html":"🪳", "sally_steves_aussie_adventure.html":"🦘", "where_is_gemma.html":"🕵️", "lochie_josh_olympics.html":"🏅", "jasons_farm.html":"🚜", "reese_navy.html":"⚓", "gopher_patrol.html":"⛳" };
+  const SHORT = { "sally_steves_aussie_adventure.html":"Sally & Steve", "lochie_josh_olympics.html":"The Olympics", "poppy_roys_fishing_trip.html":"Poppy Roy's", "planets_pleasures.html":"Planet's", "gopher_patrol.html":"Gopher Patrol", "jasons_farm.html":"Cargelligong Farms" };
+  const card = g => ({ name:SHORT[g.file] || g.name, icon:ICON[g.file], file:g.file, href:gameUrl(g), closed:g.closed, kind:TABLE.includes(g.file) ? "table" : g.kind });
+  const games = [{ name:"Tribal Troubles", icon:"🛶", href:"tribal.html" }, ...GAMES.filter(g => g.kind === "fun" && !TABLE.includes(g.file)).map(card)], casino = quiet ? [] : GAMES.map(card).filter(g => g.kind !== "fun");
+
+  const [m3, look3] = await Promise.all([start3d(), import("./campworld.js").catch(() => null)]);
+  let camp = null, mine = {}, rows = [], shopping = [], recipes = [], plan = [], trip = null, seenChat = Date.now(), lastSent = {}, sentAt = 0, heartbeat = 0, writes = 0, joined = false, daylight = "auto";
+  const { SKIN, HAIR, SHIRT, STYLES, HATS, SIZES, hash } = look3 || {};
+  const plainLook = id => { const h = hash(id), g = hash(id + "x"); return { skin:SKIN[Math.floor(h * 3)], hair:HAIR[Math.floor(g * 5)], style:"short", shirt:person(id).colour, hat:hash(id + "h") < .5 ? "santa" : "none", size:"middle" }; };
+  const lookOf = id => ({ ...plainLook(id), ...((rows.find(r => r.id === id) || {}).look || {}) }), myLook = () => ({ ...plainLook(me.id), ...(mine.look || store("look") || {}) });
+
+  const doors = { door:["pop", .4], car:["coin1", .2], bump:["pop", .7] };
+  if(m3) try{
+    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), stick:$("stick"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
+  }catch(e){ console.warn(e); }
+  if(!camp){ $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["stick", "side", "top"].forEach(i => $(i).hidden = true); }
+  else run();
+
+  function run(){
+    Object.assign(camp.me, { id:me.id, name:me.name, look:myLook() });
+    onPeople(paintFolk); setInterval(paintPlace, 700); setInterval(() => push(false), 1000); setInterval(paintLive, 5000); setInterval(clock, 60000); clock(); audio();
+    world.subscribe(got); col("shopping").subscribe(r => { shopping = r; paintBoards(); paintShop(); }); col("recipes").subscribe(r => { recipes = r; }); col("planner").subscribe(r => { plan = r; paintBoards(); }); watchTrip(t => { trip = t; paintBoards(); });
+    onChat(chatIn); babyBoard(); document.addEventListener("visibilitychange", () => { if(document.hidden){ camp.stop(); world.set(me.id, { seen:0 }).catch(() => {}); lastSent = {}; } else { camp.start(); push(true); } });
+    setTimeout(() => { $("load").remove(); if(!store("met")) welcome(); else if(!findSite(hh().site) && atCamp(hh())) toast("Pick where you're staying: Menu, then My cabin or site", 4200); }, 600);
+  }
+
+  function clock(){ const at = new Date().toLocaleTimeString("en-GB", { timeZone:"Australia/Sydney", hour12:false }).split(":"); camp.setHour(daylight === "auto" ? (+at[0] % 24) + at[1] / 60 : daylight); }
+  function paintPlace(){ const live = liveOnes().length; $("place").textContent = camp.where(); $("count").textContent = live ? `${live + 1} of us in camp` : "Just you right now"; }
+
+  /* the people */
+  const liveOnes = () => rows.filter(r => r.id !== me.id && r.seen && Date.now() - r.seen < 150000);
+  function paintFolk(){
+    if(!camp) return; const here = households().filter(h => atCamp(h) || h.id === me.hh), taken = {}; let free = 0;
+    camp.setFolk(here.filter(atCamp).flatMap(h => { const s = findSite(h.site); return people().filter(p => p.hh === h.id && p.id !== me.id).map((p, n) => ({ id:p.id, name:p.label, hh:h.id, look:lookOf(p.id), site:s && s.id, n })); }));
+    const v = []; here.forEach(h => { const s = findSite(h.site); let at; if(s){ const n = taken[s.id] = (taken[s.id] || 0) + 1; at = camp.parked(s); if(n > 1){ at[0] += Math.sin(at[2] - Math.PI / 2) * -2.3 * (n - 1); } if(TYPES[s.type].group === "site" && n === 1){ const [x, z] = toW(s.x, s.y); v.push({ kind:s.type === "camping" && h.stay !== "Caravan" ? "TENT" : "VAN", x, z, r:s.f * Math.PI / 180, col:s.type === "camping" && h.stay !== "Caravan" ? h.colour : "#FFFFFF" }); } } else at = camp.bay(free++);
+      const c = rows.filter(r => r.carAt && person(r.id).hh === h.id && Date.now() - r.carAt < 43200000).sort((a, b) => b.carAt - a.carAt)[0]; if(c) at = c.car; v.push({ car:1, hh:h.id, kind:hash(h.id) > .5 ? "UTE" : "WAGON", x:at[0], z:at[1], r:at[2], v:0, col:h.colour }); });
+    SITES.forEach(s => { if(TYPES[s.type].group === "site" && !taken[s.id] && hash(s.id + "v") < (s.type === "camping" ? .22 : .3)){ const [x, z] = toW(s.x, s.y), tent = s.type === "camping"; v.push({ kind:tent ? "TENT" : "VAN", x, z, r:s.f * Math.PI / 180, col:tent ? ["#E8A33D", "#4F8FA8", "#7FA65A", "#C8553D"][Math.floor(hash(s.id) * 4)] : "#FFFFFF" }); } });
+    camp.setVehicles(v, me.hh);
+  }
+  const heard = {}; let known = new Set();
+  function got(r){
+    rows = r; mine = r.find(x => x.id === me.id) || {}; camp.me.look = myLook();
+    if(!joined){ joined = true; r.forEach(x => heard[x.id] = [x.sayAt || 0, x.emoAt || 0]); push(true); }
+    paintLive(); paintFolk();
+  }
+  function paintLive(){
+    const on = liveOnes(), ids = new Set(on.map(r => r.id)); known.forEach(id => { if(!ids.has(id)) camp.live(id, null); });
+    on.forEach(r => { const p = person(r.id), h = heard[r.id] = heard[r.id] || [0, 0]; let emo = "";
+      if(!known.has(r.id) && joined) toast(`${p.label} is in the camp`, 2200);
+      if((r.emoAt || 0) > h[1]){ h[1] = r.emoAt; emo = r.emo; if(r.emoTo === me.id) toast(`${p.label} ${r.emo === "hug" ? "gave you a hug 🤗" : r.emo === "five" ? "high-fived you 🙌" : "waved at you 👋"}`, 3000); }
+      camp.live(r.id, { x:r.x, z:r.z, r:r.r, y:r.y, mode:r.mode, room:quiet && r.room === "casino" ? "away" : r.room, at:r.at, base:r.base || "", name:p.label, hh:p.hh, look:lookOf(r.id), gap:gap(), emo, emoTill:Date.now() + 4000 });
+      if((r.sayAt || 0) > h[0]){ h[0] = r.sayAt; if(r.room === camp.me.room && r.at === camp.me.at && Math.hypot(r.x - camp.me.x, r.z - camp.me.z) < 35){ camp.say(r.id, r.say); heardLine(p.label, r.say); } } });
+    known = ids;
+  }
+  const gap = () => { const n = liveOnes().length + 1; return n === 1 ? 45 : Math.max(writes > 600 ? 30 : 5, n * n * .6); };
+  function push(now, extra){
+    if(!camp || !joined || document.hidden) return; const m = camp.me, t = Date.now(), wait = (t - sentAt) / 1000, moved = Math.hypot(m.x - (lastSent.x ?? 1e9), m.z - (lastSent.z ?? 1e9)) > 1.2, base = ["sit", "dance"].includes(m.pose) ? m.pose : "", other = moved || base !== lastSent.base || m.mode !== lastSent.mode;
+    if(!extra && !(now && wait > 2) && !(other && wait > gap()) && wait < 60) return;
+    const v = { x:+m.x.toFixed(1), z:+m.z.toFixed(1), r:+m.ry.toFixed(2), y:m.y || 0, mode:m.mode, room:m.room, at:m.at, base, seen:t, ...extra }, c = camp.car(); if(c && (m.mode === "drive" || lastSent.mode === "drive")){ c.moved = 1; v.car = [+c.x.toFixed(1), +c.z.toFixed(1), +c.r.toFixed(2)]; v.carAt = t; }
+    lastSent = v; sentAt = t; writes++; world.set(me.id, v).catch(() => {});
+  }
+  addEventListener("pagehide", () => { world.set(me.id, { seen:0 }).catch(() => {}); });
+
+  /* chat */
+  const lines = []; function heardLine(who, text, yell){ lines.push([who, text, yell]); if(lines.length > 30) lines.shift(); paintLog(); }
+  function paintLog(){ $("talkLog").innerHTML = lines.length ? lines.slice(-12).map(([w, t, y]) => `<div>${y ? "📣 " : ""}<b>${esc(w)}</b> ${esc(t)}</div>`).join("") : `<div class="muted">No one's said anything yet. Say hello!</div>`; $("talkLog").scrollTop = 1e6; }
+  let chatStart = true; const drawn = new Set();
+  function chatIn(){ const l = chatRows().filter(m => m.room === CHAT_ALL); if(!l.length) return; if(chatStart){ chatStart = false; l.filter(m => (m.createdAt || 0) <= seenChat).slice(-4).forEach(m => lines.push([pname(m.by), m.text, 1])); paintLog(); }
+    l.forEach(m => { if(drawn.has(m.id) || (m.createdAt || 0) <= seenChat) return; drawn.add(m.id); heardLine(m.by === me.id ? "You" : pname(m.by), m.text, 1); camp.say(m.by, m.text, 1); if(m.by !== me.id){ playSound("bell", .4); if($("talk").classList.contains("hide")) toast(`📣 ${pname(m.by)}: ${m.text.slice(0, 90)}`, 4200); } }); }
+  const talk = on => { $("talk").classList.toggle("hide", !on); $("side").classList.toggle("hide", on); $("stick").classList.toggle("hide", on); chatViewing(on ? CHAT_ALL : ""); if(on){ $("moves").classList.add("hide"); paintLog(); chatSeen(CHAT_ALL); $("talkText").focus(); } else $("world").focus(); };
+  $("talkBtn").onclick = () => talk(true); $("talkShut").onclick = () => talk(false);
+  $("talk").onsubmit = e => { e.preventDefault(); const t = $("talkText").value.trim(); if(!t) return; $("talkText").value = ""; camp.say(me.id, t); heardLine("You", t); push(true, { say:t.slice(0, 200), sayAt:Date.now() }); };
+  $("yell").onclick = () => { const t = $("talkText").value.trim(); if(!t){ toast("Type what you want to yell first"); return; } sendChat(CHAT_ALL, t).then(() => { $("talkText").value = ""; push(true); }).catch(sorry); };
+
+  /* waves, dances, hugs */
+  const MOVES = [["wave", "👋", "Wave", 4], ["dance", "💃", "Dance"], ["sit", "🪑", "Sit"], ["cheer", "🎉", "Cheer", 4], ["hug", "🤗", "Hug", 4], ["five", "🙌", "High five", 3]];
+  $("moves").innerHTML = MOVES.map(([k, i, l]) => `<button class="pillbtn" data-move="${k}">${i} ${l}</button>`).join("");
+  $("moveBtn").onclick = () => $("moves").classList.toggle("hide");
+  function doMove(k, to){ if(camp.me.mode === "drive"){ toast("Park the car first"); return; } const [, , , secs] = MOVES.find(m => m[0] === k), near = to || (["hug", "five", "wave"].includes(k) && camp.near()); if(near && near.x !== undefined) camp.me.ry = Math.atan2(near.x - camp.me.x, near.z - camp.me.z); camp.act(k, secs); push(true, { emo:k, emoAt:Date.now(), emoTo:near ? near.id : "" }); }
+  $("moves").onclick = e => { const b = e.target.closest("[data-move]"); if(!b) return; $("moves").classList.add("hide"); doMove(b.dataset.move); };
+  function onPerson(p){ const r = lookOf(p.id); const sh = openSheet(`<h3>${badge(p.id)} ${esc(p.name)}</h3><p>${p.live ? "In the camp right now." : "Not in the 3D camp right now. The camp is just showing them wandering about. They'll get a message, though."}</p><div class="golist"><button class="btn red" data-a="dm">💬 Message</button>${p.live ? MOVES.filter(m => ["wave", "hug", "five"].includes(m[0])).map(m => `<button class="btn ghost" data-a="${m[0]}">${m[1]} ${m[2]}</button>`).join("") : ""}${p.live ? "" : `<button class="btn ghost" data-a="walk">🚶 Walk over</button>`}</div>`);
+    sh.el.onclick = e => { const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a; closeSheet(); if(a === "dm") openDm(p.id); else if(a === "walk") camp.walk(p.x, p.z); else doMove(a, p); }; }
+
+  /* the big red button */
+  function onSpot(s, press){
+    if(press){ $("go") && $("go").click(); return; } const slot = $("goSlot"); slot.innerHTML = "";
+    if(camp && camp.me.mode === "drive"){ slot.append(button(s ? { icon:s.icon, label:s.label, act:"town", place:s.place } : { icon:"🅿️", label:"Park and get out", act:"park" })); if(s){ const b = button({ icon:"🅿️", label:"Park", act:"park" }); b.id = ""; b.className = "pillbtn"; slot.append(b); } return; }
+    if(s) slot.append(button(s));
+  }
+  function button(s){ const e = document.createElement(s.href && !s.closed ? "a" : "button"); e.className = "pillbtn"; e.id = "go"; e.innerHTML = `<i>${s.icon}</i><span>${esc(s.label)}</span>`; if(e.tagName === "A") e.href = s.href; else e.onclick = () => s.closed ? toast("That one's closed for maintenance 🛠️", 3000) : ACT[s.act](s); return e; }
+  const ACT = {
+    enter:s => { camp.enter(s.room, s.site); onSpot(null); if(s.site){ const f = households().filter(h => (findSite(h.site) || {}).id === s.site); toast(f.length ? `${siteName(SITE[s.site])}: ${f.map(h => h.name).join(" and ")}` : `${siteName(SITE[s.site])}: no one in the family has picked this one`, 3200); } }, out:() => camp.leave(), drive:() => { camp.drive(); onSpot(null); toast("Push up to go, down to brake or back up", 3000); }, park:() => { camp.park(); onSpot(null); push(true); },
+    boards, recipes:() => recipeBook(), shopping:shopList, drinks:barList, stage:() => { camp.stage(); push(true); }, comps, cashier, town, pool
+  };
+
+  function comps(){ openSheet(`<h3>Comps &amp; awards</h3><div class="golist">${[["games.html", "🏆", "Tournaments"], ["fishing.html", "🎣", "Fishing comp"], ["awards.html", "🥇", "Daily awards"], ["outfits.html", "👗", "Best Outfit"], ["santa.html", "🎅", "Secret Santa"], ["stars.html", "⭐", "Gold stars"], ["tree.html", "🌳", "Family tree"], ["fun.html", "🎮", "All the games"]].map(([h, i, t]) => `<a class="btn ghost" href="${h}">${i} ${t}</a>`).join("")}</div>`); }
+  async function cashier(){ const sh = openSheet(`<h3>Cashier</h3><p id="bal">Counting your credits…</p><div class="golist"><a class="btn red" href="${casinoLobby()}">🎰 The full casino</a><a class="btn ghost" href="stars.html">⭐ Swap stars</a></div>`); let b = null; try{ b = await casinoBalance(); }catch(e){} const el = sh.el.querySelector("#bal"); el.textContent = b === null ? "Can't see your credits right now. They'll show inside the casino." : `You've got ${Math.round(b).toLocaleString("en-NZ")} play credits.`; }
+  function pool(){ $("goSlot").hidden = true; import("./camppool.js").then(m => m.openPool({ best:() => mine.pool || store("pool"), sound:(n, v = .5) => playSound(n, v), onClose:() => { $("goSlot").hidden = false; }, onWin:n => { playSound("megafanfare", .6); const b = mine.pool || store("pool"); if(!b || n < b){ keep("pool", n); mine.pool = n; push(true, { pool:n }); toast(`New best: cleared in ${n} shots!`, 4000); } } })); }
+  function town(s){ const p = placeOf(s.place), shop = ["square"].includes(s.place); openSheet(`<h3>${esc(p.name)}</h3><p>${esc(quiet && p.quiet ? p.quiet : p.blurb)}</p><p class="small muted">${esc(p.address)}</p><div class="golist"><a class="btn red" target="_blank" rel="noopener" href="${esc(mapsLink(p.name + " " + p.address, p.place_id))}">📍 Real map</a>${p.phone ? `<a class="btn ghost" href="tel:${p.phone.replace(/\s/g, "")}">📞 Ring them</a>` : ""}${shop ? `<button class="btn ghost" id="tl">🛒 Shopping list</button>` : `<a class="btn ghost" href="places.html">📋 All the places</a>`}</div>`); if(shop) document.querySelector("#tl").onclick = shopList; }
+
+  /* notice boards */
+  const dayRows = n => plan.filter(p => +p.day === n).sort((a, b) => SLOTS.findIndex(s => s.key === a.slot) - SLOTS.findIndex(s => s.key === b.slot) || String(a.time || "").localeCompare(String(b.time || "")));
+  const dayNow = () => { const d = tripDayToday(trip), all = tripDays(trip); return all.find(x => x.n === d) || all[0]; };
+  async function paintBoards(){ if(!camp || !trip) return; const { paper } = await import("./camprooms.js"), d = dayNow(), l = dayRows(d.n); paper(camp.boards.plan, "What's on: " + d.date.toLocaleDateString("en-NZ", { weekday:"long" }), l.length ? l.map(p => `${p.time ? p.time + "  " : ""}${p.text}`) : ["Nothing on the board yet.", "Tap to add something."]);
+    paper(camp.boards.news, "Camp news", ["🎄 Merry Christmas, everyone!", `🛒 ${shopping.filter(i => !i.done).length} things on the shopping list`, "📷 Add your photos to the album", "📖 Recipes are in the Camp Kitchen", "🎱 Pool table's free in the bar", ...(quiet ? [] : ["🎰 Casino's open next to the bar"])]);
+    const k = camp.kitchenList(); if(k) paper(k, "To buy", shopping.filter(i => !i.done).map(i => "• " + i.text)); }
+  async function babyBoard(){ const { paper } = await import("./camprooms.js"); paper(camp.boards.baby, "Who's the baby?", ["No photos up yet"]); const [b] = await babyPics(1); if(!b) return; const im = new Image(); im.onload = () => { camp.boards.baby.redraw((x, w, h) => { x.fillStyle = "#FFFDF3"; x.fillRect(0, 0, w, h); const s = Math.min((w - 40) / im.width, (h - 100) / im.height); x.drawImage(im, (w - im.width * s) / 2, 80, im.width * s, im.height * s); x.fillStyle = "#A3162F"; x.fillRect(0, 0, w, 70); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "700 38px sans-serif"; x.fillText(`Who's the baby? No. ${b.n}`, w / 2, 48); }); }; im.src = b.src; }
+  async function boards(){ const d = dayNow(), next = tripDays(trip).find(x => x.n === d.n + 1), block = x => `<h4>${fmtLong(x.date)}</h4><ul class="rows">${dayRows(x.n).map(p => `<li><span>${esc(SLOTS.find(s => s.key === p.slot)?.glyph || "📌")}</span><span>${p.time ? `<b>${esc(p.time)}</b> ` : ""}${esc(p.text)}</span></li>`).join("") || "<li>Nothing planned yet</li>"}</ul>`;
+    const sh = openSheet(`<h3>Notice boards</h3>${block(d)}${next ? block(next) : ""}<div class="golist"><a class="btn red" href="planner.html">📅 Full plan</a><a class="btn ghost" href="photos.html">📷 Photos</a><a class="btn ghost" href="food.html">🍽️ Who's cooking</a><a class="btn ghost" href="crew.html">👪 Who's coming</a></div><h4>Guess the baby</h4><div id="bb"><p class="muted">Finding a photo…</p></div><a class="btn ghost wide" href="babies.html">👶 ${isKay() ? "Your baby photo comp" : "Have a guess"}</a>`);
+    const [b] = await babyPics(1), el = sh.el.querySelector("#bb"); el.innerHTML = b ? `<img class="bpic" src="${b.src}" alt="Baby photo number ${b.n}"><p style="text-align:center"><b>Baby No. ${b.n}</b></p>` : `<p class="muted">No baby photos up yet.</p>`; }
+
+  /* kitchen and bar */
+  const addNeed = async r => { try{ for(const t of r.need) await col("shopping").add({ text:t, qty:"", list:r.id.startsWith("d") ? "drinks" : "food", forWhat:r.name, buyer:"", done:false, doneBy:"" }); celebrate("shopping"); toast(`${r.need.length} things added to the shopping list`, 3200); }catch(e){ sorry(e); } };
+  const ours = () => recipes.map(r => ({ id:r.id, name:r.title, icon:"📝", serves:r.serves, need:String(r.ingredients || "").split("\n").filter(Boolean), how:r.steps, by:r.by }));
+  function openRecipe(r, back){ const sh = openSheet(`<h3>${r.icon} ${esc(r.name)}</h3><p class="muted">${r.serves ? "Makes enough for " + esc(r.serves) : ""}${r.by ? ` · from ${esc(pname(r.by))}` : ""}</p><h4>You need</h4><ul>${r.need.map(n => `<li>${esc(n)}</li>`).join("")}</ul><h4>How to</h4><p style="white-space:pre-line">${esc(r.how)}</p><div class="stackacts"><button class="btn red wide" id="rAdd">🛒 Add it all to the shopping list</button>${back === barList ? `<button class="btn green wide" id="rPour">${r.icon} Pour me one</button>` : ""}<button class="btn ghost wide" id="rBack">← Back</button></div>`), q = s => sh.el.querySelector(s); q("#rAdd").onclick = e => { e.target.disabled = true; addNeed(r); }; q("#rBack").onclick = () => back(); if(q("#rPour")) q("#rPour").onclick = () => { closeSheet(); playSound("coin2", .5); camp.act("cheer", 3); const t = `${r.icon} Cheers! I'm having a ${r.name.replace(/ \(.*/, "")}`; camp.say(me.id, t); push(true, { say:t, sayAt:Date.now(), emo:"cheer", emoAt:Date.now(), emoTo:"" }); }; }
+  function pick(list, title, foot, back){ const sh = openSheet(`<h3>${title}</h3>${foot}<div>${list.map((r, i) => `<button class="rec" data-i="${i}"><b>${r.icon} ${esc(r.name)}</b><small>${r.by ? "From " + esc(pname(r.by)) : esc(r.serves || "")}</small></button>`).join("")}</div>`); sh.el.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if(b) openRecipe(list[+b.dataset.i], back); }); return sh; }
+  function recipeBook(){ const sh = pick([...ours(), ...RECIPES], "Recipe book", `<div class="golist" style="margin-bottom:12px"><button class="btn red" id="rNew">✏️ Write one in</button><button class="btn ghost" id="rShop">🛒 Shopping list</button></div>`, recipeBook); sh.el.querySelector("#rNew").onclick = writeRecipe; sh.el.querySelector("#rShop").onclick = shopList; }
+  function barList(){ pick(DRINKS, "What are you having?", `<p class="muted">Measures are in shots. Grown-ups only for the first four.</p>`, barList); }
+  function writeRecipe(){ const sh = openSheet(`<h3>Write in a recipe</h3><label class="f" for="rt">What is it?</label><input class="in" id="rt" maxlength="80"><label class="f" for="rs">Feeds how many?</label><input class="in" id="rs" maxlength="40" placeholder="10 people"><label class="f" for="ri">Ingredients, one on each line</label><textarea class="in" id="ri" rows="5" maxlength="1500"></textarea><label class="f" for="rh">How to make it</label><textarea class="in" id="rh" rows="5" maxlength="3000"></textarea><div class="acts"><button class="btn ghost" id="rx">Cancel</button><button class="btn red" id="ro">Save</button></div>`), q = s => sh.el.querySelector(s).value.trim(); sh.el.querySelector("#rx").onclick = recipeBook; sh.el.querySelector("#ro").onclick = async () => { if(!q("#rt") || !q("#ri")){ toast("Give it a name and at least one ingredient"); return; } const v = { title:q("#rt"), serves:q("#rs"), ingredients:q("#ri"), steps:q("#rh") }; try{ await col("recipes").add(v); toast("Saved in the recipe book"); recipeBook(); }catch(e){ sorry(e); } }; }
+  const shopRows = () => shopping.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0)).map(i => `<li class="${i.done ? "done" : ""}"><input type="checkbox" data-i="${esc(i.id)}" ${i.done ? "checked" : ""} aria-label="Got ${esc(i.text)}"><span><b>${esc(i.text)}</b> ${esc(i.qty || "")}${i.forWhat ? `<small class="muted"> · ${esc(i.forWhat)}</small>` : ""}</span></li>`).join("") || "<li>Nothing on the list. Add the first thing.</li>";
+  function paintShop(){ const u = $("shopRows"); if(u) u.innerHTML = shopRows(); }
+  function shopList(){ const sh = openSheet(`<h3>Shopping list</h3><form id="sf"><input class="in" id="st" maxlength="120" autocomplete="off" placeholder="What do we need?"><div class="acts" style="margin-top:8px"><select class="in" id="sl" aria-label="Which list"><option value="food">Food</option><option value="drinks">Drinks</option><option value="other">Other</option></select><button class="btn red">Add</button></div></form><ul class="rows" id="shopRows">${shopRows()}</ul><a class="btn ghost wide" href="shopping.html">Open the full list</a>`);
+    sh.el.querySelector("#sf").onsubmit = async e => { e.preventDefault(); const t = $("st").value.trim(); if(!t) return; $("st").value = ""; try{ await col("shopping").add({ text:t, qty:"", list:$("sl").value, forWhat:"", buyer:"", done:false, doneBy:"" }); celebrate("shopping"); }catch(err){ sorry(err); } };
+    sh.el.querySelector("#shopRows").onchange = e => { const i = e.target.dataset.i; if(i) col("shopping").update(i, { done:e.target.checked, doneBy:e.target.checked ? me.id : "" }).catch(sorry); }; }
+
+  /* where you're staying */
+  const saveAs = s => s.id === "T" ? "Tiny House" : s.id;
+  function parkMap(){ const who = {}; households().forEach(h => { const s = findSite(h.site); if(s) (who[s.id] = who[s.id] || []).push(h); }); const P = l => l.map(p => p.join(",")).join(" ");
+    return `<svg viewBox="0 100 1240 740" role="img" aria-label="Map of the camp"><rect y="100" width="1240" height="740" fill="#A9CB7E"/><polygon points="${P([...SAND, [1420, 1100], [-140, 1100]])}" fill="#F3DDAA"/><polygon points="${P([...SHORE, [1420, 1100], [-140, 1100]])}" fill="#7DBCCB"/>${[...BUSH, ...SCRUB].map(p => `<polygon points="${P(p)}" fill="#7FA566"/>`).join("")}${ROADS.map(r => `<polyline points="${P(r.p)}" fill="none" stroke="#8B9092" stroke-width="${r.w}" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}<ellipse cx="${POOL.x}" cy="${POOL.y}" rx="44" ry="25" fill="#35B5CB"/>${Object.entries(BUILDINGS).filter(([k]) => !(quiet && k === "casino")).map(([, b]) => `<g transform="translate(${b.x} ${b.y}) rotate(${-b.f})"><rect x="${-b.w / S / 2}" y="${-b.d / S / 2}" width="${b.w / S}" height="${b.d / S}" fill="#fff" stroke="#555"/></g><text x="${b.x}" y="${b.y}" style="font-size:18px">${b.icon}</text>`).join("")}${SITES.map(s => { const t = TYPES[s.type], w = t.w / S - 2, d = t.d / S - 2, f = who[s.id]; return `<g class="s" tabindex="0" role="button" data-s="${s.id}" aria-label="${siteName(s)}"><g transform="translate(${s.x} ${s.y}) rotate(${-s.f})"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="2" fill="${f ? f[0].colour : t.colour}" stroke="${f ? "#000" : "#fff"}" stroke-width="${f ? 2.5 : 1}"/></g><text x="${s.x}" y="${s.y}" fill="${f || ["villa", "retreat", "tiny", "garden"].includes(s.type) ? "#fff" : "#163A2E"}">${f ? "★" : s.id}</text></g>`; }).join("")}</svg>`; }
+  function stay(){ const now = findSite(hh().site), kinds = Object.entries(TYPES); let type = "";
+    const sh = openSheet(`<h3>Where are you staying?</h3><p>${now ? `Your family's down for <b>${esc(siteName(now))}</b>.` : "Pick your cabin or site."} Tap the map, or type the number on your booking.</p><div class="acts" style="margin-top:0"><input class="in" id="sn" inputmode="text" maxlength="12" autocomplete="off" placeholder="Cabin or site number"><button class="btn green" id="sFind">Find it</button></div><div id="sPick"></div><div class="mapbox" id="mapbox">${parkMap()}</div><p class="small muted">★ is taken by one of our families.</p><div class="chips">${kinds.map(([k, t]) => `<button class="chip" data-k="${k}"><i class="keyd" style="background:${t.colour}"></i>${t.name}</button>`).join("")}</div><div id="sList"></div>`), q = s => sh.el.querySelector(s);
+    const centre = s => { const m = q("#mapbox"), k = 1150 / 1240; m.scrollLeft = s.x * k - m.clientWidth / 2; m.scrollTop = (s.y - 100) * k - m.clientHeight / 2; };
+    const choose = s => { const t = TYPES[s.type], f = households().filter(h => h.id !== me.hh && (findSite(h.site) || {}).id === s.id); centre(s); q("#sPick").innerHTML = `<div class="card" style="margin:10px 0"><b>${esc(siteName(s))}: ${t.name}</b><p style="margin:4px 0">${t.beds}${f.length ? `. ${esc(f.map(h => h.name).join(" and "))} picked this one too` : ""}</p><button class="btn red wide" id="sGo">We're staying here</button><p class="small muted" style="margin:8px 0 0">This changes it for your whole family, and shows in Who's coming.</p></div>`; q("#sGo").onclick = async () => { q("#sGo").disabled = true; try{ await saveHousehold(me.hh, { site:saveAs(s) }); closeSheet(); toast(`You're in ${siteName(s)}`, 3000); goHome(s); }catch(e){ sorry(e); } }; q("#sPick").scrollIntoView({ block:"nearest" }); };
+    setTimeout(() => centre(now || SITE["17"]), 0); q("#sFind").onclick = () => { const s = findSite(q("#sn").value); s ? choose(s) : toast("Can't find that number on the camp map"); }; q("#sn").onkeydown = e => { if(e.key === "Enter") q("#sFind").click(); };
+    sh.el.addEventListener("click", e => { const g = e.target.closest("[data-s]"), k = e.target.closest("[data-k]"); if(g) choose(SITE[g.dataset.s]); if(k){ type = k.dataset.k; q("#sList").innerHTML = `<p style="margin:4px 0">${TYPES[type].beds}</p><div class="chips">${SITES.filter(s => s.type === type).map(s => `<button class="chip" data-s="${s.id}">${s.id === "T" ? "Tiny House" : s.id}</button>`).join("")}</div>`; } }); }
+  function goHome(s){ const [x, z, a] = (TYPES[s.type].group === "cabin" ? [3.4, 2.2, 1.2] : [.8]).map(d => look3.frontOf(s, d)).find(p => !look3.blockedOut(p[0], p[1])); camp.go(x, z, a + Math.PI); }
+
+  /* the menus */
+  function goTo(){ const s = findSite(hh().site), live = liveOnes(), l = [...(s ? [["home", "🏠", "Home: " + siteName(s)]] : [["stay", "🏠", "Pick our cabin"]]), ["car", "🚗", "Our car"], ["boards", "📌", "Notice boards"], ["bar", "🍹", "The bar"], ["games", "🕹️", "Games Hub"], ...(quiet ? [] : [["casino", "🎰", "Casino"]]), ["kitchen", "🍳", "Camp Kitchen"], ["pool", "🏊", "The pool"], ["beach", "🏖️", "The beach"], ["playground", "🛝", "Playground"], ["town", "🛒", "Drive to town"]];
+    const sh = openSheet(`<h3>Go to…</h3><div class="golist">${l.map(([k, i, t]) => `<button class="btn ghost" data-g="${k}">${i} ${esc(t)}</button>`).join("")}</div>${live.length ? `<h4>In the camp now</h4><div class="golist">${live.map(r => `<button class="btn ghost" data-p="${esc(r.id)}">${badge(r.id)} ${esc(pname(r.id))}</button>`).join("")}</div>` : ""}`);
+    sh.el.onclick = e => { const g = e.target.closest("[data-g]"), p = e.target.closest("[data-p]"); if(!g && !p) return; closeSheet(); if(p){ const r = rows.find(x => x.id === p.dataset.p); if(r.room && !(quiet && r.room === "casino")) camp.enter(r.room, r.at); else if(!r.room) camp.go(r.x + 1.3, r.z + 1.3, r.r); return; }
+      const k = g.dataset.g, at = (x, y, f) => { const w = toW(x, y); camp.go(w[0], w[1], f); }; if(k === "home") goHome(s); else if(k === "stay") stay(); else if(k === "car"){ const c = camp.car(); camp.go(c.x + Math.cos(c.r) * 1.9, c.z - Math.sin(c.r) * 1.9, c.r); } else if(k === "town"){ camp.drive(); toast("Follow the driveway out past the boom gate, then turn left for town", 5000); } else if(k === "boards") at(PLACE.boards[0] - 9, PLACE.boards[1], Math.PI / 2); else if(k === "pool") at(PLACE.poolGate[0], PLACE.poolGate[1], -Math.PI / 2); else if(k === "beach") at(PLACE.beach[0], PLACE.beach[1], 0); else if(k === "playground") at(PLACE.playground[0], PLACE.playground[1] + 22, Math.PI); else camp.enter(k); }; }
+  function menu(){ const s = findSite(hh().site), sh = openSheet(`<h3>Menu</h3><div class="golist"><button class="btn ghost" data-m="stay">🏠 ${s ? "Change cabin or site" : "My cabin or site"}</button><button class="btn ghost" data-m="look">👕 How I look</button><button class="btn ghost" data-m="go">🗺️ Go to</button><button class="btn ghost" data-m="car">🚗 Bring the car home</button><button class="btn ghost" data-m="mute">${isMuted() ? "🔇 Sound is off" : "🔊 Sound is on"}</button><button class="btn ghost" data-m="sky">${daylight === "auto" ? "🕒 Camp time" : daylight === 13 ? "☀️ Daytime" : daylight === 19 ? "🌅 Sunset" : "🌙 Night"}</button><button class="btn ghost" data-m="help">❓ How it works</button><a class="btn ghost" href="home.html">← Leave camp</a></div>`);
+    sh.el.onclick = e => { const b = e.target.closest("[data-m]"); if(!b) return; const k = b.dataset.m; if(k === "stay") stay(); if(k === "look") dress(); if(k === "go") goTo(); if(k === "help") welcome(); if(k === "mute"){ setMuted(!isMuted()); menu(); } if(k === "sky"){ daylight = { auto:13, 13:19, 19:22, 22:"auto" }[daylight]; clock(); menu(); }
+      if(k === "car"){ const h = findSite(hh().site); if(!h){ toast("Pick your cabin first, then the car has somewhere to go"); return; } if(camp.me.mode === "drive") camp.park(); const c = camp.car(), [x, z, r] = camp.parked(h); Object.assign(c, { x, z, r, v:0, moved:1 }); push(true, { car:[+x.toFixed(1), +z.toFixed(1), +r.toFixed(2)], carAt:Date.now() }); closeSheet(); toast("Your car's back at " + siteName(h)); } }; }
+  function dress(){ const L = myLook(), sw = (k, l) => `<div class="chips">${l.map(c => `<button class="sw" style="background:${c}" data-${k}="${c}" aria-pressed="${L[k] === c}" aria-label="${k} colour"></button>`).join("")}</div>`, ch = (k, l) => `<div class="chips">${l.map(([v, t]) => `<button class="chip${L[k] === v ? " on" : ""}" data-${k}="${v}">${t}</button>`).join("")}</div>`;
+    const sh = openSheet(`<h3>How I look</h3><h4>Shirt</h4>${sw("shirt", [...new Set([me.colour, ...SHIRT])])}<h4>Hat</h4>${ch("hat", [["santa", "🎅 Santa"], ["cap", "🧢 Cap"], ["sun", "👒 Sun hat"], ["none", "None"]])}<h4>Hair</h4>${ch("style", [["short", "Short"], ["long", "Long"], ["bun", "Bun"], ["none", "Bald"]])}${sw("hair", HAIR)}<h4>Skin</h4>${sw("skin", SKIN)}<h4>Size</h4>${ch("size", [["tall", "Tall"], ["middle", "Middle"], ["small", "Kid"], ["little", "Little one"]])}<button class="btn red wide" id="dOk">Done</button>`);
+    sh.el.onclick = e => { if(e.target.id === "dOk"){ closeSheet(); return; } const d = e.target.closest("[data-shirt],[data-hat],[data-style],[data-hair],[data-skin],[data-size]"); if(!d) return; const [k, v] = Object.entries(d.dataset)[0], n = { ...myLook(), [k]:v }; mine.look = n; keep("look", n); camp.me.look = n; world.set(me.id, { look:n }).catch(sorry); const y = sh.el.scrollTop; dress(); document.getElementById("xmas-sheet").scrollTop = y; }; }
+  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> ${touch ? "use the round stick, or tap where you want to go" : "arrow keys or W A S D, or click where you want to go"}</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p><div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
+  $("menu").onclick = menu; $("mapBtn").onclick = goTo; $("here").onclick = goTo;
+
+  /* sound */
+  function audio(){ let ctx = null; const L = {}, LOOPS = ["camp-waves", "camp-birds", "camp-crickets", "bar-music", "bar-chatter", "car-engine"];
+    const add = async n => { const r = await fetch("sounds/" + n + ".mp3"), b = await ctx.decodeAudioData(await r.arrayBuffer()), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(ctx.destination); s.start(); L[n] = { s, g }; };
+    const go = () => { if(ctx){ ctx.resume(); return; } ctx = new (window.AudioContext || window.webkitAudioContext)(); LOOPS.forEach(n => add(n).catch(() => {})); }; addEventListener("pointerdown", go); addEventListener("keydown", go); document.addEventListener("visibilitychange", () => { if(ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+    setInterval(() => { if(!ctx) return; const m = camp.me, off = isMuted(), [px, py] = toP(m.x, m.z), out = !m.room, sea = out ? Math.max(.03, 1 - Math.abs(py - lineY(SHORE, px)) / 260) : .02, bw = toW(BUILDINGS.bar.x, BUILDINGS.bar.y), bar = m.room === "bar" ? 1 : out ? Math.max(0, .35 - Math.hypot(m.x - bw[0], m.z - bw[1]) / 90) : 0, c = camp.car(), v = m.mode === "drive" && c ? Math.abs(c.v) : -1;
+      const want = { "camp-waves":sea * .5, "camp-birds":out && !camp.sun() ? .22 : 0, "camp-crickets":out && camp.sun() ? .25 : 0, "bar-music":bar * .3, "bar-chatter":bar * .32, "car-engine":v < 0 ? 0 : .1 + v * .008 }; for(const k in L) L[k].g.gain.setTargetAtTime(off ? 0 : want[k], ctx.currentTime, .25); if(L["car-engine"] && v >= 0) L["car-engine"].s.playbackRate.setTargetAtTime(.75 + v * .055, ctx.currentTime, .2); }, 300); }
+}
+</script>
+</body>
+</html>

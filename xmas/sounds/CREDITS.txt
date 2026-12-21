@@ -24,3 +24,13 @@ farm_bark2.mp3,    "Dog Bark" (medium-sized dog) by aunrea   https://freesound.o
 farm_bark3.mp3
 farm_snort1-3.mp3  cut from "A dog groaning, moaning, sniffing, panting and grunting. Close recording of a
                    French Bulldog" by felix.blume   https://freesound.org/s/134820/
+
+3D camp (camp.html). Copied from the Lucky Lola Casino. CC0 from OpenGameArt.org unless noted:
+camp-waves.mp3     "Beach Ocean Waves" (jasinski, prepared by qubodup)   https://opengameart.org/content/beach-ocean-waves
+camp-birds.mp3     "Ambient Bird Sounds" by isaiah658       https://opengameart.org/content/ambient-bird-sounds
+camp-crickets.mp3  "Crickets Ambient Noise" by wolfgang     https://opengameart.org/content/crickets-ambient-noise-loopable
+bar-music.mp3      "Jazz Slower" by Alex McCulloch (Pro Sensory)   https://opengameart.org/content/jazz-slower
+car-engine.mp3     "Engine sounds(2)" by pauliuw            https://opengameart.org/content/engine-sounds2
+bar-chatter.mp3    cut from "Football Austria vs. Sweden" by Torsten Nilsson / Work With Sounds, made mono, levelled, looped
+                   https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg
+                   Licence: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/

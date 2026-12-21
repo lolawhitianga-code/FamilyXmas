@@ -1595,7 +1595,7 @@ export function askBabyNames(list){
    Four times in five it's a baby photo to guess, once in five it's Report-a-trauma. If there's no baby
    photo left for this person it falls back to the trauma report (unless they've switched it off). */
 function promptWatch(page){
-  if(["kristy.html", "trauma.html", "babies.html", "traffic.html", "where.html"].includes(page)) return;
+  if(["kristy.html", "trauma.html", "babies.html", "traffic.html", "where.html", "camp.html"].includes(page)) return;
   if(isKay()) return;          // Kay runs the baby comp and doesn't want the trauma one either — no pop-ups for her
   watchBabies();
   const last = +(sessionStorage.getItem("xmas_kfile_at") || 0);
@@ -2068,7 +2068,7 @@ export function boot(page){
   promptWatch(page);
   if(page !== "traffic.html") track(page);
   extras().then(x => x && x.boot && x.boot(page));
-  if(page !== "music.html") musicButton();   // no carols over the Spotify player
+  if(!["music.html", "camp.html"].includes(page)) musicButton();   // no carols over the Spotify player
   if(sharingOn()) startSharing();          // "Share my location" carries on across every page while the site's open
   else locationNotice(page);               // first time signed in on this phone: explain, then ask
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
