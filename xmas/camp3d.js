@@ -1,4 +1,4 @@
-import { T, small, rad, hash, blockedOut, inPool, groundY, bodyY, SEA, buildWorld, makeSky, Crowd, instanced, VEHICLES, place, canvasTex, doorOf, frontOf, Builder, matSolid } from "./campworld.js";
+import { T, small, light, rad, hash, blockedOut, inPool, groundY, bodyY, SEA, buildWorld, makeSky, Crowd, instanced, VEHICLES, place, canvasTex, doorOf, frontOf, Builder, matSolid } from "./campworld.js";
 import { S, toW, toP, TYPES, SITES, SITE, siteName, ROADS, SAND, SHORE, lineY, POOL, COURT, CHESS, PLACE, BUILDINGS, TOWN } from "./campmap.js";
 import { makeRoom } from "./camprooms.js";
 
@@ -18,7 +18,7 @@ const NIGHTSPOTS = [[640, 252, 0, "cheer"], [652, 250, 350, ""], [634, 246, 60, 
 export let camp = null;
 export function startCamp({ canvas, tags, stick, names, quiet, games, casino, onSpot, onPerson, onPlace, sound }){
   const R = new T.WebGLRenderer({ canvas, antialias:!small, powerPreference:"high-performance" });
-  let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75); R.setPixelRatio(ratio); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  let ratio = Math.min(devicePixelRatio || 1, light ? 1 : small ? 1.6 : 1.75); R.setPixelRatio(ratio); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .15, 1000), sky = makeSky(scene); scene.fog = new T.Fog("#cde8f4", 110, 640);
   const world = buildWorld(scene, names, quiet), crowd = new Crowd(scene, 64), cars = new T.Group(); world.group.add(cars);
   const im = { WAGON:instanced(cars, VEHICLES.WAGON, 40), UTE:instanced(cars, VEHICLES.UTE, 40), VAN:instanced(cars, VEHICLES.VAN, 80), TENT:instanced(cars, VEHICLES.TENT, 60) };

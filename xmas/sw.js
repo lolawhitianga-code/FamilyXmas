@@ -1,7 +1,7 @@
 /* Christmas at Bateau Bay — offline shell.
    Bump CACHE when you change a page and want everyone to pick it up. */
 
-const CACHE = "xmas-x120";
+const CACHE = "xmas-x121";
 
 const SHELL = [
   "./", "./index.html", "./home.html", "./fun.html", "./crew.html", "./planner.html", "./places.html", "./food.html", "./shopping.html",
@@ -20,10 +20,12 @@ const LIVE = ["firestore.googleapis.com", "firebaseinstallations.googleapis.com"
               "securetoken.googleapis.com", "firebase", "country.is", "ipapi.co"];
 
 self.addEventListener("install", e => {
-  // one at a time, so one missing file doesn't stop the rest being cached
-  e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))
-    .then(() => self.skipWaiting()));
+  // six at a time, so a weak signal isn't swamped, and one missing file doesn't stop the rest being cached
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (let i = 0; i < SHELL.length; i += 6) await Promise.all(SHELL.slice(i, i + 6).map(u => c.add(u).catch(() => null)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", e => {
@@ -33,20 +35,26 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
+let slowUntil = 0;
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (LIVE.some(h => url.hostname.includes(h))) return;
 
-  // pages, scripts and styles: fresh when online, cached when not
+  // pages, scripts and styles: fresh when online, the saved copy when offline or the signal takes over 5 seconds
   const fresh = req.mode === "navigate" || (url.origin === location.origin && /\.(html|js|css|json)$|\/$/.test(url.pathname));
   if (fresh) {
     e.respondWith((async () => {
-      try {
-        const res = await fetch(req);
+      const net = fetch(req).then(async res => {
         if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
         return res;
+      });
+      try {
+        const quick = await Promise.race([net, new Promise(r => setTimeout(r, Date.now() < slowUntil ? 300 : 5000))]);
+        if (quick) return quick;
+        slowUntil = Date.now() + 60000;
+        return (await caches.match(req)) || (await net);
       } catch (err) {
         return (await caches.match(req)) || (req.mode === "navigate" ? caches.match("./index.html") : Response.error());
       }

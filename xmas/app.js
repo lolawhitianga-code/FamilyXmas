@@ -1780,8 +1780,35 @@ function checkCountry(){
   });
 }
 
+/* ============================================================
+   TEST LOG — only for Gemma, our test user: which pages opened,
+   how long they took, errors, and whether a page closed itself.
+   Kept on the phone first, so it survives a crash, then sent to
+   xmas_testlog. Never what anyone types.
+   ============================================================ */
+export const isTester = () => !!me && me.id === "h06-gemma";
+const TLOG = "xmas_testlog";
+const testLines = () => { try{ return JSON.parse(localStorage.getItem(TLOG) || "[]"); }catch(e){ return []; } };
+let _tlogT = 0;
+export const sendTestLog = () => isTester() ? col("testlog").set("h06-gemma-" + deviceId(), { who:me.id, device:navigator.userAgent, screen:`${innerWidth}x${innerHeight} at ${devicePixelRatio}`, at:Date.now(), lines:testLines() }).catch(() => {}) : Promise.resolve();
+export function testNote(text){
+  if(!isTester()) return;
+  try{ localStorage.setItem(TLOG, JSON.stringify([...testLines(), new Date().toISOString().slice(5, 19) + " " + text].slice(-200))); }catch(e){}
+  clearTimeout(_tlogT); _tlogT = setTimeout(sendTestLog, 1000);
+}
+function startTestLog(page){
+  if(!isTester() || startTestLog.on) return; startTestLog.on = true;
+  const n = performance.getEntriesByType("navigation")[0];
+  testNote(`OPEN ${page || "front"}: page came in ${n ? Math.round(n.responseEnd) : "?"} ms, scripts ready at ${Math.round(performance.now())} ms${navigator.onLine ? "" : ", offline"}`);
+  addEventListener("error", e => testNote(`ERROR ${page}: ${e.message} ${String(e.filename || "").split("/").pop()}:${e.lineno}`));
+  addEventListener("unhandledrejection", e => testNote(`ERROR ${page}: ${String(e.reason && e.reason.message || e.reason).slice(0, 300)}`));
+  addEventListener("pagehide", () => testNote("LEFT " + page));
+  document.addEventListener("visibilitychange", () => testNote((document.hidden ? "HIDDEN " : "BACK ") + page));
+}
+
 /** Count this page view. boot() calls it; the front page calls it too (with nobody signed in yet). */
 export function track(page){
+  startTestLog(page);
   const who = me ? me.id : "";
   let v = null; try{ v = JSON.parse(sessionStorage.getItem("xmas_visit") || "null"); }catch(e){}
   if(!v || Date.now() - v.last > VISIT_GAP || (v.who && who && v.who !== who))

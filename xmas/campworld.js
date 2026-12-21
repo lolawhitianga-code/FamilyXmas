@@ -4,7 +4,7 @@ import { S, toW, toP, TYPES, SITES, ROADS, PATHS, SAND, SHORE, lineY, BUSH, SCRU
 export const rad = d => d * Math.PI / 180;
 export const hash = s => { let h = 2166136261; for(const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 export const rng = seed => { let a = Math.floor(seed * 4294967296) >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-const small = matchMedia("(pointer:coarse)").matches;
+const light = new URLSearchParams(location.search).has("light"), small = light || matchMedia("(pointer:coarse)").matches;
 
 const flat = g => { const n = g.index ? g.toNonIndexed() : g; return { p:n.attributes.position.array, n:n.attributes.normal.array }; };
 const prism = () => { const v = [[-.5,0,-.5],[.5,0,-.5],[0,1,-.5],[-.5,0,.5],[.5,0,.5],[0,1,.5]], f = [[0,2,1],[3,4,5],[0,3,5],[0,5,2],[1,2,5],[1,5,4],[0,1,4],[0,4,3]], p = [], n = [];
@@ -194,12 +194,12 @@ function forest(group){
   const lists = { gum:[], palm:[], pine:[], bush:[] }, r = rng(.123), inside = (p, x, y) => { let c = false; for(let i = 0, j = p.length - 1; i < p.length; j = i++) if((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const nearRoad = (x, y, g) => ROADS.some(o => o.p.some((q, i) => { if(!i) return false; const [ax, ay] = o.p[i-1], dx = q[0] - ax, dy = q[1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < o.w / 2 + g; }));
   const put = (k, x, y, s) => { const [wx, wz] = toW(x, y); lists[k].push([wx, wz, s, r() * 6.3]); };
-  const N = small ? 260 : 460;
+  const N = light ? 90 : small ? 260 : 460;
   BUSH.forEach(p => { let n = 0, g = 0; while(n < N * .5 && g++ < 9000){ const x = -240 + r() * 1650, y = 20 + r() * 850; if(inside(p, x, y) && !nearRoad(x, y, 10)){ put(r() < .8 ? "gum" : "bush", x, y, .85 + r() * .8); n++; } } });
   SCRUB.forEach(p => { let n = 0, g = 0; while(n < 46 && g++ < 4000){ const x = 180 + r() * 1020, y = 430 + r() * 280; if(inside(p, x, y) && !PATHS.some(q => q.some(([a, b]) => Math.hypot(a - x, b - y) < 13))){ put("bush", x, y, .7 + r() * .7); n++; } } });
   [[560,150],[548,170],[536,215],[655,232],[570,130],[600,404],[570,470],[540,480],[430,425],[432,478],[660,440],[742,315],[798,300],[735,372],[1100,296],[1130,312],[890,215],[1000,372],[1020,390],[948,205],[995,250],[440,215],[480,222],[520,215],[238,380],[318,440]].forEach(([x, y], i) => { put("palm", x, y, .8 + r() * .35); });
   [[570,508],[660,462],[850,456],[960,462],[555,60],[700,48],[420,40]].forEach(([x, y]) => put("pine", x, y, 1 + r() * .5));
-  { let n = 0, g = 0; while(n < (small ? 90 : 170) && g++ < 5000){ const x = -230 + r() * 960, y = -670 + r() * 640; if(!nearRoad(x, y, 12) && !HOUSES.some(h => Math.hypot(h[0] - x, h[1] - y) < 30) && !TOWN.some(t => Math.hypot(t.x - x, t.y - y) < 32 + t.w)){ put(r() < .7 ? "gum" : "palm", x, y, .8 + r() * .5); n++; } } }
+  { let n = 0, g = 0; while(n < (light ? 30 : small ? 90 : 170) && g++ < 5000){ const x = -230 + r() * 960, y = -670 + r() * 640; if(!nearRoad(x, y, 12) && !HOUSES.some(h => Math.hypot(h[0] - x, h[1] - y) < 30) && !TOWN.some(t => Math.hypot(t.x - x, t.y - y) < 32 + t.w)){ put(r() < .7 ? "gum" : "palm", x, y, .8 + r() * .5); n++; } } }
   const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
   Object.entries(lists).forEach(([k, l]) => { const im = new T.InstancedMesh(treeGeo[k](), matSolid, l.length); l.forEach(([x, z, s, a], i) => { im.setMatrixAt(i, m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, a), new T.Vector3(s, s, s))); im.setColorAt(i, new T.Color().setHSL(.27, .12, .82 + r() * .18)); }); im.castShadow = !small || k === "palm" || k === "pine"; im.frustumCulled = false; group.add(im); });
 }
@@ -264,7 +264,7 @@ export function buildWorld(scene, names, quiet){
   TOWN.forEach(t => shop(b, gl, t, out, names[t.place] || ""));
   numbers(out, b); forest(out);
   b.into(out, matSolid); gl.into(out, matGlass, false); gw.into(out, matGlow, false);
-  const k = small ? 1.34 : 1.9; out.add(groundMesh(-140, -60, 1500, 1060, k, [120, 100])); out.add(groundMesh(-260, -700, 1020, 640, small ? 1 : 1.5, [1, 1])); out.add(groundMesh(760, -700, 660, 640, .3, [1, 1]));
+  const k = light ? .8 : small ? 1.34 : 1.9; out.add(groundMesh(-140, -60, 1500, 1060, k, [120, 100])); out.add(groundMesh(-260, -700, 1020, 640, light ? .5 : small ? 1 : 1.5, [1, 1])); out.add(groundMesh(760, -700, 660, 640, .3, [1, 1]));
   const base = new T.Mesh(new T.PlaneGeometry(1600, 700).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color:"#6C8F50" })); base.position.set(0, -.25, -335); out.add(base);
   const hb = new Builder(0); [[-330, 30, 170, 34, 190], [-470, 160, 190, 42, 160], [-250, -180, 120, 22, 110], [330, -90, 130, 30, 170], [420, 40, 120, 26, 110], [90, -330, 330, 34, 90], [-120, -380, 240, 28, 80]].forEach(([x, z, w, h, d], i) => hb.add(G.orb, x, -4, z, w, h * 2, d, ["#5D8049", "#547744", "#678B50"][i % 3])); hb.into(out, matSolid, false);
   const pool = [[-14, 0, 34, 24], [24, 5, 22, 17]].map(([a, c, rx, ry]) => { const [x, z] = toW(POOL.x + a, POOL.y + c), m = new T.Mesh(new T.CylinderGeometry(1, 1, .04, 40), new T.MeshPhongMaterial({ color:"#38C4D8", shininess:120, transparent:true, opacity:.8 })); m.scale.set(rx * S, 1, ry * S); m.position.set(x, .03, z); out.add(m); return m; });
@@ -333,7 +333,7 @@ export class Crowd {
 export function makeSky(scene){
   const g = new T.SphereGeometry(880, 24, 16), n = g.attributes.position.count; g.setAttribute("color", new T.BufferAttribute(new Float32Array(n * 3), 3));
   const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors:true, side:T.BackSide, fog:false, depthWrite:false })); m.frustumCulled = false; m.renderOrder = -1; scene.add(m);
-  const hemi = new T.HemisphereLight("#fff", "#8a9a70", 1.6), sun = new T.DirectionalLight("#fff", 2.4); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 190; sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; scene.add(hemi, sun, sun.target);
+  const hemi = new T.HemisphereLight("#fff", "#8a9a70", 1.6), sun = new T.DirectionalLight("#fff", 2.4); sun.castShadow = !light; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 190; sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; scene.add(hemi, sun, sun.target);
   const clouds = new T.Mesh(solo(b => { const r = rng(.55); for(let i = 0; i < 16; i++){ const a = r() * 6.3, d = 380 + r() * 260, h = 95 + r() * 90; for(let j = 0; j < 4; j++) b.add(G.ball, Math.cos(a) * d + j * 26, h + r() * 8, Math.sin(a) * d + r() * 20, 46 + r() * 30, 13 + r() * 9, 34, "#fff"); } }), new T.MeshBasicMaterial({ color:"#fff", transparent:true, opacity:.8, fog:false })); scene.add(clouds);
   const K = [[0, "#0D1B3A", "#2C3E63", "#8FA4D8", .75, .35], [5, "#152650", "#4A4F78", "#9FB0E0", .85, .4], [6.3, "#5D8CC4", "#FFC7A0", "#FFD2A6", 1.2, 1.5], [8, "#4E9BDC", "#CDE8F4", "#FFF4DD", 1.65, 2.4], [16, "#3D8ED6", "#CBE7F3", "#FFF4DD", 1.65, 2.5], [18.8, "#4F7FBE", "#FFD9A8", "#FFC98A", 1.35, 1.9], [20.2, "#33457F", "#E08A72", "#FFB08A", 1, .8], [21.3, "#111F44", "#34456E", "#8FA4D8", .8, .4], [24, "#0D1B3A", "#2C3E63", "#8FA4D8", .75, .35]];
   const a = new T.Color(), b = new T.Color(), c2 = new T.Color(), q = new T.Color(), o = {};
@@ -344,4 +344,4 @@ export function makeSky(scene){
   o.show = v => { m.visible = clouds.visible = v; }; o.sunL = sun; o.hemiL = hemi; o.follow = (x, z) => { m.position.set(x, 0, z); clouds.position.set(x, 0, z); sun.target.position.set(x, 0, z); sun.position.set(x + o.dir.x, o.dir.y, z + o.dir.z); };
   return o;
 }
-export { T, small };
+export { T, small, light };
