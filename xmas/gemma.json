@@ -1,0 +1,20 @@
+{
+  "id": "gemma",
+  "name": "Family Xmas 2026",
+  "short_name": "Family Xmas",
+  "description": "The family Christmas at Blue Lagoon, Bateau Bay — 21 to 30 December 2026.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E2F3FA",
+  "lang": "en-NZ",
+  "icons": [
+    {
+      "src": "icon-gemma-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
