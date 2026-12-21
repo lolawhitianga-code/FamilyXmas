@@ -1184,12 +1184,12 @@ document.addEventListener("keydown", e => {
    PAGE FURNITURE — nav, showcase, toast, banner, sheets, header
    ============================================================ */
 const NAV = [
-  ["home.html",    "🏠", "Home"],
-  ["chat.html",    "💬", "Chat"],
-  ["planner.html", "🗓️", "Plan"],
-  ["food.html",    "🍤", "Food"],
-  ["fun.html",     "🏆", "Games"],
-  ["photos.html",  "📸", "Photos"]
+  ["home.html",    "home",   "Home"],
+  ["chat.html",    "chat",   "Chat"],
+  ["planner.html", "plan",   "Plan"],
+  ["food.html",    "food",   "Food"],
+  ["fun.html",     "games",  "Games"],
+  ["photos.html",  "photos", "Photos"]
 ];   // the last slot is the showcase — see THE SHOWCASE below
 
 /* ---------- no pokies, thanks ----------
@@ -1742,7 +1742,7 @@ function blockScreen(cc){
   if(document.getElementById("geoBlock")) return;
   const d = document.createElement("div"); d.id = "geoBlock";
   d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#1C2541;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Atkinson Hyperlegible',system-ui,sans-serif";
-  d.innerHTML = `<div style="font-size:54px">🎄</div><h1 style="font-family:Fredoka,sans-serif;margin:10px 0 8px">Not available here</h1>
+  d.innerHTML = `<div style="font-size:54px">🎄</div><h1 style="font-family:var(--display);margin:10px 0 8px">Not available here</h1>
     <p style="max-width:320px;opacity:.85;line-height:1.45">This is a private family site, only open in Australia and New Zealand.</p>
     <p style="max-width:320px;opacity:.6;font-size:13px">Family and overseas or on a VPN? Ask an organiser to let this phone in.</p>
     <button id="geoPin" style="margin-top:14px;border:0;border-radius:999px;padding:10px 18px;background:#F2B33D;color:#12303B;font-weight:700">Organiser PIN</button>`;
@@ -2034,9 +2034,11 @@ export function boot(page){
     document.head.appendChild(st);
     document.body.classList.toggle("nopokies", quiet);
   }
+  const HDR = ["beach", "sunset", "bush", "night"];
+  document.documentElement.style.setProperty("--hdr", `url(header-${HDR[[...page].reduce((n, c) => n + c.charCodeAt(0), 0) % HDR.length]}.jpg)`);
   const nav = document.createElement("nav"); nav.className = "nav";
   nav.innerHTML = NAV.map(([href, g, l]) =>
-    `<a href="${href}"${href === page ? ' aria-current="page"' : ""}><b>${g}${href === "chat.html" ? '<i class="chatn hide"></i>' : ""}</b>${l}</a>`).join("");
+    `<a href="${href}"${href === page ? ' aria-current="page"' : ""}><b><img src="icons/${g}.webp" alt="" width="36" height="36">${href === "chat.html" ? '<i class="chatn hide"></i>' : ""}</b>${l}</a>`).join("");
   document.body.appendChild(nav);
   prefsReady();                            // my per-person choices, from the cloud
   watchChat();                             // 💬 unread count on the nav, and a pop-up when someone messages you
@@ -2085,11 +2087,11 @@ const reelStrip = (syms = SYMS) => { const a = [...syms].sort(() => Math.random(
 /* colours for the strip, the floating button and the nav word */
 const SHOW_THEMES = {
   casino:  { bg:"linear-gradient(100deg,#0E3B2A,#14583C 55%,#7A1E1A)", ring:"#E2A93B", hi:"#FFD166", ink:"#FFE9B0", go:"#E2A93B", goink:"#12303B", gosh:"#9C6C14", fl:"linear-gradient(180deg,#D8352A,#8E1F18)", nav:"#D8352A" },
-  pink:    { bg:"linear-gradient(100deg,#6E2450,#B0447A 55%,#E0789C)", ring:"#FFC2DA", hi:"#FFE0EE", ink:"#FFF0F6", go:"#FFC2DA", goink:"#5A1F40", gosh:"#B9708F", fl:"linear-gradient(180deg,#D9558F,#8E2A5A)", nav:"#C23B78" },
+  pink:    { bg:"linear-gradient(100deg,#4E0F2A,#8A1F4A 55%,#B3306A)", ring:"#E8C77A", hi:"#F6E3A6", ink:"#FFF4F0", go:"#E8C77A", goink:"#3A0B1F", gosh:"#9A7A34", fl:"linear-gradient(180deg,#D9558F,#8E2A5A)", nav:"#C23B78" },
   sea:     { bg:"linear-gradient(100deg,#0F3B57,#1C6E8C 55%,#2A9D8F)", ring:"#7FD6E8", hi:"#BDEFF7", ink:"#E6FAFF", go:"#7FD6E8", goink:"#0F3B57", gosh:"#3E8FA3", fl:"linear-gradient(180deg,#2A9DB8,#14587A)", nav:"#1C7A99" },
   festive: { bg:"linear-gradient(100deg,#7A1E1A,#B3261E 55%,#14583C)", ring:"#F4D58D", hi:"#FFE9A8", ink:"#FFF4DA", go:"#F4D58D", goink:"#5A1712", gosh:"#B08A3A", fl:"linear-gradient(180deg,#14803F,#0E4A2A)", nav:"#B3261E" },
   gold:    { bg:"linear-gradient(100deg,#4A3510,#8A6418 55%,#C99A2E)", ring:"#FFE08A", hi:"#FFEDB3", ink:"#FFF7DE", go:"#FFE08A", goink:"#4A3510", gosh:"#B38F2E", fl:"linear-gradient(180deg,#D9A62E,#8A6418)", nav:"#A87A14" },
-  tunes:   { bg:"linear-gradient(100deg,#0F2E1C,#146C3A 55%,#1DB954)", ring:"#B8F5CF", hi:"#D6FAE3", ink:"#F0FFF5", go:"#B8F5CF", goink:"#0F2E1C", gosh:"#5FAF7E", fl:"linear-gradient(180deg,#1DB954,#0F6B32)", nav:"#178A43" },
+  tunes:   { bg:"linear-gradient(100deg,#0D3326,#145C45 55%,#1F7055)", ring:"#E8C77A", hi:"#F6E3A6", ink:"#FBF6EC", go:"#E8C77A", goink:"#0D3326", gosh:"#9A7A34", fl:"linear-gradient(180deg,#1F7055,#0D3326)", nav:"#145C45" },
   farm:    { bg:"linear-gradient(100deg,#4A1E08,#8A3A14 55%,#B8541E)", ring:"#F2CF5E", hi:"#FBE7A1", ink:"#FFF5DA", go:"#F2CF5E", goink:"#4A1E08", gosh:"#A8862E", fl:"linear-gradient(180deg,#B8541E,#6A2A0C)", nav:"#A4471A" },
   siren:   { bg:"linear-gradient(100deg,#2B1A4A,#5A1E6E 55%,#B3261E)", ring:"#FF9C8F", hi:"#FFC9C1", ink:"#FFF0EE", go:"#FF9C8F", goink:"#3A1020", gosh:"#B5584C", fl:"linear-gradient(180deg,#3D5AFE,#B3261E)", nav:"#B3261E" }
 };

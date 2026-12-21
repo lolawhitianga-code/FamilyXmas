@@ -15,18 +15,19 @@
 <title>Games &amp; Awards · Christmas at Bateau Bay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tiles a{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 8px 16px;box-shadow:var(--shadow) !important;text-align:center;text-decoration:none;
+.tiles a{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 8px 16px;box-shadow:var(--shadow) !important;text-align:center;text-decoration:none;
   box-shadow:0 1px 0 rgba(18,48,59,.06);transition:transform .12s ease}
 .tiles a:hover{transform:translateY(-2px)}
 .tiles a b{display:block;font-size:38px;line-height:1.1;font-weight:400}
+.tiles a b img{display:block;width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 4px 6px rgba(60,40,10,.25))}
 .tiles a span{font-size:18px;font-weight:700;display:block;margin-top:6px;line-height:1.2}
-.tiles a.festive{background:linear-gradient(160deg,#FFF3F0,#FFE1DC);border-color:#F3B9B2}
-.tiles a.comp{background:linear-gradient(160deg,#F1FAF4,#DDF2E5);border-color:#B5DDC5}
-.tiles a.game{background:linear-gradient(160deg,#FFF8E6,#FCEBC0);border-color:#E9CF8A}
+.tiles a.festive{background:linear-gradient(160deg,#FFFBF6,#F6E6E0);border-color:#E3C3B8}
+.tiles a.comp{background:linear-gradient(160deg,#FBFCF8,#E7EFE6);border-color:#C6D8C9}
+.tiles a.game{background:linear-gradient(160deg,#FFFBF1,#F4E6C6);border-color:var(--line)}
 .tiles a.game small{display:block;font-size:14.5px;color:var(--ink-soft);margin-top:3px;line-height:1.25}
 .foot{display:flex;justify-content:center;margin-top:18px}
 </style>
@@ -40,15 +41,15 @@
 
 <main>
   <div class="tiles">
-    <a href="games.html" class="comp"><b>🏆</b><span>Tournaments</span></a>
-    <a href="santa.html" class="festive"><b>🎁</b><span>Secret Santa</span></a>
-    <a href="fishing.html" class="comp"><b>🎣</b><span>Fishing comp</span></a>
-    <a href="awards.html" class="comp"><b>🏅</b><span>Daily awards</span></a>
-    <a href="outfits.html" class="festive"><b>👗</b><span>Best Outfit</span></a>
-    <a href="tree.html" class="comp"><b>🌳</b><span>Family tree</span></a>
-    <a href="stars.html"><b>⭐</b><span>Gold stars</span></a>
-    <a href="places.html"><b>🏖️</b><span>Things to do</span></a>
-    <a href="casino.html" data-casino><b>🎰</b><span>The casino</span></a>
+    <a href="games.html" class="comp"><b><img src="icons/comps.webp" alt="" width="64" height="64"></b><span>Tournaments</span></a>
+    <a href="santa.html" class="festive"><b><img src="icons/santa.webp" alt="" width="64" height="64"></b><span>Secret Santa</span></a>
+    <a href="fishing.html" class="comp"><b><img src="icons/fishing.webp" alt="" width="64" height="64"></b><span>Fishing comp</span></a>
+    <a href="awards.html" class="comp"><b><img src="icons/awards.webp" alt="" width="64" height="64"></b><span>Daily awards</span></a>
+    <a href="outfits.html" class="festive"><b><img src="icons/outfits.webp" alt="" width="64" height="64"></b><span>Best Outfit</span></a>
+    <a href="tree.html" class="comp"><b><img src="icons/tree.webp" alt="" width="64" height="64"></b><span>Family tree</span></a>
+    <a href="stars.html"><b><img src="icons/stars.webp" alt="" width="64" height="64"></b><span>Gold stars</span></a>
+    <a href="places.html"><b><img src="icons/outings.webp" alt="" width="64" height="64"></b><span>Things to do</span></a>
+    <a href="casino.html" data-casino><b><img src="icons/pokies.webp" alt="" width="64" height="64"></b><span>The casino</span></a>
   </div>
 
   <div>
@@ -62,7 +63,7 @@
       <a class="game" data-file="lochie_josh_olympics.html" href="../Casino/lochie_josh_olympics.html"><b>🏅</b><span>Lochie</span><small>Lochie, Cooper &amp; Josh's Olympics</small></a>
       <a class="game" data-file="gopher_patrol.html" href="../Casino/gopher_patrol.html"><b>⛳</b><span>Jack</span><small>Langers' Gopher Patrol</small></a>
       <a class="game" data-file="reese_navy.html" href="../Casino/reese_navy.html"><b>⚓</b><span>Reese</span><small>Reese's Navy - battleships across the country</small></a>
-      <a class="game" data-file="jasons_farm.html" href="../Casino/jasons_farm.html"><b>🚜</b><span>Cargelligong Farms</span><small>Sow, harvest, run stock and sell the grain</small></a>
+      <a class="game" data-file="jasons_farm.html" href="../Casino/jasons_farm.html"><b><img src="icons/farm.webp" alt="" width="64" height="64"></b><span>Cargelligong Farms</span><small>Sow, harvest, run stock and sell the grain</small></a>
       <a class="game" data-casino data-file="lucky_lauren.html" href="../Casino/lucky_lauren.html"><b>🍀</b><span>Lucky Lauren</span><small>The family pokie machine</small></a>
     </div>
   </div>

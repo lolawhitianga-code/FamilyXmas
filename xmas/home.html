@@ -24,7 +24,7 @@
 <title>Family Xmas 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 /* ============================================================
@@ -35,20 +35,19 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hometop{position:relative;text-align:center;padding:calc(92px + env(safe-area-inset-top)) 18px 40px;
   background:
-    var(--bunting) left calc(env(safe-area-inset-top) - 2px) / 180px 34px repeat-x,
-    var(--waves) center bottom 4px / 64px 22px repeat-x,
-    radial-gradient(360px 220px at 90% 10%, rgba(255,214,120,.55), transparent 70%),
-    linear-gradient(180deg, var(--sky) 0%, var(--sand) 100%)}
+    linear-gradient(180deg, rgba(251,246,236,0) 0%, rgba(251,246,236,.2) 30%, rgba(251,246,236,.85) 62%, var(--sand) 100%),
+    var(--hdr) center top / auto 520px no-repeat, var(--sand);
+  border-bottom:3px solid transparent;border-image:var(--gilt) 1}
 .topbtn{position:absolute;top:calc(40px + env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;
-  border-radius:999px;background:#fff;padding:8px 14px;font-weight:700;font-size:15px;color:var(--ink);
-  box-shadow:0 2px 0 rgba(28,37,65,.08),0 6px 16px -8px rgba(28,37,65,.4)}
+  border-radius:999px;background:var(--card);padding:8px 14px;font-weight:700;font-size:15px;color:var(--ink);
+  border:1px solid var(--gold);box-shadow:0 6px 16px -8px rgba(40,30,10,.45)}
 .topbtn.l{left:12px} .topbtn.r{right:12px}
 .topbtn .aa{font-family:var(--display);font-weight:700;font-size:18px;line-height:1}
 .topbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
 .logo{display:block;width:min(86%,380px);margin:0 auto}
 .logo img{display:block;width:100%;height:auto}
-.greet{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:14px 0 0}
-.count{display:inline-flex;align-items:center;gap:10px;margin:12px 0 0;background:#fff;border-radius:999px;padding:6px 18px 6px 6px;box-shadow:var(--shadow);
+.greet{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:14px 0 0;text-shadow:0 0 14px rgba(251,246,236,.95)}
+.count{display:inline-flex;align-items:center;gap:10px;margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 18px 6px 6px;box-shadow:var(--shadow);
   font-weight:700;font-size:16.5px;line-height:1.25;text-align:left;max-width:100%}
 .count b{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:999px;background:var(--red);color:#fff;
   font-family:var(--display);font-size:24px}
@@ -57,34 +56,35 @@
 
 /* message card */
 .chatcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;margin:0 0 14px;padding:16px;border-radius:24px;
-  background:linear-gradient(120deg,#0F8A7E,var(--teal) 55%,#1FA7E0);box-shadow:0 12px 28px -14px rgba(15,120,120,.8);-webkit-tap-highlight-color:transparent}
+  background:linear-gradient(120deg,#0D3326,var(--green) 60%,#1F7055);border:1px solid rgba(201,161,74,.7);box-shadow:0 12px 28px -14px rgba(10,50,35,.85);-webkit-tap-highlight-color:transparent}
 .chatcard:active{transform:scale(.985)}
-.chatcard .g{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.22);font-size:30px;line-height:1}
+.chatcard .g{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(255,253,248,.14);font-size:30px;line-height:1}
+.chatcard .g img{width:48px;height:48px}
 .chatcard .t{flex:1;min-width:0}
 .chatcard .t b{display:block;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.15}
 .chatcard .t span{display:block;font-size:15.5px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .chatcard .n{flex:none;background:var(--red);color:#fff;font-weight:700;font-size:15px;border-radius:999px;padding:4px 10px;box-shadow:0 0 0 3px #fff}
-.chatcard .go{flex:none;background:#fff;color:#0F7A70;font-weight:700;font-size:15px;border-radius:999px;padding:10px 14px}
-.chatcard.hot{background:linear-gradient(120deg,#C21E3A,var(--red) 60%,#FF6A5A);box-shadow:0 12px 28px -12px rgba(180,30,50,.8)}
+.chatcard .go{flex:none;background:var(--card);color:var(--green);font-weight:700;font-size:15px;border-radius:999px;padding:10px 14px}
+.chatcard.hot{background:linear-gradient(120deg,#5E0A1A,var(--red) 60%,#C2334A);box-shadow:0 12px 28px -12px rgba(120,15,30,.8)}
 .chatcard.hot .go{color:var(--red)}
 
 /* Everything / Just my stuff */
 .seg{display:flex;background:var(--sand-deep);border-radius:999px;padding:5px;margin:0 0 6px;gap:4px}
 .seg button{flex:1;min-height:48px;border:0;border-radius:999px;background:none;font-weight:700;font-size:16.5px;color:var(--ink-soft);padding:6px 8px}
-.seg #segAll{background:#fff;color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
+.seg #segAll{background:var(--card);color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
 body.mine .seg #segAll{background:none;color:var(--ink-soft);box-shadow:none}
-.seg #mineSwitch[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
+.seg #mineSwitch[aria-checked="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px -2px rgba(28,37,65,.3)}
 body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{display:none !important}
 
 /* the six big buttons */
 .ask{font-family:var(--display);font-weight:600;font-size:24px;margin:26px 2px 12px}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .menu a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:142px;padding:16px 14px 14px;border-radius:24px;
-  text-decoration:none;color:var(--ink);background:#fff;border:1px solid #F1E3CD;box-shadow:var(--shadow);overflow:hidden;-webkit-tap-highlight-color:transparent;
+  text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;-webkit-tap-highlight-color:transparent;
   transition:transform .12s ease}
 .menu a:active{transform:scale(.97)}
-.menu .ic{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--c);font-size:31px;line-height:1;
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.menu .ic{display:block;width:66px;height:66px}
+.menu .ic img{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(60,40,10,.25))}
 .menu b{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.1;margin-top:4px}
 .menu small{font-size:15px;color:var(--ink-soft);line-height:1.3}
 
@@ -99,42 +99,42 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 .line .t a{font-weight:700}
 
 /* more fun: one row each, easy to tap */
-.more{background:#fff;border:1px solid #F1E3CD;border-radius:24px;box-shadow:var(--shadow);padding:4px 6px;margin-bottom:14px}
+.more{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:4px 6px;margin-bottom:14px}
 .more a{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 10px;text-decoration:none;color:var(--ink);border-top:2px dotted var(--line)}
 .more a:first-child{border-top:0}
-.more .ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--c,var(--sand-deep));font-size:24px;overflow:hidden}
-.more .ic img{width:100%;height:100%;object-fit:cover}
-.more .ic img.sp{object-fit:contain;padding:4px;background:#fff}
+.more .ic{flex:none;width:48px;height:48px}
+.more .ic img{display:block;width:100%;height:100%}
 .more span.t{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.2}
 .more span.t small{display:block;font-weight:400;font-size:14.5px;color:var(--ink-soft);margin-top:1px}
 .more a::after{content:'›';font-size:30px;line-height:1;color:var(--ink-soft);opacity:.6}
 
 .camp{display:flex;align-items:center;gap:16px}
-.camp .n{font-family:var(--display);font-weight:700;font-size:50px;line-height:.9;color:var(--teal);flex:none;min-width:64px;text-align:center}
+.camp .n{font-family:var(--display);font-weight:700;font-size:50px;line-height:.9;color:var(--green);flex:none;min-width:64px;text-align:center}
 .camp .n small{display:block;font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:.06em;color:var(--ink-soft);margin-top:6px}
 .camp .t{flex:1;min-width:0;font-size:16px}
 .camp .t b{display:block;font-size:18px}
 
 .ladder a{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px dotted var(--line);text-decoration:none}
 .ladder a:first-child{border-top:0}
-.ladder .pos{font-family:var(--display);font-weight:700;font-size:24px;width:30px;text-align:center;color:var(--gold)}
+.ladder .pos{font-family:var(--display);font-weight:700;font-size:24px;width:30px;text-align:center;color:#9A7128}
 .ladder .nm{flex:1;min-width:0;font-weight:700;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ladder .pts{font-weight:700;font-size:16px}
 
-.babycard{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;background:linear-gradient(160deg,#FFE6F0,#E4F5FB)}
+.babycard{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;background:linear-gradient(160deg,#FBF0DC,#F2E2C2)}
 .babycard .bpol{flex:none;width:100px;background:#fff;padding:5px 5px 20px;border-radius:3px;position:relative;box-shadow:0 6px 14px rgba(28,37,65,.3);transform:rotate(-5deg)}
 .babycard .bpol img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .babycard .bpol i{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 11px/1 'Comic Sans MS','Marker Felt',sans-serif;font-style:normal;color:#7A1E1A}
 .babycard b{display:block;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.15}
 .babycard .go{display:inline-block;margin-top:10px;background:var(--red);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:16px}
 
-.helpcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:#FFF1D0;border:2px solid var(--gold);border-radius:24px;padding:14px 16px;margin:18px 0 0}
-.helpcard .g{font-size:34px;line-height:1}
+.helpcard{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:#FBF0D6;border:2px solid var(--gold);border-radius:24px;padding:14px 16px;margin:18px 0 0}
+.helpcard .g{flex:none;width:52px;height:52px}
+.helpcard .g img{display:block;width:100%;height:100%}
 .helpcard b{display:block;font-family:var(--display);font-weight:600;font-size:20px}
 .helpcard span span{font-size:15px;color:var(--ink-soft)}
 
 /* settings tucked away */
-.settings{margin:22px 0 0;background:#fff;border:1px solid #F1E3CD;border-radius:24px;box-shadow:var(--shadow)}
+.settings{margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .settings summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 18px;font-weight:700;font-size:17px}
 .settings summary::-webkit-details-marker{display:none}
 .settings summary::after{content:'▾';margin-left:auto;font-size:18px;color:var(--ink-soft);transition:transform .2s}
@@ -143,9 +143,9 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 
 .scpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .scpick button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border-radius:14px;
-  border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .scpick button b{font-size:20px;font-weight:400}
-.scpick button.on{border-color:var(--red);background:#FFF0F2;font-weight:700}
+.scpick button.on{border-color:var(--red);background:#F8E6E6;font-weight:700}
 .scpick.mix button.out{opacity:.45;text-decoration:line-through}
 .sclen{display:flex;gap:8px;flex-wrap:wrap}
 .scnext{font-size:14px;line-height:1.6}
@@ -160,7 +160,7 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 .mrow .tm{flex:none;font-weight:700;font-size:14.5px;color:var(--ink-soft);padding-top:3px;min-width:46px;text-align:right}
 .mday{font-family:var(--display);font-weight:600;font-size:19px;margin:18px 0 6px}
 .mday.today{color:var(--red)}
-.mcard{background:#fff;border:1px solid #F1E3CD;border-radius:22px;padding:2px 14px;box-shadow:var(--shadow)}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2px 14px;box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
@@ -183,9 +183,9 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
       <input type="file" id="kayFile" class="vh-file" accept="image/*" multiple></label>
     <a class="btn ghost wide" href="babies.html" style="margin-top:10px">See the photos, answers &amp; guesses →</a>
   </div>
-  <a class="chatcard keep-top hide" href="trivia.html" id="triviaCard" style="background:linear-gradient(120deg,#6A3BB0,var(--plum) 60%,#B36FE0)"><span class="g">🧩</span><span class="t"><b>Trivia questions</b><span id="triviaN">Only Kay, Lynda and Mark can see these</span></span>
+  <a class="chatcard keep-top hide" href="trivia.html" id="triviaCard" style="background:linear-gradient(120deg,#6A3BB0,var(--plum) 60%,#B36FE0)"><span class="g"><img src="icons/trivia.webp" alt="" width="48" height="48"></span><span class="t"><b>Trivia questions</b><span id="triviaN">Only Kay, Lynda and Mark can see these</span></span>
     <span class="go" style="color:var(--plum)">Open</span></a>
-  <a class="chatcard keep-top" href="chat.html" id="chatCard"><span class="g">💬</span><span class="t"><b>Family chat</b><span id="chatLast">Talk to everyone, or tap any name to message them</span></span>
+  <a class="chatcard keep-top" href="chat.html" id="chatCard"><span class="g"><img src="icons/chat.webp" alt="" width="48" height="48"></span><span class="t"><b>Family chat</b><span id="chatLast">Talk to everyone, or tap any name to message them</span></span>
     <span class="n hide" id="chatN"></span><span class="go">Open</span></a>
 
   <div class="seg" role="group" aria-label="What to show">
@@ -197,12 +197,12 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
   <div id="full">
   <h2 class="ask">What would you like to do?</h2>
   <nav class="menu" aria-label="Main menu">
-    <a href="chat.html" style="--c:#BFEDE7"><span class="ic">💬</span><b>Chat</b><small>Message the family</small></a>
-    <a href="planner.html" style="--c:#FFD9DF"><span class="ic">🗓️</span><b>What's on</b><small>The plan, day by day</small></a>
-    <a href="food.html" style="--c:#FFE3B8"><span class="ic">🍤</span><b>Food</b><small>Who's cooking &amp; happy hour</small></a>
-    <a href="crew.html" style="--c:#D6ECFB"><span class="ic">👨‍👩‍👧‍👦</span><b>Who's coming</b><small>Families, cabins &amp; dates</small></a>
-    <a href="fun.html" style="--c:#E7DAF8"><span class="ic">🏆</span><b>Games</b><small>Comps, awards &amp; stars</small></a>
-    <a href="photos.html" style="--c:#D7F2DF"><span class="ic">📸</span><b>Photos</b><small>See them, add yours</small></a>
+    <a href="chat.html"><span class="ic"><img src="icons/chat.webp" alt="" width="66" height="66"></span><b>Chat</b><small>Message the family</small></a>
+    <a href="planner.html"><span class="ic"><img src="icons/plan.webp" alt="" width="66" height="66"></span><b>What's on</b><small>The plan, day by day</small></a>
+    <a href="food.html"><span class="ic"><img src="icons/food.webp" alt="" width="66" height="66"></span><b>Food</b><small>Who's cooking &amp; happy hour</small></a>
+    <a href="crew.html"><span class="ic"><img src="icons/crew.webp" alt="" width="66" height="66"></span><b>Who's coming</b><small>Families, cabins &amp; dates</small></a>
+    <a href="fun.html"><span class="ic"><img src="icons/games.webp" alt="" width="66" height="66"></span><b>Games</b><small>Comps, awards &amp; stars</small></a>
+    <a href="photos.html"><span class="ic"><img src="icons/photos.webp" alt="" width="66" height="66"></span><b>Photos</b><small>See them, add yours</small></a>
   </nav>
 
   <h2 class="sec" id="todayHead">Today</h2>
@@ -214,11 +214,11 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 
   <h2 class="sec">More fun</h2>
   <div class="more">
-    <a href="music.html"><span class="ic"><img class="sp" src="spotify.png" alt="" width="44" height="44"></span><span class="t">Camp tunes<small>Add a song to the playlist</small></span></a>
-    <a href="babies.html" style="--c:#FFE0EC"><span class="ic">👶</span><span class="t">Guess the baby<small>Kay's photo comp</small></span></a>
-    <a href="where.html"><span class="ic">🔎</span><span class="t">Where's Gemma?<small>Who's where on the map</small></span></a>
-    <a href="trauma.html" style="--c:#FFE1DC" id="kTile"><span class="ic">🚨</span><span class="t">Report-a-trauma<small>Strictly confidential</small></span></a>
-    <a href="https://www.surfline.com/surf-report/toowoon-bay/584204204e65fad6a77093b3" target="_blank" rel="noopener" style="--c:#D6F1F7"><span class="ic">📹</span><span class="t">Beach cam<small>Live at Toowoon Bay</small></span></a>
+    <a href="music.html"><span class="ic"><img src="icons/music.webp" alt="" width="48" height="48"></span><span class="t">Camp tunes<small>Add a song to the playlist</small></span></a>
+    <a href="babies.html"><span class="ic"><img src="icons/baby.webp" alt="" width="48" height="48"></span><span class="t">Guess the baby<small>Kay's photo comp</small></span></a>
+    <a href="where.html"><span class="ic"><img src="icons/where.webp" alt="" width="48" height="48"></span><span class="t">Where's Gemma?<small>Who's where on the map</small></span></a>
+    <a href="trauma.html" id="kTile"><span class="ic"><img src="icons/trauma.webp" alt="" width="48" height="48"></span><span class="t">Report-a-trauma<small>Strictly confidential</small></span></a>
+    <a href="https://www.surfline.com/surf-report/toowoon-bay/584204204e65fad6a77093b3" target="_blank" rel="noopener"><span class="ic"><img src="icons/beachcam.webp" alt="" width="48" height="48"></span><span class="t">Beach cam<small>Live at Toowoon Bay</small></span></a>
   </div>
 
   <h2 class="sec" id="campHead">At camp today</h2>
@@ -228,7 +228,7 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
   <div class="card ladder" id="ladder"><div class="empty">No gold stars yet — go and earn some</div></div>
   </div><!-- /full -->
 
-  <a class="helpcard" href="help.html"><span class="g">🆘</span><span><b>Stuck? Something gone wrong?</b><span>Tap here for help</span></span></a>
+  <a class="helpcard" href="help.html"><span class="g"><img src="icons/help.webp" alt="" width="52" height="52"></span><span><b>Stuck? Something gone wrong?</b><span>Tap here for help</span></span></a>
 
   <details class="settings">
     <summary>⚙️ Settings &amp; organisers</summary>
@@ -270,7 +270,6 @@ onChat(() => {              // 💬 the latest message and how many you haven't 
   const dms = dmUnread(), d = dms[dms.length - 1], from = new Set(dms.map(x => x.by));
   $("chatCard").classList.toggle("hot", !!d);
   $("chatCard").href = d ? "chat.html?with=" + encodeURIComponent(d.by) : "chat.html";
-  $("chatCard").querySelector(".g").textContent = d ? "✉️" : "💬";
   $("chatCard").querySelector(".t b").textContent = !d ? "Family chat" : from.size === 1 ? `${pname(d.by)} sent you a message` : `${dms.length} new messages for you`;
   if(d) $("chatLast").textContent = pname(d.by) + ": " + d.text;
   $("chatCard").querySelector(".go").textContent = d ? "Read →" : "Open →";

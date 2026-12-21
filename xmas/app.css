@@ -1,25 +1,23 @@
 /* ============================================================
    Christmas at Bateau Bay — shared look for every page.
-   "A summer Christmas card": sunny paper, the logo's own colours,
-   a string of bunting (one flag per family colour) and the logo's
-   teal waves. Built for everyone from 5 to 85: big writing, big
+   "A grand-hotel Christmas on the beach": ivory paper, emerald, ruby
+   and gold, the beach photos with their bauble garland up top. Built
+   for everyone from 5 to 85: big writing, big
    buttons, plain words, one clear thing per card.
-   Fonts: Fredoka (round and friendly, like the logo) for headings,
+   Fonts: Playfair Display (the logo's grand serif) for headings,
    Atkinson Hyperlegible (made for low-vision readers) for the rest.
    ============================================================ */
 :root{
-  --ink:#1C2541; --ink-soft:#4A5470;
-  --sand:#FFF8EF; --sand-deep:#FBEBD5; --line:#EEDDC4; --card:#FFFFFF;
-  --red:#E2324A; --green:#13906A; --gold:#FFB81C; --sea:#1696C8; --coral:#FF7A45; --plum:#8B4FC8; --pink:#F0478B; --teal:#16A6A0;
-  --sky:#E2F3FA;
-  --display:'Fredoka','Baloo 2',system-ui,sans-serif;
+  --ink:#163A2E; --ink-soft:#52645C;
+  --sand:#FBF6EC; --sand-deep:#F2E6CF; --line:#E5D3AE; --card:#FFFDF8;
+  --red:#A3162F; --green:#145C45; --gold:#C9A14A; --sea:#1E6F99; --coral:#C8553D; --plum:#6E3FA3; --pink:#B3306A; --teal:#1C7A72;
+  --sky:#EAF2F0;
+  --gilt:linear-gradient(90deg,#A87C2F,#F3DC9A 25%,#C9A14A 50%,#F6E3A6 75%,#A87C2F);
+  --hdr:url(header-beach.jpg);
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
   --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --shadow:0 1px 2px rgba(28,37,65,.06), 0 10px 28px -14px rgba(28,37,65,.32);
+  --shadow:0 1px 2px rgba(70,50,15,.06), 0 10px 28px -14px rgba(70,50,15,.34);
   --r:20px;
-  /* bunting: one flag for each colour in the logo, on a sagging string */
-  --bunting:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='34'%3E%3Cpath d='M0 3 Q45 11 90 3 T180 3' fill='none' stroke='%231C2541' stroke-opacity='.45' stroke-width='1.6'/%3E%3Cpath d='M6 4.6 L28 7.8 L15 28Z' fill='%23F0478B'/%3E%3Cpath d='M36 8.4 L58 8.6 L47 30Z' fill='%23FF8A1F'/%3E%3Cpath d='M66 6.8 L86 3.6 L77 26Z' fill='%23FFC21A'/%3E%3Cpath d='M96 4.2 L118 7.6 L105 28Z' fill='%2319A974'/%3E%3Cpath d='M126 8.4 L148 8.6 L137 30Z' fill='%231FA7E0'/%3E%3Cpath d='M156 6.8 L176 3.6 L167 26Z' fill='%238B4FC8'/%3E%3C/svg%3E");
-  /* the two teal waves from under "Bateau Bay" in the logo */
-  --waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 7 Q16 0 32 7 T64 7' fill='none' stroke='%2316A6A0' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M0 16 Q16 9 32 16 T64 16' fill='none' stroke='%231FA7E0' stroke-width='3' stroke-linecap='round' stroke-opacity='.55'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -37,39 +35,39 @@ input,select,textarea{font:inherit;color:inherit}
 .hide{display:none !important}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
-/* ---------- header: bunting along the top, the page name, a family photo pinned on, waves underneath ---------- */
+/* ---------- header: a beach photo with its bauble garland, the page name, a family photo pinned on, a gold line underneath ---------- */
 .top{
   position:relative;text-align:left;color:var(--ink);
   padding:calc(78px + env(safe-area-inset-top)) 20px 44px;
   background:
-    var(--bunting) left calc(env(safe-area-inset-top) - 2px) / 180px 34px repeat-x,
-    var(--waves) center bottom 6px / 64px 22px repeat-x,
-    radial-gradient(260px 160px at 92% 18%, rgba(255,214,120,.55), transparent 70%),
-    linear-gradient(180deg, var(--sky) 0%, var(--sand) 100%);
+    linear-gradient(180deg, rgba(251,246,236,0) 0%, rgba(251,246,236,.25) 38%, rgba(251,246,236,.86) 78%, var(--sand) 100%),
+    var(--hdr) center top / cover no-repeat;
+  border-bottom:3px solid transparent;border-image:var(--gilt) 1;
 }
+.top .wordmark,.top .eyebrow,.top .sub{text-shadow:0 0 14px rgba(251,246,236,.95),0 0 4px rgba(251,246,236,.9)}
 .top > *{position:relative;z-index:1}
 /* the family photo: a polaroid pinned to the right of the title */
 .top.photo::before{
   content:'';position:absolute;z-index:0;right:16px;top:calc(62px + env(safe-area-inset-top));
   width:92px;height:104px;border-radius:4px;transform:rotate(5deg);
   background:var(--hero) center var(--hero-y, 35%) / cover no-repeat;
-  border:6px solid #fff;border-bottom-width:18px;box-shadow:0 8px 18px -6px rgba(28,37,65,.45);
+  border:6px solid #FFFDF8;border-bottom-width:18px;box-shadow:0 8px 18px -6px rgba(40,30,10,.5);
 }
 .top.photo::after{   /* the bit of tape holding it on */
   content:'';position:absolute;z-index:1;right:44px;top:calc(54px + env(safe-area-inset-top));width:42px;height:16px;
-  background:rgba(255,236,170,.85);transform:rotate(-8deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  background:rgba(226,196,128,.85);transform:rotate(-8deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .top.photo > :not(.back){margin-right:112px}
 .top .back{
   position:absolute;left:14px;top:calc(34px + env(safe-area-inset-top));z-index:2;
   display:inline-flex;align-items:center;gap:6px;min-height:44px;
   font-family:var(--body);font-weight:700;font-size:16px;letter-spacing:0;text-transform:none;
   color:var(--ink);text-decoration:none;padding:9px 16px 9px 12px;border-radius:999px;
-  background:#fff;box-shadow:0 2px 0 rgba(28,37,65,.08), 0 6px 16px -8px rgba(28,37,65,.4);
+  background:var(--card);border:1px solid var(--gold);box-shadow:0 6px 16px -8px rgba(40,30,10,.45);
 }
 .top .back:active{transform:scale(.97)}
 .eyebrow{
   font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:0;text-transform:none;
-  color:var(--red);margin:0 0 4px;
+  color:var(--red);margin:0 0 4px;letter-spacing:.03em;
 }
 .wordmark{
   font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,48px);
@@ -87,7 +85,7 @@ h2.sec:first-child{margin-top:6px}
 
 /* ---------- cards ---------- */
 .card{
-  background:var(--card);border:1px solid #F1E3CD;border-radius:var(--r);box-shadow:var(--shadow);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
   padding:16px 18px;margin-bottom:14px;
 }
 .muted{color:var(--ink-soft)}
@@ -97,7 +95,7 @@ h2.sec:first-child{margin-top:6px}
 
 /* gift tag — the card for "who" and "what's on" */
 .tag{
-  position:relative;background:var(--card);border:1px solid #F1E3CD;border-radius:18px;box-shadow:var(--shadow);
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
   padding:14px 16px 14px 34px;margin-bottom:12px;
 }
 .tag::before{   /* the punched hole */
@@ -114,7 +112,7 @@ h2.sec:first-child{margin-top:6px}
 /* day picker strip used by pages that work day by day */
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px 6px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
-.days button{flex:none;border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px 12px;text-align:center;min-width:62px}
+.days button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 12px;text-align:center;min-width:62px}
 .days button b{display:block;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.05}
 .days button span{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
 .days button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -129,14 +127,14 @@ h2.sec:first-child{margin-top:6px}
   transition:transform .12s ease;
 }
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
-.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #A3182D}
-.btn.green{background:var(--green);color:#fff;box-shadow:0 3px 0 #0B6248}
-.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #650B1C}
+.btn.green{background:var(--green);color:#fff;box-shadow:0 3px 0 #0A3427}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .btn.small{min-height:42px;padding:8px 16px;font-size:15px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.5}
 .chip{
-  display:inline-flex;align-items:center;gap:7px;min-height:42px;border:2px solid var(--line);background:#fff;
+  display:inline-flex;align-items:center;gap:7px;min-height:42px;border:2px solid var(--line);background:var(--card);
   border-radius:999px;padding:7px 15px;font-size:15.5px;font-weight:700;text-decoration:none;color:var(--ink);
 }
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -144,13 +142,13 @@ h2.sec:first-child{margin-top:6px}
 .fab{
   position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:45;
   width:62px;height:62px;border-radius:50%;border:0;font-size:32px;line-height:1;
-  background:var(--red);color:#fff;box-shadow:0 4px 0 #A3182D, 0 12px 24px -8px rgba(160,20,40,.55);
+  background:var(--red);color:#fff;box-shadow:0 4px 0 #650B1C, 0 12px 24px -8px rgba(120,15,30,.55);
 }
 
 /* ---------- forms ---------- */
 label.f{display:block;font-size:15.5px;color:var(--ink);margin:14px 0 6px;font-weight:700}
 .in{
-  width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;
+  width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);
   font-size:18px;min-height:50px;
 }
 .in:focus{outline:none;border-color:var(--sea);box-shadow:0 0 0 4px rgba(22,150,200,.15)}
@@ -159,7 +157,7 @@ textarea.in{min-height:90px;resize:vertical}
 .row > *{flex:1;min-width:0}
 
 /* ---------- bottom sheet ---------- */
-.scrim{position:fixed;inset:0;background:rgba(28,37,65,.5);z-index:70}
+.scrim{position:fixed;inset:0;background:rgba(16,36,28,.55);z-index:70}
 .sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--sand);
   border-radius:26px 26px 0 0;max-height:88vh;overflow:auto;
@@ -179,7 +177,7 @@ textarea.in{min-height:90px;resize:vertical}
 /* ---------- bottom nav: five big buttons with words, the page you're on lit up ---------- */
 .nav{
   position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:2px;
-  background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  background:rgba(255,253,248,.97);border-top:2px solid transparent;border-image:var(--gilt) 1;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   padding:6px 6px calc(6px + env(safe-area-inset-bottom));
   box-shadow:0 -8px 24px -16px rgba(28,37,65,.35);
@@ -190,7 +188,8 @@ textarea.in{min-height:90px;resize:vertical}
   text-transform:none;color:var(--ink-soft);-webkit-tap-highlight-color:transparent;
 }
 .nav b{display:block;font-size:25px;font-weight:400;line-height:1.2;margin-bottom:2px}
-.nav [aria-current="page"]{color:var(--red);background:#FFE6EA}
+.nav b img{display:block;width:36px;height:36px;margin:0 auto}
+.nav [aria-current="page"]{color:var(--red);background:#F6EAD0}
 .nav a:active{background:var(--sand-deep)}
 
 /* ---------- toast & banner ---------- */
@@ -200,7 +199,7 @@ textarea.in{min-height:90px;resize:vertical}
   font-size:16.5px;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center;
 }
 .banner{overflow-wrap:anywhere;
-  background:#FFF1D0;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;
+  background:#FBF0D6;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;
   font-size:15.5px;margin:0 0 14px;
 }
 
@@ -262,9 +261,9 @@ label.fab{display:grid;place-items:center;position:fixed}
 .msg{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 10px;scroll-margin-bottom:110px}
 .msg.me{align-items:flex-end}
 .msg .from{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;margin:6px 0 3px 4px}
-.msg .bub{max-width:86%;background:#fff;border:2px solid #F1E3CD;border-radius:22px 22px 22px 6px;padding:11px 16px;
+.msg .bub{max-width:86%;background:var(--card);border:2px solid var(--line);border-radius:22px 22px 22px 6px;padding:11px 16px;
   font-size:18.5px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px -3px rgba(28,37,65,.18)}
-.msg.me .bub{background:var(--teal);border-color:var(--teal);color:#fff;border-radius:22px 22px 6px 22px}
+.msg.me .bub{background:var(--green);border-color:var(--green);color:#fff;border-radius:22px 22px 6px 22px}
 .msg .at{font-family:var(--body);font-size:12.5px;color:var(--ink-soft);opacity:.8;margin:3px 8px 0}
 /* the message box */
 .composer{display:flex;gap:8px;align-items:flex-end}
@@ -282,7 +281,7 @@ label.fab{display:grid;place-items:center;position:fixed}
 .newtag{display:inline-block;background:var(--red);color:#fff;font-family:var(--body);font-weight:700;font-size:11.5px;letter-spacing:.03em;border-radius:999px;padding:1px 8px;margin-right:2px}
 /* the "New in the family chat" pop-up */
 .popmsgs{display:flex;flex-direction:column;gap:8px}
-.popmsg{background:#fff;border:2px solid #F1E3CD;border-radius:18px;padding:10px 14px}
+.popmsg{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px}
 .popmsg .from{display:flex;align-items:center;gap:7px;font-size:15px}
 .popmsg .from .tm{margin-left:auto;font-size:13.5px;color:var(--ink-soft)}
 .popmsg .tx{font-size:18px;line-height:1.35;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}

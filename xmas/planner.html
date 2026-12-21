@@ -15,7 +15,7 @@
 <title>Day by day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .day{scroll-margin-top:12px}
@@ -43,8 +43,9 @@
 .slots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .slots button b{display:block;font-size:18px;font-weight:400}
 .planlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.planlinks a{background:#fff;border:1px solid #F1E3CD;border-radius:20px;padding:14px 4px 12px;box-shadow:var(--shadow) !important;text-align:center;text-decoration:none;box-shadow:0 1px 0 rgba(18,48,59,.06)}
-.planlinks a b{display:block;font-size:30px;line-height:1.1;font-weight:400}
+.planlinks a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 4px 12px;box-shadow:var(--shadow) !important;text-align:center;text-decoration:none;box-shadow:0 1px 0 rgba(18,48,59,.06)}
+.planlinks a b{display:block;font-size:40px;line-height:52px;height:52px;font-weight:400}
+.planlinks a b img{display:block;width:52px;height:52px;margin:0 auto}
 .planlinks a span{display:block;font-size:16.5px;font-weight:700;margin-top:4px;line-height:1.2}
 </style>
 </head>
@@ -57,10 +58,10 @@
 </header>
 <main>
   <nav class="planlinks">
-    <a href="food.html"><b>🍤</b><span>Meals &amp; Christmas lunch</span></a>
+    <a href="food.html"><b><img src="icons/food.webp" alt="" width="52" height="52"></b><span>Meals &amp; Christmas lunch</span></a>
     <a href="food.html#happy"><b>🍹</b><span>Happy hour</span></a>
-    <a href="signup.html"><b>✋</b><span>Sign-up sheet</span></a>
-    <a href="shopping.html"><b>🛒</b><span>Shopping &amp; esky</span></a>
+    <a href="signup.html"><b><img src="icons/signup.webp" alt="" width="52" height="52"></b><span>Sign-up sheet</span></a>
+    <a href="shopping.html"><b><img src="icons/shopping.webp" alt="" width="52" height="52"></b><span>Shopping &amp; esky</span></a>
   </nav>
   <div class="card hide" id="itin" style="border-left:5px solid var(--gold)">
     <b style="font-family:var(--display);font-size:18px" id="itinTitle">The family itinerary</b>
