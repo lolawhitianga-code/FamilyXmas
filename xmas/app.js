@@ -143,6 +143,10 @@ const GONE = { "p-imx2rnbfc7ktr5":"h10-ken", "p-imx1al08gyqkwk":null };
 { const old = localStorage.getItem("xmas_me");
   if(old in GONE){ const p = _people.find(x => x.id === GONE[old]); p ? rememberMe(p) : ["xmas_me", "xmas_me_name", "xmas_me_hh"].forEach(k => localStorage.removeItem(k)); } }
 { const saved = localStorage.getItem("xmas_me"); if(saved) me = _people.find(p => p.id === saved) || { id:saved, name:localStorage.getItem("xmas_me_name") || "You", label:localStorage.getItem("xmas_me_name") || "You", hh:localStorage.getItem("xmas_me_hh") || "", colour:"#3E5A63" }; }
+if(me && me.id === "h06-gemma"){
+  const pic = document.querySelector(".logo picture");
+  if(pic) pic.innerHTML = `<img src="logo-gemma.webp" alt="Townsend Family Christmas 2026 — Bateau Bay NSW" width="900" height="626">`;
+}
 function rememberMe(p){ me = p; localStorage.setItem("xmas_me", p.id); localStorage.setItem("xmas_me_name", p.name); localStorage.setItem("xmas_me_hh", p.hh || ""); }
 /** Sign in as p on this device. Refused (false) if this device is locked to someone else — see DEVICE LOCK. */
 export function setMe(p){
