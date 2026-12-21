@@ -9,7 +9,7 @@
    ============================================================ */
 import { HOUSEHOLDS as BASE_HH, HH_COLOURS, SURNAMES } from "./people.js";
 
-export const BUILD = "x56";
+export const BUILD = "x57";
 
 /* "Bigger writing" — one switch (front page and home page) makes every page about a sixth bigger.
    Kept on this phone only, and put on before anything is drawn so pages don't jump. */
@@ -168,6 +168,20 @@ function forget(){
    STORAGE — Firestore (xmas_* collections) or this device
    ============================================================ */
 let _cloud = null;
+const clearStuckSaves = () => new Promise(res => {
+  const name = `firestore/[DEFAULT]/${FIREBASE.projectId}/main`, open = indexedDB.open(name);
+  open.onupgradeneeded = () => open.transaction.abort();
+  open.onerror = () => res();
+  open.onsuccess = () => {
+    const db = open.result, count = db.transaction("mutations").objectStore("mutations").count();
+    count.onsuccess = () => {
+      db.close();
+      if(count.result < 200) return res();
+      const del = indexedDB.deleteDatabase(name);
+      del.onsuccess = del.onerror = () => res();
+    };
+  };
+});
 function cloud(){
   if(_cloud) return _cloud;
   _cloud = (async () => {
@@ -183,6 +197,7 @@ function cloud(){
       catch(e){ /* rules may still let us in */ }
       let db;
       try{
+        await withTimeout(clearStuckSaves(), 5000);
         db = fs.initializeFirestore(app, {
           localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() })
         });
@@ -976,7 +991,7 @@ function markSeen(room, t){
   col("chatseen").set(me.id, { [room]: t }).catch(() => {});
 }
 export function chatSeen(room){
-  const last = _chat.filter(m => m.room === room).reduce((t, m) => Math.max(t, m.createdAt || 0), Date.now());
+  const last = _chat.filter(m => m.room === room).reduce((t, m) => Math.max(t, m.createdAt || 0), 0);
   markSeen(room, last);
   paintChatBadge();
 }
