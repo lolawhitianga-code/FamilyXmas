@@ -105,7 +105,13 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
   <small>Say: only people near you in the camp see it. Yell out: goes to the whole family chat.</small>
 </form>
 <div id="load"><b>Setting up camp…</b><span id="loadText">Pitching the tents and filling the pool</span></div>
-<main><p class="buildstamp">build x119</p></main>
+<main><p class="buildstamp">build x120</p></main>
+<script>
+var campErrors = [], campStart = Date.now();
+addEventListener("error", function(e){ campErrors.push(e.message + " " + String(e.filename || "").split("/").pop() + ":" + e.lineno); });
+addEventListener("unhandledrejection", function(e){ campErrors.push(String(e.reason && e.reason.stack || e.reason)); });
+setTimeout(function(){ var l = document.getElementById("load"); if(l && !l.querySelector("a")){ l.innerHTML = '<b>Camp got stuck</b><span></span><a class="btn red" href="camp.html">Try again</a><a class="btn ghost" href="home.html">Back to the app</a>'; l.querySelector("span").textContent = campErrors.length ? "Send Lola a screenshot of this: " + campErrors[0].slice(0, 160) : "Your internet might be slow. Have another go."; } }, 25000);
+</script>
 
 <script type="module">
 import { boot, me, col, people, households, household, person, pname, onPeople, atCamp, hereOn, saveHousehold, badge, esc, toast, openSheet, closeSheet, celebrate, playSound, isMuted, setMuted, watchTrip, tripDays, tripDayToday, fmtLong, SLOTS, todayIso, CHAT_ALL, onChat, chatRows, sendChat, openDm, chatViewing, chatSeen, babyPics, isKay, GAMES, gameUrl, casinoLobby, casinoBalance, noPokies, mapsLink } from "./app.js";
@@ -115,7 +121,7 @@ import { S, TYPES, SITES, SITE, siteName, findSite, toW, toP, ROADS, PATHS, SAND
 
 const $ = id => document.getElementById(id), sorry = e => toast("Couldn't save that. " + e.message);
 const start3d = async () => {
-  try{ return await import("./camp3d.js"); }catch(e){ return null; }
+  try{ return await import("./camp3d.js"); }catch(e){ campErrors.push(String(e.stack || e)); return null; }
 };
 
 if(boot("camp.html")){
@@ -127,25 +133,23 @@ if(boot("camp.html")){
   const card = g => ({ name:SHORT[g.file] || g.name, icon:ICON[g.file], file:g.file, href:gameUrl(g), closed:g.closed, kind:TABLE.includes(g.file) ? "table" : g.kind });
   const games = [{ name:"Tribal Troubles", icon:"🛶", href:"tribal.html" }, ...GAMES.filter(g => g.kind === "fun" && !TABLE.includes(g.file)).map(card)], casino = quiet ? [] : GAMES.map(card).filter(g => g.kind !== "fun");
 
-  const [m3, look3] = await Promise.all([start3d(), import("./campworld.js").catch(() => null)]);
   let camp = null, mine = {}, rows = [], shopping = [], recipes = [], plan = [], trip = null, seenChat = Date.now(), lastSent = {}, sentAt = 0, heartbeat = 0, writes = 0, joined = false, daylight = "auto";
+  const TESTER = "h06-gemma", steps = [], visit = me.id + "-" + campStart; let noteT = 0;
+  const report = () => col("camplog").set(visit, { who:me.id, at:campStart, build:"x120", device:navigator.userAgent, screen:`${innerWidth}x${innerHeight} at ${devicePixelRatio}`, steps:steps.slice(-80), errors:campErrors.slice(0, 20), open:!$("load"), speed:camp ? camp.info() : null }).catch(() => {});
+  function note(step){ if(me.id !== TESTER) return; steps.push(((Date.now() - campStart) / 1000).toFixed(1) + "s " + step); clearTimeout(noteT); noteT = setTimeout(report, 800); }
+  note("page open");
+  const [m3, look3] = await Promise.all([start3d(), import("./campworld.js").catch(() => null)]);
   const { SKIN, HAIR, SHIRT, STYLES, HATS, SIZES, hash } = look3 || {};
   const plainLook = id => { const h = hash(id), g = hash(id + "x"); return { skin:SKIN[Math.floor(h * 3)], hair:HAIR[Math.floor(g * 5)], style:"short", shirt:person(id).colour, hat:hash(id + "h") < .5 ? "santa" : "none", size:"middle" }; };
   const lookOf = id => ({ ...plainLook(id), ...((rows.find(r => r.id === id) || {}).look || {}) }), myLook = () => ({ ...plainLook(me.id), ...(mine.look || store("look") || {}) });
 
   const doors = { door:["pop", .4], car:["coin1", .2], bump:["pop", .7] };
-  if(m3) try{
-    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), stick:$("stick"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
-  }catch(e){ console.warn(e); }
-  if(!camp){ $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["stick", "side", "top"].forEach(i => $(i).hidden = true); }
-  else run();
-
   function run(){
     Object.assign(camp.me, { id:me.id, name:me.name, look:myLook() });
     onPeople(paintFolk); setInterval(paintPlace, 700); setInterval(() => push(false), 1000); setInterval(paintLive, 5000); setInterval(clock, 60000); clock(); audio();
     world.subscribe(got); col("shopping").subscribe(r => { shopping = r; paintBoards(); paintShop(); }); col("recipes").subscribe(r => { recipes = r; }); col("planner").subscribe(r => { plan = r; paintBoards(); }); watchTrip(t => { trip = t; paintBoards(); });
-    onChat(chatIn); babyBoard(); document.addEventListener("visibilitychange", () => { if(document.hidden){ camp.stop(); world.set(me.id, { seen:0 }).catch(() => {}); lastSent = {}; } else { camp.start(); push(true); } });
-    setTimeout(() => { $("load").remove(); if(!store("met")) welcome(); else if(!findSite(hh().site) && atCamp(hh())) toast("Pick where you're staying: Menu, then My cabin or site", 4200); }, 600);
+    onChat(chatIn); babyBoard(); document.addEventListener("visibilitychange", () => { if(document.hidden){ note("left the page"); camp.stop(); world.set(me.id, { seen:0 }).catch(() => {}); lastSent = {}; } else { camp.start(); push(true); } });
+    setTimeout(() => { $("load").remove(); note("camp open"); if(me.id === TESTER){ let seen = 0; setInterval(() => { const n = camp.info().frames; if(!document.hidden){ note(`${Math.round((n - seen) / 30)} pictures a second, ${camp.where()}`); } seen = n; }, 30000); addEventListener("error", () => note("error")); addEventListener("unhandledrejection", () => note("error")); $("world").addEventListener("webglcontextlost", () => note("3D picture lost")); } if(!store("met")) welcome(); else if(!findSite(hh().site) && atCamp(hh())) toast("Pick where you're staying: Menu, then My cabin or site", 4200); }, 600);
   }
 
   function clock(){ const at = new Date().toLocaleTimeString("en-GB", { timeZone:"Australia/Sydney", hour12:false }).split(":"); camp.setHour(daylight === "auto" ? (+at[0] % 24) + at[1] / 60 : daylight); }
@@ -270,7 +274,7 @@ if(boot("camp.html")){
   function dress(){ const L = myLook(), sw = (k, l) => `<div class="chips">${l.map(c => `<button class="sw" style="background:${c}" data-${k}="${c}" aria-pressed="${L[k] === c}" aria-label="${k} colour"></button>`).join("")}</div>`, ch = (k, l) => `<div class="chips">${l.map(([v, t]) => `<button class="chip${L[k] === v ? " on" : ""}" data-${k}="${v}">${t}</button>`).join("")}</div>`;
     const sh = openSheet(`<h3>How I look</h3><h4>Shirt</h4>${sw("shirt", [...new Set([me.colour, ...SHIRT])])}<h4>Hat</h4>${ch("hat", [["santa", "🎅 Santa"], ["cap", "🧢 Cap"], ["sun", "👒 Sun hat"], ["none", "None"]])}<h4>Hair</h4>${ch("style", [["short", "Short"], ["long", "Long"], ["bun", "Bun"], ["none", "Bald"]])}${sw("hair", HAIR)}<h4>Skin</h4>${sw("skin", SKIN)}<h4>Size</h4>${ch("size", [["tall", "Tall"], ["middle", "Middle"], ["small", "Kid"], ["little", "Little one"]])}<button class="btn red wide" id="dOk">Done</button>`);
     sh.el.onclick = e => { if(e.target.id === "dOk"){ closeSheet(); return; } const d = e.target.closest("[data-shirt],[data-hat],[data-style],[data-hair],[data-skin],[data-size]"); if(!d) return; const [k, v] = Object.entries(d.dataset)[0], n = { ...myLook(), [k]:v }; mine.look = n; keep("look", n); camp.me.look = n; world.set(me.id, { look:n }).catch(sorry); const y = sh.el.scrollTop; dress(); document.getElementById("xmas-sheet").scrollTop = y; }; }
-  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> ${touch ? "use the round stick, or tap where you want to go" : "arrow keys or W A S D, or click where you want to go"}</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p><div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
+  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> ${touch ? "use the round stick, or tap where you want to go" : "arrow keys or W A S D, or click where you want to go"}</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p>${me.id === TESTER ? `<p class="small muted">You're our test user, so the camp sends Lola your phone type, loading times, errors and which parts you visit. It never sends your chats.</p>` : ""}<div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
   $("menu").onclick = menu; $("mapBtn").onclick = goTo; $("here").onclick = goTo;
 
   /* sound */
@@ -279,6 +283,14 @@ if(boot("camp.html")){
     const go = () => { if(ctx){ ctx.resume(); return; } ctx = new (window.AudioContext || window.webkitAudioContext)(); LOOPS.forEach(n => add(n).catch(() => {})); }; addEventListener("pointerdown", go); addEventListener("keydown", go); document.addEventListener("visibilitychange", () => { if(ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
     setInterval(() => { if(!ctx) return; const m = camp.me, off = isMuted(), [px, py] = toP(m.x, m.z), out = !m.room, sea = out ? Math.max(.03, 1 - Math.abs(py - lineY(SHORE, px)) / 260) : .02, bw = toW(BUILDINGS.bar.x, BUILDINGS.bar.y), bar = m.room === "bar" ? 1 : out ? Math.max(0, .35 - Math.hypot(m.x - bw[0], m.z - bw[1]) / 90) : 0, c = camp.car(), v = m.mode === "drive" && c ? Math.abs(c.v) : -1;
       const want = { "camp-waves":sea * .5, "camp-birds":out && !camp.sun() ? .22 : 0, "camp-crickets":out && camp.sun() ? .25 : 0, "bar-music":bar * .3, "bar-chatter":bar * .32, "car-engine":v < 0 ? 0 : .1 + v * .008 }; for(const k in L) L[k].g.gain.setTargetAtTime(off ? 0 : want[k], ctx.currentTime, .25); if(L["car-engine"] && v >= 0) L["car-engine"].s.playbackRate.setTargetAtTime(.75 + v * .055, ctx.currentTime, .2); }, 300); }
+
+  note("3D files in");
+  if(m3) try{
+    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), stick:$("stick"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { note("at " + camp.where()); paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
+  }catch(e){ campErrors.push(String(e.stack || e)); note("3D failed"); }
+  note("3D built");
+  if(!camp){ $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["stick", "side", "top"].forEach(i => $(i).hidden = true); }
+  else run();
 }
 </script>
 </body>

@@ -140,7 +140,7 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   const carSpot = { icon:"🚗", label:"Drive your car", act:"drive" };
 
   setSky();
-  camp = { me, view, enter, leave, go, drive, park, act, stage, boards, keys, sun:() => night, info:() => ({ calls:R.info.render.calls, tris:R.info.render.triangles, level }), kitchenList:() => rooms.has("kitchen") ? rooms.get("kitchen").list.material.map : null,
+  camp = { me, view, enter, leave, go, drive, park, act, stage, boards, keys, sun:() => night, info:() => ({ calls:R.info.render.calls, tris:R.info.render.triangles, level, frames:frame }), kitchenList:() => rooms.has("kitchen") ? rooms.get("kitchen").list.material.map : null,
     where:whereName, room:() => room, car:() => myCar, near:() => shown.filter(p => Math.hypot(p.x - me.x, p.z - me.z) < 3).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0],
     setHour(h){ hour = h; setSky(); },
     walk(x, z){ walkTo = [x, z]; stuck = 0; },
