@@ -78,6 +78,11 @@ const defDay = () => {
   const d = tripDays(trip), a = d[0].iso, z = d[d.length - 1].iso; return t < a ? a : t > z ? z : t;
 };
 const dayLabel = iso => { try{ return fmtDay(fromIso(iso)); }catch(e){ return iso; } };
+const shareFaces = () => {
+  const newest = new Map();
+  [...rows].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach(r => (r.tags || []).forEach(t => newest.set(t.who || t.name.toLowerCase(), t)));
+  col("faces").set("all", { list:JSON.stringify([...newest.values()]) }).catch(() => {});
+};
 const tagNames = r => (r.tags || []).map(t => t.name).join(", ");
 
 function paint(){
@@ -142,10 +147,10 @@ function tagSheet(src, tags, title){
       `<span class="chip"><img src="${t.img}" alt="">${esc(t.name)}<button data-x="${i}" aria-label="Remove ${esc(t.name)}">✕</button></span>`).join(""); };
     const add = () => {
       const b = square(), name = chosen(), who = q("#tw").value === "else" ? "" : q("#tw").value;
-      const cv = document.createElement("canvas"); cv.width = cv.height = 240;
-      cv.getContext("2d").drawImage(img, b.x, b.y, b.s, b.s, 0, 0, 240, 240);
+      const cv = document.createElement("canvas"); cv.width = cv.height = 200;
+      cv.getContext("2d").drawImage(img, b.x, b.y, b.s, b.s, 0, 0, 200, 200);
       const i = list.findIndex(t => who ? t.who === who : !t.who && t.name.toLowerCase() === name.toLowerCase());
-      list.splice(i < 0 ? list.length : i, 1, { who, name, img:cv.toDataURL("image/jpeg", 0.8) });
+      list.splice(i < 0 ? list.length : i, 1, { who, name, img:cv.toDataURL("image/jpeg", 0.75) });
       tap = null; place(); q("#tw").value = ""; q("#tn").value = ""; q("#tn").classList.add("hide"); chips();
     };
     const finish = v => { done = true; closeSheet(); res(v); };
@@ -175,15 +180,18 @@ $("file").addEventListener("change", async () => {
 
 async function putUp(imgs){
   const day = defDay();
+  let named = false;
   try{
     for(let i = 0; i < imgs.length; i++){
       const tags = await tagSheet(imgs[i], [], imgs.length > 1 ? `Who's in it? ${i + 1} of ${imgs.length}` : "Who's in it?");
       if(!tags){ const left = imgs.length - i; toast(`${left} photo${left === 1 ? "" : "s"} not put up — ${left === 1 ? "it needs" : "they need"} a name`, 4000); return; }
       await wall.add({ data:imgs[i], caption:"", day, who:me.id, bg:true, tags });
+      if(tags.length) named = true;
       if(!i) celebrate("photo");
     }
     toast(imgs.length > 1 ? "Photos are up" : "Photo is up");
   }catch(e){ toast("Couldn't save — " + e.message); }
+  finally{ if(named) shareFaces(); }
 }
 
 /* ---------- edit ---------- */
@@ -204,11 +212,11 @@ function editSheet(r){
   q("#tag").onclick = async () => {
     const tags = await tagSheet(r.data, r.tags, "Who's in it?");
     if(!tags) return;
-    try{ await wall.update(r.id, { tags }); }catch(e){ toast("Couldn't save — " + e.message); }
+    try{ await wall.update(r.id, { tags }); shareFaces(); }catch(e){ toast("Couldn't save — " + e.message); }
   };
   q("#del").onclick = async () => {
     if(!armed){ armed = true; q("#del").textContent = "Really delete?"; return; }
-    closeSheet(); try{ await wall.remove(r.id); toast("Photo deleted"); }catch(e){ toast("Couldn't delete — " + e.message); }
+    closeSheet(); try{ await wall.remove(r.id); if(r.tags?.length) shareFaces(); toast("Photo deleted"); }catch(e){ toast("Couldn't delete — " + e.message); }
   };
 }
 
