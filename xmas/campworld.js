@@ -79,6 +79,7 @@ function buildMask(){
   x.strokeStyle = "#fff"; x.lineWidth = 8; x.strokeRect(X0, Y0, MW, MH);
   const d = x.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for(let i = 0; i < mask.length; i++) mask[i] = d[i * 4] > 127 ? 1 : d[i * 4 + 2] > 127 ? 2 : 0;
 }
+export const solidAt = (x, z) => blocks.some(([bx, bz, w, d, ry]) => { const a = x - bx, b = z - bz, c = Math.cos(ry), s = Math.sin(ry); return Math.abs(a * c - b * s) < w / 2 && Math.abs(a * s + b * c) < d / 2; });
 const maskAt = (x, z) => { const [px, py] = toP(x, z), i = Math.round(px - X0), j = Math.round(py - Y0); return i < 0 || j < 0 || i >= MW || j >= MH ? 1 : mask[j * MW + i]; };
 export const blockedOut = (x, z) => maskAt(x, z) === 1, onRoad = (x, z) => maskAt(x, z) === 2;
 export const inPool = (x, z) => { const [px, py] = toP(x, z); return ((px - POOL.x + 14) / 34) ** 2 + ((py - POOL.y) / 24) ** 2 < 1 || ((px - POOL.x - 24) / 22) ** 2 + ((py - POOL.y - 5) / 17) ** 2 < 1; };
@@ -191,6 +192,7 @@ const treeGeo = {
   pine: () => solo(b => { b.cyl(0, 0, 0, .22, 8, "#7D6A55"); for(let i = 0; i < 7; i++) b.add(G.cone, 0, 1.6 + i * 1, 0, 4.2 - i * .52, .9, 4.2 - i * .52, i % 2 ? "#3F6B45" : "#4A7A4F"); }),
   bush: () => solo(b => { b.ball(0, .5, 0, .9, "#6C9247", .7); b.ball(.8, .4, .3, .65, "#7FA653", .7); b.ball(-.6, .35, -.4, .6, "#587E3C", .7); })
 };
+export const trunks = [];
 function forest(group){
   const lists = { gum:[], palm:[], pine:[], bush:[] }, r = rng(.123), inside = (p, x, y) => { let c = false; for(let i = 0, j = p.length - 1; i < p.length; j = i++) if((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const nearRoad = (x, y, g) => ROADS.some(o => o.p.some((q, i) => { if(!i) return false; const [ax, ay] = o.p[i-1], dx = q[0] - ax, dy = q[1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < o.w / 2 + g; }));
@@ -201,19 +203,27 @@ function forest(group){
   [[560,150],[548,170],[536,215],[655,232],[570,130],[600,404],[570,470],[540,480],[430,425],[432,478],[660,440],[742,315],[798,300],[735,372],[1100,296],[1130,312],[890,215],[1000,372],[1020,390],[948,205],[995,250],[440,215],[480,222],[520,215],[238,380],[318,440]].forEach(([x, y], i) => { put("palm", x, y, .8 + r() * .35); });
   [[570,508],[660,462],[850,456],[960,462],[555,60],[700,48],[420,40]].forEach(([x, y]) => put("pine", x, y, 1 + r() * .5));
   { let n = 0, g = 0; while(n < (light ? 30 : small ? 90 : 170) && g++ < 5000){ const x = -230 + r() * 960, y = -670 + r() * 640; if(!nearRoad(x, y, 12) && !HOUSES.some(h => Math.hypot(h[0] - x, h[1] - y) < 30) && !TOWN.some(t => Math.hypot(t.x - x, t.y - y) < 32 + t.w)){ put(r() < .7 ? "gum" : "palm", x, y, .8 + r() * .5); n++; } } }
+  trunks.push(...lists.gum, ...lists.palm, ...lists.pine);
   const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
   Object.entries(lists).forEach(([k, l]) => { const im = new T.InstancedMesh(treeGeo[k](), matSolid, l.length); l.forEach(([x, z, s, a], i) => { im.setMatrixAt(i, m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, a), new T.Vector3(s, s, s))); im.setColorAt(i, new T.Color().setHSL(.27, .12, .82 + r() * .18)); }); im.castShadow = !small || k === "palm" || k === "pine"; im.frustumCulled = false; group.add(im); });
 }
 
-function numbers(group, posts){
+export const signs = [];
+let signFaces = null, signPosts = null;
+function numbers(group){
+  signPosts = instanced(group, b => b.cyl(0, 0, 0, .05, 1.05, "#7C5B3E"), SITES.length); signPosts.count = SITES.length;
   const cols = 14, c = 72, tex = canvasTex(cols * c, cols * c, x => { x.textAlign = "center"; x.textBaseline = "middle"; SITES.forEach((s, i) => { const X = i % cols * c, Y = Math.floor(i / cols) * c; x.fillStyle = TYPES[s.type].colour; x.fillRect(X, Y, c, c); x.fillStyle = "#fff"; x.fillRect(X + 4, Y + 12, c - 8, c - 24); x.fillStyle = "#163A2E"; x.font = "700 38px sans-serif"; x.fillText(s.id, X + c / 2, Y + c / 2 + 2, c - 12); }); });
   const p = [], u = [], n = [];
   SITES.forEach((s, i) => { const t = TYPES[s.type], [x, z, a] = frontOf(s, .4), sx = (t.group === "cabin" ? -t.w / 2 + .2 : -2.8), cx = x + Math.cos(a) * sx, cz = z - Math.sin(a) * sx, w = .42;
-    posts.cyl(cx, 0, cz, .05, 1.05, "#7C5B3E");
+    place(signPosts, i, cx, 0, cz, 0); signs.push({ i, x:cx, z:cz, dir:0, down:false, fall:0 });
     const X = i % cols / cols, Y = 1 - Math.floor(i / cols) / cols, e = 1 / cols, q = [[-w, .9, X, Y - e], [w, .9, X + e, Y - e], [w, 1.74, X + e, Y], [-w, 1.74, X, Y]];
     for(const back of [0, 1]) [0, 1, 2, 0, 2, 3].forEach(j => { const v = q[j], m = back ? -1 : 1, o = back ? -.07 : .07; p.push(cx + Math.cos(a) * v[0] * m + Math.sin(a) * o, v[1], cz - Math.sin(a) * v[0] * m + Math.cos(a) * o); u.push(v[2], v[3]); n.push(Math.sin(a) * m, 0, Math.cos(a) * m); }); });
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute("uv", new T.BufferAttribute(new Float32Array(u), 2)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(n), 3));
-  group.add(new T.Mesh(g, new T.MeshLambertMaterial({ map:tex })));
+  signFaces = new T.Mesh(g, new T.MeshLambertMaterial({ map:tex })); group.add(signFaces); signs.forEach(s => { s.flat = p.slice(s.i * 36, s.i * 36 + 36); });
+}
+export function tiltSign(s, angle){
+  _q.setFromAxisAngle(_v.set(Math.cos(s.dir), 0, -Math.sin(s.dir)), angle); signPosts.setMatrixAt(s.i, _m.compose(_v.set(s.x, 0, s.z), _q, _s.set(1, 1, 1))); signPosts.instanceMatrix.needsUpdate = true;
+  const p = signFaces.geometry.attributes.position; for(let j = 0; j < 12; j++){ _v.set(s.flat[j * 3] - s.x, s.flat[j * 3 + 1], s.flat[j * 3 + 2] - s.z).applyQuaternion(_q); p.setXYZ(s.i * 12 + j, _v.x + s.x, _v.y, _v.z + s.z); } p.needsUpdate = true;
 }
 
 function extras(b, gl, gw){
@@ -263,7 +273,7 @@ export function buildWorld(scene, names, quiet){
   Object.keys(BUILDINGS).filter(k => !(quiet && k === "casino")).forEach(k => { const o = BUILDINGS[k], [x, z] = toW(o.x, o.y); building(b, { box:(...a) => gl.at(x, 0, z, rad(o.f), () => gl.box(...a)) }, k, out); });
   extras(b, { at:(...a) => gl.at(...a), box:(...a) => gl.box(...a), cyl:(x, y, z, r, h, c) => { const [px, pz] = toW(POOL.x, POOL.y); gl.cyl(px + x, y, pz + z, r, h, c); } }, gw);
   TOWN.forEach(t => shop(b, gl, t, out, names[t.place] || ""));
-  numbers(out, b); forest(out);
+  numbers(out); forest(out);
   b.into(out, matSolid); gl.into(out, matGlass, false); gw.into(out, matGlow, false);
   const k = light ? .8 : small ? 1.34 : 1.9; out.add(groundMesh(-140, -60, 1500, 1060, k, [120, 100])); out.add(groundMesh(-260, -700, 1020, 640, light ? .5 : small ? 1 : 1.5, [1, 1])); out.add(groundMesh(760, -700, 660, 640, .3, [1, 1]));
   const base = new T.Mesh(new T.PlaneGeometry(1600, 700).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color:"#6C8F50" })); base.position.set(0, -.25, -335); out.add(base);
@@ -284,7 +294,8 @@ const VAN = b => { b.box(0, .55, 0, 2.3, 2, 5.2, "#FFFFFF"); b.box(0, 1.1, 0, 2.
 const TENT = b => { b.gable(0, 0, 0, 3.6, 2.1, 4, "#FFFFFF"); b.add(G.gable, 0, 0, 2.02, 1.4, 1.5, .05, "#3A3F42"); b.box(0, 2.08, 0, .06, .05, 4.8, "#BBB"); };
 export function instanced(group, make, max){ const im = new T.InstancedMesh(solo(make), matSolid, max); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; group.add(im); return im; }
 export const VEHICLES = { WAGON, UTE, VAN, TENT };
-export function place(im, i, x, y, z, ry, col, s = 1){ im.setMatrixAt(i, _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(s, s, s))); if(col) im.setColorAt(i, _c.set(col)); im.instanceMatrix.needsUpdate = true; if(im.instanceColor) im.instanceColor.needsUpdate = true; }
+const _tilt = new T.Euler(0, 0, 0, "YXZ");
+export function place(im, i, x, y, z, ry, col, s = 1, rx = 0, rz = 0){ im.setMatrixAt(i, _m.compose(_v.set(x, y, z), _q.setFromEuler(_tilt.set(rx, ry, rz)), _s.set(s, s, s))); if(col) im.setColorAt(i, _c.set(col)); im.instanceMatrix.needsUpdate = true; if(im.instanceColor) im.instanceColor.needsUpdate = true; }
 
 const W = "#ffffff";
 const PARTS = {

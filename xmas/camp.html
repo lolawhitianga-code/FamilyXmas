@@ -31,6 +31,7 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
 .ctag.npc button{background:rgba(22,58,46,.55);font-weight:400}
 .ctag.mine button{background:var(--red)}
 .ctag.sign button{background:rgba(255,253,248,.94);color:var(--ink);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#xmas-toast{top:calc(84px + env(safe-area-inset-top));bottom:auto}
 .ctag.goal button{pointer-events:none;width:44px;height:24px;padding:0;background:rgba(242,179,61,.45);border:3px solid #fff;border-radius:50%}
 .ctag.spot button{background:var(--card);font-size:20px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .ctag p{margin:0 0 5px;max-width:220px;background:#fff;color:var(--ink);font-size:16px;line-height:1.25;padding:8px 12px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);overflow-wrap:anywhere}
@@ -102,7 +103,7 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
   <small>Say: only people near you in the camp see it. Yell out: goes to the whole family chat.</small>
 </form>
 <div id="load"><b>Setting up camp…</b><span id="loadText">Pitching the tents and filling the pool</span></div>
-<main><p class="buildstamp">build x122</p></main>
+<main><p class="buildstamp">build x123</p></main>
 <script>
 var campErrors = [], campStart = Date.now();
 addEventListener("error", function(e){ campErrors.push(e.message + " " + String(e.filename || "").split("/").pop() + ":" + e.lineno); });
@@ -137,6 +138,10 @@ if(boot("camp.html")){
   const lookOf = id => ({ ...plainLook(id), ...((rows.find(r => r.id === id) || {}).look || {}) }), myLook = () => ({ ...plainLook(me.id), ...(mine.look || store("look") || {}) });
 
   const doors = { door:["pop", .4], car:["coin1", .2], bump:["pop", .7] };
+  const CAR = { crash:["", "fw1", .8, .8], tyre:["💥 Blown tyre!", "pop", 1, .6], fire:["🔥 The engine's on fire! Keep going…", "fw1", .7, .6], roll:["🙃 You rolled it!", "fw1", .9, .6] };
+  function onCar(k){ const [text, snd, vol, rate] = CAR[k]; playSound(snd, vol, 0, rate); if(text) toast(text, 2600); }
+  function shout(text){ if(isMuted() || !("speechSynthesis" in window)) return; speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { lang:"en-AU", rate:1.15, pitch:.8 + Math.random() * .6 })); }
+  function onHit(p, line, x, z){ shout(line); if(p.live) push(true, { hit:p.id, hitAt:Date.now(), hitLine:line, hitBy:[+x.toFixed(1), +z.toFixed(1)] }); }
   function run(){
     Object.assign(camp.me, { id:me.id, name:me.name, look:myLook() });
     onPeople(paintFolk); setInterval(paintPlace, 700); setInterval(() => push(false), 1000); setInterval(paintLive, 5000); setInterval(clock, 60000); clock(); audio();
@@ -154,30 +159,31 @@ if(boot("camp.html")){
     if(!camp) return; const here = households().filter(h => atCamp(h) || h.id === me.hh), taken = {}; let free = 0;
     camp.setFolk(here.filter(atCamp).flatMap(h => { const s = findSite(h.site); return people().filter(p => p.hh === h.id && p.id !== me.id).map((p, n) => ({ id:p.id, name:p.label, hh:h.id, look:lookOf(p.id), site:s && s.id, n })); }));
     const v = []; here.forEach(h => { const s = findSite(h.site); let at; if(s){ const n = taken[s.id] = (taken[s.id] || 0) + 1; at = camp.parked(s); if(n > 1){ at[0] += Math.sin(at[2] - Math.PI / 2) * -2.3 * (n - 1); } if(TYPES[s.type].group === "site" && n === 1){ const [x, z] = toW(s.x, s.y); v.push({ kind:s.type === "camping" && h.stay !== "Caravan" ? "TENT" : "VAN", x, z, r:s.f * Math.PI / 180, col:s.type === "camping" && h.stay !== "Caravan" ? h.colour : "#FFFFFF" }); } } else at = camp.bay(free++);
-      const c = rows.filter(r => r.carAt && person(r.id).hh === h.id && Date.now() - r.carAt < 43200000).sort((a, b) => b.carAt - a.carAt)[0]; if(c) at = c.car; v.push({ car:1, hh:h.id, kind:hash(h.id) > .5 ? "UTE" : "WAGON", x:at[0], z:at[1], r:at[2], v:0, col:h.colour }); });
+      const c = rows.filter(r => r.carAt && person(r.id).hh === h.id && Date.now() - r.carAt < 43200000).sort((a, b) => b.carAt - a.carAt)[0]; if(c) at = c.car; v.push({ car:1, hh:h.id, kind:hash(h.id) > .5 ? "UTE" : "WAGON", x:at[0], z:at[1], r:at[2], v:0, col:h.colour, hurt:c && c.hurt && { tyres:c.hurt[0], fire:c.hurt[1] } }); });
     SITES.forEach(s => { if(TYPES[s.type].group === "site" && !taken[s.id] && hash(s.id + "v") < (s.type === "camping" ? .22 : .3)){ const [x, z] = toW(s.x, s.y), tent = s.type === "camping"; v.push({ kind:tent ? "TENT" : "VAN", x, z, r:s.f * Math.PI / 180, col:tent ? ["#E8A33D", "#4F8FA8", "#7FA65A", "#C8553D"][Math.floor(hash(s.id) * 4)] : "#FFFFFF" }); } });
     camp.setVehicles(v, me.hh);
   }
   const heard = {}; let known = new Set();
   function got(r){
     rows = r; mine = r.find(x => x.id === me.id) || {}; camp.me.look = myLook();
-    if(!joined){ joined = true; r.forEach(x => heard[x.id] = [x.sayAt || 0, x.emoAt || 0]); push(true); }
+    if(!joined){ joined = true; r.forEach(x => heard[x.id] = [x.sayAt || 0, x.emoAt || 0, x.hitAt || 0]); push(true); }
     paintLive(); paintFolk();
   }
   function paintLive(){
     const on = liveOnes(), ids = new Set(on.map(r => r.id)); known.forEach(id => { if(!ids.has(id)) camp.live(id, null); });
-    on.forEach(r => { const p = person(r.id), h = heard[r.id] = heard[r.id] || [0, 0]; let emo = "";
+    on.forEach(r => { const p = person(r.id), h = heard[r.id] = heard[r.id] || [0, 0, 0]; let emo = "";
       if(!known.has(r.id) && joined) toast(`${p.label} is in the camp`, 2200);
       if((r.emoAt || 0) > h[1]){ h[1] = r.emoAt; emo = r.emo; if(r.emoTo === me.id) toast(`${p.label} ${r.emo === "hug" ? "gave you a hug 🤗" : r.emo === "five" ? "high-fived you 🙌" : "waved at you 👋"}`, 3000); }
       camp.live(r.id, { x:r.x, z:r.z, r:r.r, y:r.y, mode:r.mode, room:quiet && r.room === "casino" ? "away" : r.room, at:r.at, base:r.base || "", name:p.label, hh:p.hh, look:lookOf(r.id), gap:gap(), emo, emoTill:Date.now() + 4000 });
-      if((r.sayAt || 0) > h[0]){ h[0] = r.sayAt; if(r.room === camp.me.room && r.at === camp.me.at && Math.hypot(r.x - camp.me.x, r.z - camp.me.z) < 35){ camp.say(r.id, r.say); heardLine(p.label, r.say); } } });
+      if((r.sayAt || 0) > h[0]){ h[0] = r.sayAt; if(r.room === camp.me.room && r.at === camp.me.at && Math.hypot(r.x - camp.me.x, r.z - camp.me.z) < 35){ camp.say(r.id, r.say); heardLine(p.label, r.say); } }
+      if((r.hitAt || 0) > h[2]){ h[2] = r.hitAt; const mine = r.hit === me.id; if(Date.now() - r.hitAt < 15000 && !camp.me.room && !(mine && camp.me.mode === "drive")){ camp.shove(r.hit, r.hitBy[0], r.hitBy[1], Math.atan2(-r.hitBy[0], -r.hitBy[1])); camp.say(r.hit, r.hitLine, 1); if(mine){ shout(r.hitLine); toast(`${p.label} nearly cleaned you up! 🚗`, 3000); } } } });
     known = ids;
   }
   const gap = () => { const n = liveOnes().length + 1; return n === 1 ? 45 : Math.max(writes > 600 ? 30 : 5, n * n * .6); };
   function push(now, extra){
     if(!camp || !joined || document.hidden) return; const m = camp.me, t = Date.now(), wait = (t - sentAt) / 1000, moved = Math.hypot(m.x - (lastSent.x ?? 1e9), m.z - (lastSent.z ?? 1e9)) > 1.2, base = ["sit", "dance"].includes(m.pose) ? m.pose : "", other = moved || base !== lastSent.base || m.mode !== lastSent.mode;
     if(!extra && !(now && wait > 2) && !(other && wait > gap()) && wait < 60) return;
-    const v = { x:+m.x.toFixed(1), z:+m.z.toFixed(1), r:+m.ry.toFixed(2), y:m.y || 0, mode:m.mode, room:m.room, at:m.at, base, seen:t, ...extra }, c = camp.car(); if(c && (m.mode === "drive" || lastSent.mode === "drive")){ c.moved = 1; v.car = [+c.x.toFixed(1), +c.z.toFixed(1), +c.r.toFixed(2)]; v.carAt = t; }
+    const v = { x:+m.x.toFixed(1), z:+m.z.toFixed(1), r:+m.ry.toFixed(2), y:m.y || 0, mode:m.mode, room:m.room, at:m.at, base, seen:t, ...extra }, c = camp.car(); if(c && (m.mode === "drive" || lastSent.mode === "drive")){ c.moved = 1; v.car = [+c.x.toFixed(1), +c.z.toFixed(1), +c.r.toFixed(2)]; v.carAt = t; v.hurt = [camp.wreck.tyres, camp.wreck.fire]; }
     lastSent = v; sentAt = t; writes++; world.set(me.id, v).catch(() => {});
   }
   const settled = () => localStorage.removeItem("xmas_camp_try");
@@ -206,12 +212,12 @@ if(boot("camp.html")){
   /* the big red button */
   function onSpot(s, press){
     if(press){ $("go") && $("go").click(); return; } const slot = $("goSlot"); slot.innerHTML = "";
-    if(camp && camp.me.mode === "drive"){ slot.append(button(s ? { icon:s.icon, label:s.label, act:"town", place:s.place } : { icon:"🅿️", label:"Park and get out", act:"park" })); if(s){ const b = button({ icon:"🅿️", label:"Park", act:"park" }); b.id = ""; b.className = "pillbtn"; slot.append(b); } return; }
+    if(camp && camp.me.mode === "drive"){ slot.append(button(s ? { icon:s.icon, label:s.label, act:"town", place:s.place } : { icon:"🅿️", label:"Park and get out", act:"park" })); if(s){ const b = button({ icon:"🅿️", label:"Park", act:"park" }); b.id = ""; b.className = "pillbtn"; slot.append(b); } const w = camp.wreck; if(w.hits || w.tyres){ const b = button({ icon:"🔧", label:"Fix the car", act:"fix" }); b.id = ""; b.className = "pillbtn"; slot.append(b); } return; }
     if(s) slot.append(button(s));
   }
   function button(s){ const e = document.createElement(s.href && !s.closed ? "a" : "button"); e.className = "pillbtn"; e.id = "go"; e.innerHTML = `<i>${s.icon}</i><span>${esc(s.label)}</span>`; if(e.tagName === "A") e.href = s.href; else e.onclick = () => s.closed ? toast("That one's closed for maintenance 🛠️", 3000) : ACT[s.act](s); return e; }
   const ACT = {
-    enter:s => { camp.enter(s.room, s.site); onSpot(null); if(s.site){ const f = households().filter(h => (findSite(h.site) || {}).id === s.site); toast(f.length ? `${siteName(SITE[s.site])}: ${f.map(h => h.name).join(" and ")}` : `${siteName(SITE[s.site])}: no one in the family has picked this one`, 3200); } }, out:() => camp.leave(), drive:() => { camp.drive(); onSpot(null); toast("Double tap where you want to drive. One tap stops the car", 3000); }, park:() => { camp.park(); onSpot(null); push(true); },
+    enter:s => { camp.enter(s.room, s.site); onSpot(null); if(s.site){ const f = households().filter(h => (findSite(h.site) || {}).id === s.site); toast(f.length ? `${siteName(SITE[s.site])}: ${f.map(h => h.name).join(" and ")}` : `${siteName(SITE[s.site])}: no one in the family has picked this one`, 3200); } }, out:() => camp.leave(), drive:() => { camp.drive(); onSpot(null); toast("Double tap the road to follow it. Double tap anything else to go straight at it. One tap stops", 5000); }, fix:() => { camp.fix(); playSound("sparkle", .5); toast("Good as new 🔧", 2000); push(true); }, park:() => { camp.park(); onSpot(null); push(true); },
     boards, recipes:() => recipeBook(), shopping:shopList, drinks:barList, stage:() => { camp.stage(); push(true); }, comps, cashier, town, pool
   };
 
@@ -264,11 +270,11 @@ if(boot("camp.html")){
       const k = g.dataset.g, at = (x, y, f) => { const w = toW(x, y); camp.go(w[0], w[1], f); }; if(k === "home") goHome(s); else if(k === "stay") stay(); else if(k === "car"){ const c = camp.car(); camp.go(c.x + Math.cos(c.r) * 1.9, c.z - Math.sin(c.r) * 1.9, c.r); } else if(k === "town"){ camp.drive(); toast("Follow the driveway out past the boom gate, then turn left for town", 5000); } else if(k === "boards") at(PLACE.boards[0] - 9, PLACE.boards[1], Math.PI / 2); else if(k === "pool") at(PLACE.poolGate[0], PLACE.poolGate[1], -Math.PI / 2); else if(k === "beach") at(PLACE.beach[0], PLACE.beach[1], 0); else if(k === "playground") at(PLACE.playground[0], PLACE.playground[1] + 22, Math.PI); else camp.enter(k); }; }
   function menu(){ const s = findSite(hh().site), sh = openSheet(`<h3>Menu</h3><div class="golist"><button class="btn ghost" data-m="stay">🏠 ${s ? "Change cabin or site" : "My cabin or site"}</button><button class="btn ghost" data-m="look">👕 How I look</button><button class="btn ghost" data-m="go">🗺️ Go to</button><button class="btn ghost" data-m="car">🚗 Bring the car home</button><button class="btn ghost" data-m="mute">${isMuted() ? "🔇 Sound is off" : "🔊 Sound is on"}</button><button class="btn ghost" data-m="sky">${daylight === "auto" ? "🕒 Camp time" : daylight === 13 ? "☀️ Daytime" : daylight === 19 ? "🌅 Sunset" : "🌙 Night"}</button><button class="btn ghost" data-m="help">❓ How it works</button><a class="btn ghost" href="home.html">← Leave camp</a></div>`);
     sh.el.onclick = e => { const b = e.target.closest("[data-m]"); if(!b) return; const k = b.dataset.m; if(k === "stay") stay(); if(k === "look") dress(); if(k === "go") goTo(); if(k === "help") welcome(); if(k === "mute"){ setMuted(!isMuted()); menu(); } if(k === "sky"){ daylight = { auto:13, 13:19, 19:22, 22:"auto" }[daylight]; clock(); menu(); }
-      if(k === "car"){ const h = findSite(hh().site); if(!h){ toast("Pick your cabin first, then the car has somewhere to go"); return; } if(camp.me.mode === "drive") camp.park(); const c = camp.car(), [x, z, r] = camp.parked(h); Object.assign(c, { x, z, r, v:0, moved:1 }); push(true, { car:[+x.toFixed(1), +z.toFixed(1), +r.toFixed(2)], carAt:Date.now() }); closeSheet(); toast("Your car's back at " + siteName(h)); } }; }
+      if(k === "car"){ const h = findSite(hh().site); if(!h){ toast("Pick your cabin first, then the car has somewhere to go"); return; } if(camp.me.mode === "drive") camp.park(); camp.fix(); const c = camp.car(), [x, z, r] = camp.parked(h); Object.assign(c, { x, z, r, v:0, moved:1 }); push(true, { car:[+x.toFixed(1), +z.toFixed(1), +r.toFixed(2)], carAt:Date.now(), hurt:[0, 0] }); closeSheet(); toast("Your car's back at " + siteName(h)); } }; }
   function dress(){ const L = myLook(), sw = (k, l) => `<div class="chips">${l.map(c => `<button class="sw" style="background:${c}" data-${k}="${c}" aria-pressed="${L[k] === c}" aria-label="${k} colour"></button>`).join("")}</div>`, ch = (k, l) => `<div class="chips">${l.map(([v, t]) => `<button class="chip${L[k] === v ? " on" : ""}" data-${k}="${v}">${t}</button>`).join("")}</div>`;
     const sh = openSheet(`<h3>How I look</h3><h4>Shirt</h4>${sw("shirt", [...new Set([me.colour, ...SHIRT])])}<h4>Hat</h4>${ch("hat", [["santa", "🎅 Santa"], ["cap", "🧢 Cap"], ["sun", "👒 Sun hat"], ["none", "None"]])}<h4>Hair</h4>${ch("style", [["short", "Short"], ["long", "Long"], ["bun", "Bun"], ["none", "Bald"]])}${sw("hair", HAIR)}<h4>Skin</h4>${sw("skin", SKIN)}<h4>Size</h4>${ch("size", [["tall", "Tall"], ["middle", "Middle"], ["small", "Kid"], ["little", "Little one"]])}<button class="btn red wide" id="dOk">Done</button>`);
     sh.el.onclick = e => { if(e.target.id === "dOk"){ closeSheet(); return; } const d = e.target.closest("[data-shirt],[data-hat],[data-style],[data-hair],[data-skin],[data-size]"); if(!d) return; const [k, v] = Object.entries(d.dataset)[0], n = { ...myLook(), [k]:v }; mine.look = n; keep("look", n); camp.me.look = n; world.set(me.id, { look:n }).catch(sorry); const y = sh.el.scrollTop; dress(); document.getElementById("xmas-sheet").scrollTop = y; }; }
-  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> double ${touch ? "tap" : "click"} where you want to go, near or far. One ${touch ? "tap" : "click"} stops you${touch ? "" : ". Arrow keys work too"}</li><li><b>Go in a cabin:</b> double ${touch ? "tap" : "click"} it and you'll walk there and go in. Same for the bar, casino, games and kitchen</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p>${isTester() ? `<p class="small muted">You're our test user, so the camp sends Lola your phone type, loading times, errors and which pages and parts of the camp you visit. It never sends your chats.</p>` : ""}<div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met2", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
+  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> double ${touch ? "tap" : "click"} where you want to go, near or far. One ${touch ? "tap" : "click"} stops you${touch ? "" : ". Arrow keys work too"}</li><li><b>Go in a cabin:</b> double ${touch ? "tap" : "click"} it and you'll walk there and go in. Same for the bar, casino, games and kitchen</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Drive:</b> double ${touch ? "tap" : "click"} the road to follow it, or anything else to go straight at it. Crash all you like, nobody gets hurt</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p>${isTester() ? `<p class="small muted">You're our test user, so the camp sends Lola your phone type, loading times, errors and which pages and parts of the camp you visit. It never sends your chats.</p>` : ""}<div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met2", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
   $("menu").onclick = menu; $("mapBtn").onclick = goTo; $("here").onclick = goTo;
 
   /* sound */
@@ -287,10 +293,10 @@ if(boot("camp.html")){
   localStorage.setItem("xmas_camp_try", "1");
   if(isTester()) await Promise.race([sendTestLog(), new Promise(r => setTimeout(r, 3000))]);
   if(m3) try{
-    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { testNote("at " + camp.where()); paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
+    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { testNote("at " + camp.where()); paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); }, onCar, onHit });
   }catch(e){ campErrors.push(String(e.stack || e)); testNote("3D failed: " + e.message); }
   testNote("3D built");
-  if(!camp){ settled(); $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["stick", "side", "top"].forEach(i => $(i).hidden = true); }
+  if(!camp){ settled(); $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["side", "top"].forEach(i => $(i).hidden = true); }
   else run();
 }
 </script>
