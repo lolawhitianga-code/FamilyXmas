@@ -179,10 +179,10 @@ if(boot("camp.html")){
       if((r.hitAt || 0) > h[2]){ h[2] = r.hitAt; const mine = r.hit === me.id; if(Date.now() - r.hitAt < 15000 && !camp.me.room && !(mine && camp.me.mode === "drive")){ camp.shove(r.hit, r.hitBy[0], r.hitBy[1], Math.atan2(-r.hitBy[0], -r.hitBy[1])); camp.say(r.hit, r.hitLine, 1); if(mine){ shout(r.hitLine); toast(`${p.label} nearly cleaned you up! 🚗`, 3000); } } } });
     known = ids;
   }
-  const gap = () => { const n = liveOnes().length + 1; return n === 1 ? 45 : Math.max(writes > 600 ? 30 : 5, n * n * .6); };
+  const gap = () => { const n = liveOnes().length + 1; return n === 1 ? 90 : Math.max(writes > 600 ? 30 : 12, n * n * 1.8); };
   function push(now, extra){
     if(!camp || !joined || document.hidden) return; const m = camp.me, t = Date.now(), wait = (t - sentAt) / 1000, moved = Math.hypot(m.x - (lastSent.x ?? 1e9), m.z - (lastSent.z ?? 1e9)) > 1.2, base = ["sit", "dance"].includes(m.pose) ? m.pose : "", other = moved || base !== lastSent.base || m.mode !== lastSent.mode;
-    if(!extra && !(now && wait > 2) && !(other && wait > gap()) && wait < 60) return;
+    if(!extra && !(now && wait > 5) && !(other && wait > gap()) && wait < 90) return;
     const v = { x:+m.x.toFixed(1), z:+m.z.toFixed(1), r:+m.ry.toFixed(2), y:m.y || 0, mode:m.mode, room:m.room, at:m.at, base, seen:t, ...extra }, c = camp.car(); if(c && (m.mode === "drive" || lastSent.mode === "drive")){ c.moved = 1; v.car = [+c.x.toFixed(1), +c.z.toFixed(1), +c.r.toFixed(2)]; v.carAt = t; v.hurt = [camp.wreck.tyres, camp.wreck.fire]; }
     lastSent = v; sentAt = t; writes++; world.set(me.id, v).catch(() => {});
   }
