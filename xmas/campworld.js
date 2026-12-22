@@ -72,14 +72,15 @@ function buildMask(){
   x.fillStyle = "#000"; x.fillRect(0, 0, MW, MH); x.translate(-X0, -Y0); x.lineCap = "round"; x.lineJoin = "round";
   x.fillStyle = "#fff"; [...BUSH, ...SCRUB].forEach(p => { poly(x, p); x.fill(); });
   poly(x, [...SHORE.map(([a, b]) => [a, b + 75]), [X1, Y1], [X0, Y1]]); x.fill();
-  x.strokeStyle = "#000"; ROADS.forEach(r => { smooth(x, r.p); x.lineWidth = r.w; x.stroke(); }); PATHS.forEach(p => { smooth(x, p); x.lineWidth = 11; x.stroke(); });
+  x.strokeStyle = "#000"; PATHS.forEach(p => { smooth(x, p); x.lineWidth = 11; x.stroke(); }); x.strokeStyle = "#00f"; ROADS.forEach(r => { smooth(x, r.p); x.lineWidth = r.w; x.stroke(); });
   x.fillStyle = "#000"; SITES.forEach(s => { const [wx, wz] = frontOf(s, 1), [px, py] = toP(wx, wz); x.beginPath(); x.arc(px, py, 10, 0, 7); x.fill(); }); x.fillStyle = "#fff";
   const grow = .3;
   blocks.forEach(([bx, bz, w, d, ry]) => { const [px, py] = toP(bx, bz); rrect(x, px, py, (w + grow * 2) / S, (d + grow * 2) / S, ry); x.fill(); });
   x.strokeStyle = "#fff"; x.lineWidth = 8; x.strokeRect(X0, Y0, MW, MH);
-  const d = x.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for(let i = 0; i < mask.length; i++) mask[i] = d[i * 4] > 127 ? 1 : 0;
+  const d = x.getImageData(0, 0, MW, MH).data; mask = new Uint8Array(MW * MH); for(let i = 0; i < mask.length; i++) mask[i] = d[i * 4] > 127 ? 1 : d[i * 4 + 2] > 127 ? 2 : 0;
 }
-export function blockedOut(x, z){ const [px, py] = toP(x, z), i = Math.round(px - X0), j = Math.round(py - Y0); return i < 0 || j < 0 || i >= MW || j >= MH || mask[j * MW + i] === 1; }
+const maskAt = (x, z) => { const [px, py] = toP(x, z), i = Math.round(px - X0), j = Math.round(py - Y0); return i < 0 || j < 0 || i >= MW || j >= MH ? 1 : mask[j * MW + i]; };
+export const blockedOut = (x, z) => maskAt(x, z) === 1, onRoad = (x, z) => maskAt(x, z) === 2;
 export const inPool = (x, z) => { const [px, py] = toP(x, z); return ((px - POOL.x + 14) / 34) ** 2 + ((py - POOL.y) / 24) ** 2 < 1 || ((px - POOL.x - 24) / 22) ** 2 + ((py - POOL.y - 5) / 17) ** 2 < 1; };
 export function groundY(x, z){
   const [px, py] = toP(x, z), a = lineY(SAND, px); if(py <= a) return 0;

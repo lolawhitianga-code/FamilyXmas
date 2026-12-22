@@ -1,4 +1,4 @@
-import { T, small, light, rad, hash, blockedOut, inPool, groundY, bodyY, SEA, buildWorld, makeSky, Crowd, instanced, VEHICLES, place, canvasTex, doorOf, frontOf, Builder, matSolid } from "./campworld.js";
+import { T, small, light, rad, hash, blockedOut, onRoad, inPool, groundY, bodyY, SEA, buildWorld, makeSky, Crowd, instanced, VEHICLES, place, canvasTex, doorOf, frontOf, Builder, matSolid } from "./campworld.js";
 import { S, toW, toP, TYPES, SITES, SITE, siteName, ROADS, SAND, SHORE, lineY, POOL, COURT, CHESS, PLACE, BUILDINGS, TOWN } from "./campmap.js";
 import { makeRoom } from "./camprooms.js";
 
@@ -16,7 +16,26 @@ const DAYSPOTS = (() => { const l = [], add = (px, py, f, pose) => l.push([...to
 const NIGHTSPOTS = [[640, 252, 0, "cheer"], [652, 250, 350, ""], [634, 246, 60, "wave"], [600, 236, 90, ""], [600, 244, 80, ""], [1115, 305, 180, ""], [786, 288, 180, ""], [610, 505, 10, "sit"], [622, 507, 350, "sit"], [700, 498, 0, ""]].map(([x, y, f, p]) => [...toW(x, y), rad(f), p]);
 
 export let camp = null;
-export function startCamp({ canvas, tags, stick, names, quiet, games, casino, onSpot, onPerson, onPlace, sound }){
+const near8 = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]];
+export function route(x0, z0, x1, z1, cost, g, pad){
+  const ox = Math.min(x0, x1) - pad, oz = Math.min(z0, z1) - pad, nx = Math.ceil((Math.abs(x1 - x0) + pad * 2) / g), nz = Math.ceil((Math.abs(z1 - z0) + pad * 2) / g);
+  const costs = new Uint8Array(nx * nz), best = new Int32Array(nx * nz).fill(1e9), from = new Int32Array(nx * nz).fill(-1), done = new Uint8Array(nx * nz);
+  const at = i => [ox + i % nx * g, oz + Math.floor(i / nx) * g], costAt = i => (costs[i] || (costs[i] = cost(...at(i)) + 1)) - 1;
+  const cell = (x, z, top) => { const ci = Math.round((x - ox) / g), cj = Math.round((z - oz) / g); let b = -1, bd = 1e9; for(let r = 0; r < (pad - 1) / g && b < 0; r++) for(let j = -r; j <= r; j++) for(let i = -r; i <= r; i += Math.abs(j) === r ? 1 : 2 * r){ const k = (cj + j) * nx + ci + i, d = i * i + j * j; if(d < bd && costAt(k) && costAt(k) <= top){ bd = d; b = k; } } return b; };
+  const start = cell(x0, z0, 255), end = cell(x1, z1, 8); if(start < 0 || end < 0) return null;
+  const ei = end % nx, ej = Math.floor(end / nx), left = i => { const a = Math.abs(i % nx - ei), b = Math.abs(Math.floor(i / nx) - ej); return 5 * Math.max(a, b) + 2 * Math.min(a, b); };
+  const queue = []; const add = (i, f) => (queue[f] || (queue[f] = [])).push(i); best[start] = 0; add(start, left(start)); let last = start;
+  for(let f = 0; f < queue.length && last !== end; f++) while(queue[f] && queue[f].length){
+    const i = queue[f].pop(); if(done[i]) continue; done[i] = 1; if(left(i) < left(last)) last = i; if(i === end) break;
+    const ix = i % nx, iz = Math.floor(i / nx);
+    for(const [a, b, w] of near8){ if(ix + a < 0 || ix + a >= nx || iz + b < 0 || iz + b >= nz) continue; const k = i + a + b * nx, c = costAt(k); if(!c || done[k] || (a && b && !(costAt(i + a) && costAt(i + b * nx)))) continue; const n = best[i] + w * c; if(n < best[k]){ best[k] = n; from[k] = i; add(k, n + left(k)); } }
+  }
+  const cells = []; for(let i = last; i >= 0; i = from[i]) cells.unshift([...at(i), best[i]]); const c1 = cost(x1, z1); if(last === end && c1 && c1 <= 8) cells.push([x1, z1, best[end] + 5]);
+  const direct = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]) / g, n = Math.ceil(len * 2) + 1; let sum = 0; for(let i = 0; i <= n; i++){ const c = cost(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if(!c) return false; sum += c; } return sum / (n + 1) * len * 5 <= b[2] - a[2] + 5; };
+  const out = []; let a = [x0, z0, 0]; cells.forEach((c, i) => { if(i && !direct(a, c)) out.push(a = cells[i - 1]); }); out.push(cells[cells.length - 1]); return out;
+}
+
+export function startCamp({ canvas, tags, names, quiet, games, casino, onSpot, onPerson, onPlace, sound }){
   const R = new T.WebGLRenderer({ canvas, antialias:!small, powerPreference:"high-performance" });
   let ratio = Math.min(devicePixelRatio || 1, light ? 1 : small ? 1.6 : 1.75); R.setPixelRatio(ratio); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .15, 1000), sky = makeSky(scene); scene.fog = new T.Fog("#cde8f4", 110, 640);
@@ -31,14 +50,14 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   const me = { id:"", name:"", look:null, x:0, z:0, ry:Math.PI / 2, y:0, t:0, walk:0, pose:"", poseTill:0, mode:"walk", room:"", at:"" };
   const [sx, sz] = toW(...PLACE.spawn); me.x = sx; me.z = sz;
   let room = null, roomKey = "", others = new Map(), folk = [], vehicles = [], myCar = null, hour = 12, spots = [], spot = null, walkTo = null, stuck = 0, dragAt = 0, clock = 0, night = false, seatsUsed = {};
-  const view = { yaw:-Math.PI / 2, pitch:.34, dist:7.5, x:sx, y:1.5, z:sz }, keys = {}, joy = { x:0, y:0 }, bubbles = new Map(), rooms = new Map();
+  const view = { yaw:-Math.PI / 2, pitch:.34, dist:7.5, x:sx, y:1.5, z:sz }, keys = {}, bubbles = new Map(), rooms = new Map();
 
   const fixed = []; const spotAt = (x, z, r, o) => fixed.push({ x, z, r, ...o });
-  Object.entries(BUILDINGS).forEach(([k, b]) => { if(b.closed || (quiet && k === "casino")) return; const [x, z] = doorOf(k); spotAt(x, z, 2.6, { icon:b.icon, label:"Go in: " + b.name, name:b.name, act:"enter", room:k, big:1 }); });
+  Object.entries(BUILDINGS).forEach(([k, b]) => { if(b.closed || (quiet && k === "casino")) return; const [x, z] = doorOf(k); spotAt(x, z, 2.6, { icon:b.icon, label:"Go in: " + b.name, name:b.name, act:"enter", room:k, big:1, box:[...toW(b.x, b.y), rad(b.f), b.w, b.d, 5] }); });
   { const [x, z] = toW(...PLACE.boards); spotAt(x - 2, z, 4.2, { icon:"📌", label:"Read the notice boards", name:"Notice boards", act:"boards", big:1 }); }
   [PLACE.bbqE, PLACE.bbqM].forEach(p => { const [x, z] = toW(...p); spotAt(x, z, 3, { icon:"🍖", label:"BBQ ideas", name:"BBQ", act:"recipes" }); });
   TOWN.forEach(t => { const [x, z] = toW(t.x, t.y), a = rad(t.f), d = t.d / 2 + 3.5; spotAt(x + Math.sin(a) * d, z + Math.cos(a) * d, Math.max(6, t.w * .4), { icon:t.icon, label:"Stop at " + names[t.place], name:names[t.place], act:"town", place:t.place, big:1 }); });
-  SITES.filter(s => TYPES[s.type].group === "cabin").forEach(s => { const L = ["villa", "access", "deluxe", "studio", "tiny"].includes(s.type), t = TYPES[s.type], [x, z, a] = frontOf(s, 1.4), o = L ? -t.w / 4 : t.w / 2 - .85; spotAt(x + Math.cos(a) * o, z - Math.sin(a) * o, 1.9, { icon:"🏠", label:"Go in " + siteName(s), act:"enter", room:"cabin", site:s.id }); });
+  SITES.filter(s => TYPES[s.type].group === "cabin").forEach(s => { const L = ["villa", "access", "deluxe", "studio", "tiny"].includes(s.type), t = TYPES[s.type], [x, z, a] = frontOf(s, 1.4), o = L ? -t.w / 4 : t.w / 2 - .85; spotAt(x + Math.cos(a) * o, z - Math.sin(a) * o, 1.9, { icon:"🏠", label:"Go in " + siteName(s), act:"enter", room:"cabin", site:s.id, box:[...toW(s.x, s.y), a, t.w, t.d, 4] }); });
 
   const tagEls = new Map(); let frame = 0;
   const v3 = new T.Vector3();
@@ -77,18 +96,29 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   function stage(){ const s = room.seats.find(q => q[3] === "dance"); [me.x, me.z, me.ry] = s; me.y = s[4]; me.pose = "dance"; me.poseTill = 1e9; }
 
   const ptrs = new Map(); let pinch = 0, tapAt = null;
-  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); tapAt = ptrs.size === 1 ? [e.clientX, e.clientY, performance.now()] : null; });
+  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); tapAt = ptrs.size === 1 ? [e.clientX, e.clientY, e.timeStamp] : null; });
   canvas.addEventListener("pointermove", e => { const p = ptrs.get(e.pointerId); if(!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
     if(ptrs.size === 1){ view.yaw -= dx * .0062; view.pitch = clamp(view.pitch + dy * .0045, .06, 1.35); dragAt = clock; if(tapAt && Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) > 9) tapAt = null; }
     else { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(pinch) view.dist = clamp(view.dist * pinch / d, 3, room ? 16 : 34); pinch = d; } });
-  const up = e => { ptrs.delete(e.pointerId); pinch = 0; if(tapAt && e.type === "pointerup" && performance.now() - tapAt[2] < 420) tapOn(e.clientX, e.clientY); tapAt = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  const up = e => { ptrs.delete(e.pointerId); pinch = 0; if(tapAt && e.type === "pointerup" && e.timeStamp - tapAt[2] < 420) tapped(e.clientX, e.clientY, tapAt[2]); tapAt = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
   canvas.addEventListener("wheel", e => { e.preventDefault(); view.dist = clamp(view.dist * (1 + e.deltaY * .001), 3, room ? 16 : 34); }, { passive:false });
-  function tapOn(cx, cy){ let best = null, bd = 42; shown.forEach(p => { v3.set(p.x, p.y0 + 1.1, p.z).project(cam); if(v3.z > 1) return; const d = Math.hypot((v3.x + 1) / 2 * W - cx, (1 - v3.y) / 2 * H - cy); if(d < bd){ bd = d; best = p; } }); if(best) return onPerson(best); if(me.mode === "drive") return;
-    v3.set(cx / W * 2 - 1, 1 - cy / H * 2, .5).unproject(cam).sub(cam.position).normalize(); if(v3.y > -.03) return; const t = -cam.position.y / v3.y, x = cam.position.x + v3.x * t, z = cam.position.z + v3.z * t; if(t < 90){ walkTo = [x, z]; stuck = 0; } }
+  function personAt(cx, cy){ let best = null, bd = 42; shown.forEach(p => { v3.set(p.x, p.y0 + 1.1, p.z).project(cam); if(v3.z > 1) return; const d = Math.hypot((v3.x + 1) / 2 * W - cx, (1 - v3.y) / 2 * H - cy); if(d < bd){ bd = d; best = p; } }); return best; }
+  let lastTap = null, tapWait = 0;
+  function tapped(x, y, at){ clearTimeout(tapWait); if(lastTap && at - lastTap[2] < 500 && Math.hypot(x - lastTap[0], y - lastTap[1]) < 45){ lastTap = null; return goToward(x, y); }
+    lastTap = [x, y, at]; const p = personAt(x, y); tapWait = setTimeout(() => { if(p) onPerson(p); else walkTo = null; }, 400); }
+  function goToward(cx, cy){
+    const o = cam.position, r = v3.set(cx / W * 2 - 1, 1 - cy / H * 2, .5).unproject(cam).sub(o).normalize().clone(); let far = r.y < -.02 ? Math.min(200, -o.y / r.y) : 60, hit = null;
+    if(!room) fixed.forEach(s => { if(!s.box) return; const [x, z, a, w, d, h] = s.box, c = Math.cos(a), n = Math.sin(a), dx = o.x - x, dz = o.z - z; let t0 = 0, t1 = far;
+      [[dx * c - dz * n, r.x * c - r.z * n, -w / 2, w / 2], [dx * n + dz * c, r.x * n + r.z * c, -d / 2, d / 2], [o.y, r.y, 0, h]].forEach(([p, v, lo, hi]) => { const a = (lo - p) / v, b = (hi - p) / v; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }); if(t0 < t1){ far = t0; hit = s; } });
+    if(hit) goTo(hit.x, hit.z, hit); else { const x = o.x + r.x * far, z = o.z + r.z * far; if(room) goTo(clamp(x, -room.w / 2, room.w / 2), clamp(z, -room.d / 2, room.d / 2)); else goTo(x, z); }
+  }
+  function goTo(x, z, visit){
+    const car = me.mode === "drive", o = car ? myCar : me, swim = inPool(x, z), drivable = (a, b) => inPool(a, b) || groundY(a, b) < -.3 ? 0 : blockedOut(a, b) ? 200 : [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]].some(([i, j]) => blockedOut(a + i, b + j)) ? 30 : onRoad(a, b) ? 1 : 8;
+    walkTo = route(o.x, o.z, x, z, car ? drivable : (a, b) => free(a, b) ? !room && !swim && inPool(a, b) ? 4 : 1 : 0, car ? 1 : room ? .3 : .6, car ? 200 : room ? 20 : 110); if(walkTo) walkTo.visit = visit; stuck = 0;
+  }
+  function reached(){ const s = walkTo.visit; walkTo = null; if(s && s.act === "enter" && me.mode === "walk" && Math.hypot(s.x - me.x, s.z - me.z) < s.r + 1){ spot = s; onSpot(s, false); onSpot(s, true); } }
   const KEY = { ArrowUp:"u", KeyW:"u", ArrowDown:"d", KeyS:"d", ArrowLeft:"l", KeyA:"l", ArrowRight:"r", KeyD:"r", ShiftLeft:"run" }, typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   addEventListener("keydown", e => { if(typing(e)) return; if(KEY[e.code]){ keys[KEY[e.code]] = 1; e.preventDefault(); } if((e.code === "KeyE" || e.code === "Enter") && spot && e.target.tagName !== "BUTTON" && !document.getElementById("xmas-sheet")) onSpot(spot, true); }); addEventListener("keyup", e => { if(KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener("blur", () => { for(const k in keys) keys[k] = 0; });
-  { const knob = stick.firstElementChild; let id = null; const mv = e => { if(e.pointerId !== id) return; const r = stick.getBoundingClientRect(), m = r.width / 2; let x = (e.clientX - r.left - m) / (m * .8), y = (e.clientY - r.top - m) / (m * .8); const d = Math.hypot(x, y); if(d > 1){ x /= d; y /= d; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * m * .55}px,${y * m * .55}px)`; }; const end = e => { if(e.pointerId !== id) return; id = null; joy.x = joy.y = 0; knob.style.transform = ""; };
-    stick.addEventListener("pointerdown", e => { id = e.pointerId; stick.setPointerCapture(id); mv(e); }); stick.addEventListener("pointermove", mv); stick.addEventListener("pointerup", end); stick.addEventListener("pointercancel", end); }
 
   const shown = [];
   function crowdTick(dt, now){
@@ -108,6 +138,9 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   }
 
   function carsTick(){ const n = { WAGON:0, UTE:0, VAN:0, TENT:0 }; vehicles.forEach(c => { if(c.kind) place(im[c.kind], n[c.kind]++, c.x, Math.max(-.2, groundY(c.x, c.z)), c.z, c.r, c.col); }); for(const k in n) im[k].count = n[k]; }
+  function driveAlong(dt){ const c = myCar, gap = () => Math.hypot(walkTo[0][0] - c.x, walkTo[0][1] - c.z), open = ([x, z]) => { for(let i = 0; i < 1; i += .02) if(blockedOut(c.x + (x - c.x) * i, c.z + (z - c.z) * i)) return false; return true; }; while(walkTo.length > 1 && (gap() < 1.2 || (gap() < 2.4 && open(walkTo[1])))) walkTo.shift(); const d = gap(); if(d < 1.2){ c.v = 0; return reached(); }
+    const off = turn(c.r, Math.atan2(walkTo[0][0] - c.x, walkTo[0][1] - c.z)), max = toP(c.x, c.z)[1] > 60 ? 8.5 : 17, want = Math.min(max, (walkTo.length > 1 ? 3 : .8) + d * .9) * Math.max(.1, Math.cos(off)) ** 3; c.v += (want - c.v) * Math.min(1, dt * (want < c.v ? 6 : 1.4)); c.r += clamp(off * 4, -2.4, 2.4) * dt;
+    c.x += Math.sin(c.r) * c.v * dt; c.z += Math.cos(c.r) * c.v * dt; me.x = c.x; me.z = c.z; me.ry = c.r; }
   function driveTick(dt, ix, iy){ const c = myCar, py = toP(c.x, c.z)[1], max = py > 60 ? 8.5 : 17, gas = clamp(-iy, -1, 1); c.v += (gas * (gas < 0 ? 5 : max) - c.v) * Math.min(1, dt * (Math.abs(gas) > .1 ? 1.1 : 1.8)); if(Math.abs(c.v) < .06 && !gas) c.v = 0; c.r -= ix * clamp(c.v / 5, -1, 1) * dt * 1.75;
     const nx = c.x + Math.sin(c.r) * c.v * dt, nz = c.z + Math.cos(c.r) * c.v * dt, bad = (x, z) => { const s = Math.sign(c.v) * 1.9; return blockedOut(x + Math.sin(c.r) * s, z + Math.cos(c.r) * s) || inPool(x, z) || groundY(x, z) < -.3; }; if(!bad(nx, nz) || bad(c.x, c.z)){ c.x = nx; c.z = nz; } else { if(Math.abs(c.v) > 4) sound("bump"); c.v *= -.25; } me.x = c.x; me.z = c.z; me.ry = c.r; }
 
@@ -115,11 +148,11 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   function tick(ms){
     raf = requestAnimationFrame(tick); const real = Math.min(.25, (ms - last) / 1000), dt = Math.min(.05, real); last = ms; clock += dt; frame++;
     if(!document.hidden && frame > 40){ slow = real > .04 ? slow + 1 : Math.max(0, slow - 1); if(slow > 45 && level < 3){ slow = 0; level++; if(level === 1) R.setPixelRatio(ratio = Math.min(ratio, 1)); if(level === 2) sky.sunL.castShadow = false; if(level === 3) R.setPixelRatio(.75); size(); } }
-    let ix = joy.x + (keys.r ? 1 : 0) - (keys.l ? 1 : 0), iy = joy.y + (keys.d ? 1 : 0) - (keys.u ? 1 : 0); const len = Math.hypot(ix, iy);
-    if(me.mode === "drive") driveTick(dt, ix, iy);
-    else { let dx = 0, dz = 0, sp = 0; if(len > .12){ walkTo = null; const k = Math.min(1, len) / len, s = Math.sin(view.yaw), c = Math.cos(view.yaw); dx = (ix * c + iy * s) * k; dz = (-ix * s + iy * c) * k; sp = (room ? 3.4 : 4.6) * (keys.run || (!room && joy.y && len > .93) ? 1.65 : 1) * Math.min(1, len); if(clock - dragAt > .8 && !room) view.yaw -= ix * dt * 1.1 * (iy > .3 ? 0 : 1); }
-      else if(walkTo){ const ax = walkTo[0] - me.x, az = walkTo[1] - me.z, d = Math.hypot(ax, az); if(d < .25) walkTo = null; else { dx = ax / d; dz = az / d; sp = Math.min(room ? 3.4 : 5.4, d * 6); } }
-      if(sp){ const l = Math.hypot(dx, dz), wade = !room && bodyY(me.x, me.z) < -.6 ? .5 : 1, got = stepBy(me, dx / l * sp * dt * wade, dz / l * sp * dt * wade, free); if(walkTo){ stuck = got > .5 ? 0 : stuck + dt; if(stuck > .5) walkTo = null; } me.ry += turn(me.ry, Math.atan2(dx, dz)) * Math.min(1, dt * 11); me.walk = Math.min(1, me.walk + dt * 6); me.t += dt * clamp(sp / 4.6, .7, 1.4); me.pose = ""; me.y = 0; } else { me.walk = Math.max(0, me.walk - dt * 6); me.t += dt; if(me.pose === "swim" || clock > me.poseTill) me.pose = ""; } }
+    const ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), len = Math.hypot(ix, iy); if(len) walkTo = null;
+    if(me.mode === "drive") walkTo ? driveAlong(dt) : driveTick(dt, ix, iy);
+    else { let dx = 0, dz = 0, sp = 0; if(len){ const k = 1 / len, s = Math.sin(view.yaw), c = Math.cos(view.yaw); dx = (ix * c + iy * s) * k; dz = (-ix * s + iy * c) * k; sp = (room ? 3.4 : 4.6) * (keys.run ? 1.65 : 1); if(clock - dragAt > .8 && !room) view.yaw -= ix * dt * 1.1 * (iy > .3 ? 0 : 1); }
+      else if(walkTo){ const gap = p => Math.hypot(p[0] - me.x, p[1] - me.z); while(walkTo.length > 1 && gap(walkTo[0]) < .4) walkTo.shift(); const d = gap(walkTo[0]), end = gap(walkTo[walkTo.length - 1]); if(walkTo.length < 2 && d < .25) reached(); else { dx = walkTo[0][0] - me.x; dz = walkTo[0][1] - me.z; sp = Math.min(room ? 3.4 : end > 14 ? 7.6 : 5.4, walkTo.length > 1 ? 9 : d * 6); if(!room && clock - dragAt > 1.2) view.yaw += turn(view.yaw, me.ry + Math.PI) * Math.min(1, dt * 1.1); } }
+      if(sp){ const l = Math.hypot(dx, dz), wade = !room && bodyY(me.x, me.z) < -.6 ? .5 : 1, got = stepBy(me, dx / l * sp * dt * wade, dz / l * sp * dt * wade, free); if(walkTo){ stuck = got > .5 ? 0 : stuck + dt; if(stuck > .5) reached(); } me.ry += turn(me.ry, Math.atan2(dx, dz)) * Math.min(1, dt * 11); me.walk = Math.min(1, me.walk + dt * 6); me.t += dt * clamp(sp / 4.6, .7, 1.4); me.pose = ""; me.y = 0; } else { me.walk = Math.max(0, me.walk - dt * 6); me.t += dt; if(me.pose === "swim" || clock > me.poseTill) me.pose = ""; } }
     if(me.mode === "drive" && clock - dragAt > 1.2) view.yaw += turn(view.yaw, myCar.r + Math.PI) * Math.min(1, dt * 2.2);
     const now = Date.now(); bubbles.forEach((b, k) => { if(b.till < now) bubbles.delete(k); });
     const ty = (room ? 1.1 : Math.max(-.6, bodyY(me.x, me.z)) + 1.45), e = Math.min(1, dt * 9); view.x += (me.x - view.x) * e; view.z += (me.z - view.z) * e; view.y += (ty - view.y) * e;
@@ -131,9 +164,10 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
     const list = room ? room.spots : fixed; if((spotT += dt) > .12){ spotT = 0; let best = null, bd = 1; if(me.mode === "drive"){ list.forEach(s => { if(s.act !== "town") return; const q = Math.hypot(s.x - me.x, s.z - me.z) / (s.r + 3); if(q < bd){ bd = q; best = s; } }); }
       else { list.forEach(s => { const q = Math.hypot(s.x - me.x, s.z - me.z) / s.r; if(q < bd){ bd = q; best = s; } }); if(!room && myCar){ const q = Math.hypot(myCar.x - me.x, myCar.z - me.z) / 3.2; if(q < 1 && q < bd + .35) best = carSpot; } }
       if(best !== spot){ spot = best; onSpot(spot, false); } }
-    if(room) room.spots.forEach((s, i) => { const far = Math.hypot(s.x - me.x, s.z - me.z); if(s !== spot && far < 9) tag("s:" + roomKey + i, s.x, .9, s.z, "spot", s.icon, null, () => { walkTo = [s.x, s.z]; stuck = 0; }, 1); });
-    else fixed.forEach((s, i) => { if(!s.big || s === spot) return; const far = Math.hypot(s.x - me.x, s.z - me.z); if(far < 85) tag("f" + i, s.x, s.room === "casino" ? 5.4 : 3.6, s.z, "sign", s.icon + " " + s.name, null, () => { walkTo = [s.x, s.z]; stuck = 0; }, clamp(1.4 - far / 85, .35, 1)); });
-    if(!room && myCar && me.mode !== "drive" && spot !== carSpot){ const far = Math.hypot(myCar.x - me.x, myCar.z - me.z); if(far < 45) tag("car", myCar.x, 2.1, myCar.z, "sign", "🚗 Your car", null, () => { walkTo = [myCar.x + 1.5, myCar.z]; stuck = 0; }, clamp(1.3 - far / 45, .35, 1)); }
+    if(room) room.spots.forEach((s, i) => { const far = Math.hypot(s.x - me.x, s.z - me.z); if(s !== spot && far < 9) tag("s:" + roomKey + i, s.x, .9, s.z, "spot", s.icon, null, () => goTo(s.x, s.z), 1); });
+    else fixed.forEach((s, i) => { if(!s.big || s === spot) return; const far = Math.hypot(s.x - me.x, s.z - me.z); if(far < 85) tag("f" + i, s.x, s.room === "casino" ? 5.4 : 3.6, s.z, "sign", s.icon + " " + s.name, null, () => goTo(s.x, s.z, s), clamp(1.4 - far / 85, .35, 1)); });
+    if(!room && myCar && me.mode !== "drive" && spot !== carSpot){ const far = Math.hypot(myCar.x - me.x, myCar.z - me.z); if(far < 45) tag("car", myCar.x, 2.1, myCar.z, "sign", "🚗 Your car", null, () => goTo(myCar.x + 1.5, myCar.z), clamp(1.3 - far / 45, .35, 1)); }
+    if(walkTo){ const [x, z] = walkTo[walkTo.length - 1]; tag("goal", x, .05, z, "goal", "", null, null, 1); }
     tagEls.forEach((t, k) => { if(t.frame !== frame){ if(t.frame < frame - 600){ t.el.remove(); tagEls.delete(k); } else t.el.style.transform = "translate(-999px,-999px)"; } });
     R.render(scene, cam);
   }
@@ -143,7 +177,7 @@ export function startCamp({ canvas, tags, stick, names, quiet, games, casino, on
   camp = { me, view, enter, leave, go, drive, park, act, stage, boards, keys, sun:() => night, info:() => ({ calls:R.info.render.calls, tris:R.info.render.triangles, level, frames:frame }), kitchenList:() => rooms.has("kitchen") ? rooms.get("kitchen").list.material.map : null,
     where:whereName, room:() => room, car:() => myCar, near:() => shown.filter(p => Math.hypot(p.x - me.x, p.z - me.z) < 3).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0],
     setHour(h){ hour = h; setSky(); },
-    walk(x, z){ walkTo = [x, z]; stuck = 0; },
+    walk:goTo,
     say(id, text, big){ bubbles.set(id, { text, big, till:Date.now() + Math.max(5000, text.length * 130) }); },
     setFolk(l){ folk = l; },
     setVehicles(l, mine){ const old = myCar; vehicles = l; myCar = l.find(c => c.hh === mine && c.car) || null; if(old && myCar && (me.mode === "drive" || old.moved)) Object.assign(myCar, { x:old.x, z:old.z, r:old.r, v:old.v, moved:1 }); },

@@ -31,6 +31,7 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
 .ctag.npc button{background:rgba(22,58,46,.55);font-weight:400}
 .ctag.mine button{background:var(--red)}
 .ctag.sign button{background:rgba(255,253,248,.94);color:var(--ink);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.ctag.goal button{pointer-events:none;width:44px;height:24px;padding:0;background:rgba(242,179,61,.45);border:3px solid #fff;border-radius:50%}
 .ctag.spot button{background:var(--card);font-size:20px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .ctag p{margin:0 0 5px;max-width:220px;background:#fff;color:var(--ink);font-size:16px;line-height:1.25;padding:8px 12px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);overflow-wrap:anywhere}
 .ctag p.yell{background:var(--red);color:#fff;font-weight:700;font-size:20px;max-width:280px}
@@ -44,8 +45,6 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
 #here{flex:0 1 auto;min-width:0;text-align:center;padding:7px 14px;border-radius:18px;background:rgba(22,58,46,.86);color:#fff;border:0;font:inherit;cursor:pointer}
 #here b{display:block;font:600 18px/1.15 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #here span{font-size:14px}
-#stick{position:fixed;z-index:20;left:calc(16px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,253,248,.4);border:2px solid rgba(255,253,248,.85);touch-action:none;display:grid;place-items:center}
-#stick i{width:56px;height:56px;border-radius:50%;background:rgba(255,253,248,.96);box-shadow:0 3px 10px rgba(0,0,0,.3)}
 #side{right:calc(12px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-end}
 #go{max-width:min(62vw,340px);min-height:58px;padding:8px 20px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 3px 0 #650B1C,0 10px 24px -8px rgba(0,0,0,.5);white-space:normal;text-align:left}
 #go i{font-style:normal;font-size:26px}
@@ -80,8 +79,7 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
 .poolbox p{margin:0;font-size:15px;text-align:center}
 .poolhead{display:flex;gap:8px;align-items:center;width:min(100%,520px)}.poolhead b{flex:1}.poolhead .btn{min-height:44px;padding:6px 14px;font-size:15px}
 .buildstamp{display:none}
-@media(hover:hover) and (pointer:fine){#stick{width:104px;height:104px;opacity:.75}}
-@media(max-height:480px){#stick{width:108px;height:108px}#go{min-height:50px}}
+@media(max-height:480px){#go{min-height:50px}}
 </style>
 </head>
 <body>
@@ -92,7 +90,6 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
   <button id="here"><b id="place">Blue Lagoon</b><span id="count"></span></button>
   <button class="pillbtn" id="menu">☰ Menu</button>
 </div>
-<div id="stick" aria-hidden="true"><i></i></div>
 <div class="hud" id="side">
   <div id="moves" class="hide"></div>
   <span id="goSlot"></span>
@@ -105,7 +102,7 @@ body>nav.nav,.pokiefloat,.pokiebar,#farmDogs{display:none !important}
   <small>Say: only people near you in the camp see it. Yell out: goes to the whole family chat.</small>
 </form>
 <div id="load"><b>Setting up camp…</b><span id="loadText">Pitching the tents and filling the pool</span></div>
-<main><p class="buildstamp">build x121</p></main>
+<main><p class="buildstamp">build x122</p></main>
 <script>
 var campErrors = [], campStart = Date.now();
 addEventListener("error", function(e){ campErrors.push(e.message + " " + String(e.filename || "").split("/").pop() + ":" + e.lineno); });
@@ -145,7 +142,7 @@ if(boot("camp.html")){
     onPeople(paintFolk); setInterval(paintPlace, 700); setInterval(() => push(false), 1000); setInterval(paintLive, 5000); setInterval(clock, 60000); clock(); audio();
     world.subscribe(got); col("shopping").subscribe(r => { shopping = r; paintBoards(); paintShop(); }); col("recipes").subscribe(r => { recipes = r; }); col("planner").subscribe(r => { plan = r; paintBoards(); }); watchTrip(t => { trip = t; paintBoards(); });
     onChat(chatIn); babyBoard(); document.addEventListener("visibilitychange", () => { if(document.hidden){ settled(); camp.stop(); world.set(me.id, { seen:0 }).catch(() => {}); lastSent = {}; } else { camp.start(); push(true); } });
-    setTimeout(() => { $("load").remove(); testNote("camp open" + (look3.light ? ", light" : "")); setTimeout(settled, 8000); if(isTester()){ let seen = 0; setInterval(() => { const n = camp.info().frames; if(!document.hidden){ testNote(`${Math.round((n - seen) / 30)} pictures a second, ${camp.where()}`); } seen = n; }, 30000); $("world").addEventListener("webglcontextlost", () => testNote("3D picture lost")); } if(!store("met")) welcome(); else if(!findSite(hh().site) && atCamp(hh())) toast("Pick where you're staying: Menu, then My cabin or site", 4200); }, 600);
+    setTimeout(() => { $("load").remove(); testNote("camp open" + (look3.light ? ", light" : "")); setTimeout(settled, 8000); if(isTester()){ let seen = 0; setInterval(() => { const n = camp.info().frames; if(!document.hidden){ testNote(`${Math.round((n - seen) / 30)} pictures a second, ${camp.where()}`); } seen = n; }, 30000); $("world").addEventListener("webglcontextlost", () => testNote("3D picture lost")); } if(!store("met2")) welcome(); else if(!findSite(hh().site) && atCamp(hh())) toast("Pick where you're staying: Menu, then My cabin or site", 4200); }, 600);
   }
 
   function clock(){ const at = new Date().toLocaleTimeString("en-GB", { timeZone:"Australia/Sydney", hour12:false }).split(":"); camp.setHour(daylight === "auto" ? (+at[0] % 24) + at[1] / 60 : daylight); }
@@ -192,7 +189,7 @@ if(boot("camp.html")){
   let chatStart = true; const drawn = new Set();
   function chatIn(){ const l = chatRows().filter(m => m.room === CHAT_ALL); if(!l.length) return; if(chatStart){ chatStart = false; l.filter(m => (m.createdAt || 0) <= seenChat).slice(-4).forEach(m => lines.push([pname(m.by), m.text, 1])); paintLog(); }
     l.forEach(m => { if(drawn.has(m.id) || (m.createdAt || 0) <= seenChat) return; drawn.add(m.id); heardLine(m.by === me.id ? "You" : pname(m.by), m.text, 1); camp.say(m.by, m.text, 1); if(m.by !== me.id){ playSound("bell", .4); if($("talk").classList.contains("hide")) toast(`📣 ${pname(m.by)}: ${m.text.slice(0, 90)}`, 4200); } }); }
-  const talk = on => { $("talk").classList.toggle("hide", !on); $("side").classList.toggle("hide", on); $("stick").classList.toggle("hide", on); chatViewing(on ? CHAT_ALL : ""); if(on){ $("moves").classList.add("hide"); paintLog(); chatSeen(CHAT_ALL); $("talkText").focus(); } else $("world").focus(); };
+  const talk = on => { $("talk").classList.toggle("hide", !on); $("side").classList.toggle("hide", on); chatViewing(on ? CHAT_ALL : ""); if(on){ $("moves").classList.add("hide"); paintLog(); chatSeen(CHAT_ALL); $("talkText").focus(); } else $("world").focus(); };
   $("talkBtn").onclick = () => talk(true); $("talkShut").onclick = () => talk(false);
   $("talk").onsubmit = e => { e.preventDefault(); const t = $("talkText").value.trim(); if(!t) return; $("talkText").value = ""; camp.say(me.id, t); heardLine("You", t); push(true, { say:t.slice(0, 200), sayAt:Date.now() }); };
   $("yell").onclick = () => { const t = $("talkText").value.trim(); if(!t){ toast("Type what you want to yell first"); return; } sendChat(CHAT_ALL, t).then(() => { $("talkText").value = ""; push(true); }).catch(sorry); };
@@ -214,7 +211,7 @@ if(boot("camp.html")){
   }
   function button(s){ const e = document.createElement(s.href && !s.closed ? "a" : "button"); e.className = "pillbtn"; e.id = "go"; e.innerHTML = `<i>${s.icon}</i><span>${esc(s.label)}</span>`; if(e.tagName === "A") e.href = s.href; else e.onclick = () => s.closed ? toast("That one's closed for maintenance 🛠️", 3000) : ACT[s.act](s); return e; }
   const ACT = {
-    enter:s => { camp.enter(s.room, s.site); onSpot(null); if(s.site){ const f = households().filter(h => (findSite(h.site) || {}).id === s.site); toast(f.length ? `${siteName(SITE[s.site])}: ${f.map(h => h.name).join(" and ")}` : `${siteName(SITE[s.site])}: no one in the family has picked this one`, 3200); } }, out:() => camp.leave(), drive:() => { camp.drive(); onSpot(null); toast("Push up to go, down to brake or back up", 3000); }, park:() => { camp.park(); onSpot(null); push(true); },
+    enter:s => { camp.enter(s.room, s.site); onSpot(null); if(s.site){ const f = households().filter(h => (findSite(h.site) || {}).id === s.site); toast(f.length ? `${siteName(SITE[s.site])}: ${f.map(h => h.name).join(" and ")}` : `${siteName(SITE[s.site])}: no one in the family has picked this one`, 3200); } }, out:() => camp.leave(), drive:() => { camp.drive(); onSpot(null); toast("Double tap where you want to drive. One tap stops the car", 3000); }, park:() => { camp.park(); onSpot(null); push(true); },
     boards, recipes:() => recipeBook(), shopping:shopList, drinks:barList, stage:() => { camp.stage(); push(true); }, comps, cashier, town, pool
   };
 
@@ -271,7 +268,7 @@ if(boot("camp.html")){
   function dress(){ const L = myLook(), sw = (k, l) => `<div class="chips">${l.map(c => `<button class="sw" style="background:${c}" data-${k}="${c}" aria-pressed="${L[k] === c}" aria-label="${k} colour"></button>`).join("")}</div>`, ch = (k, l) => `<div class="chips">${l.map(([v, t]) => `<button class="chip${L[k] === v ? " on" : ""}" data-${k}="${v}">${t}</button>`).join("")}</div>`;
     const sh = openSheet(`<h3>How I look</h3><h4>Shirt</h4>${sw("shirt", [...new Set([me.colour, ...SHIRT])])}<h4>Hat</h4>${ch("hat", [["santa", "🎅 Santa"], ["cap", "🧢 Cap"], ["sun", "👒 Sun hat"], ["none", "None"]])}<h4>Hair</h4>${ch("style", [["short", "Short"], ["long", "Long"], ["bun", "Bun"], ["none", "Bald"]])}${sw("hair", HAIR)}<h4>Skin</h4>${sw("skin", SKIN)}<h4>Size</h4>${ch("size", [["tall", "Tall"], ["middle", "Middle"], ["small", "Kid"], ["little", "Little one"]])}<button class="btn red wide" id="dOk">Done</button>`);
     sh.el.onclick = e => { if(e.target.id === "dOk"){ closeSheet(); return; } const d = e.target.closest("[data-shirt],[data-hat],[data-style],[data-hair],[data-skin],[data-size]"); if(!d) return; const [k, v] = Object.entries(d.dataset)[0], n = { ...myLook(), [k]:v }; mine.look = n; keep("look", n); camp.me.look = n; world.set(me.id, { look:n }).catch(sorry); const y = sh.el.scrollTop; dress(); document.getElementById("xmas-sheet").scrollTop = y; }; }
-  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> ${touch ? "use the round stick, or tap where you want to go" : "arrow keys or W A S D, or click where you want to go"}</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p>${isTester() ? `<p class="small muted">You're our test user, so the camp sends Lola your phone type, loading times, errors and which pages and parts of the camp you visit. It never sends your chats.</p>` : ""}<div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
+  function welcome(){ const s = findSite(hh().site), touch = "ontouchstart" in window; const sh = openSheet(`<h3>Welcome to camp, ${esc(me.name)}!</h3><ul><li><b>Walk:</b> double ${touch ? "tap" : "click"} where you want to go, near or far. One ${touch ? "tap" : "click"} stops you${touch ? "" : ". Arrow keys work too"}</li><li><b>Go in a cabin:</b> double ${touch ? "tap" : "click"} it and you'll walk there and go in. Same for the bar, casino, games and kitchen</li><li><b>Look around:</b> drag the picture. ${touch ? "Pinch" : "Scroll"} to zoom</li><li><b>Go in, play, drive:</b> the red button shows what's next to you</li><li><b>Talk:</b> 💬 to say something, or yell out to the whole family chat</li></ul><p class="small muted">A green dot means that person is here right now. Everyone else is just the camp showing the family wandering about.</p>${isTester() ? `<p class="small muted">You're our test user, so the camp sends Lola your phone type, loading times, errors and which pages and parts of the camp you visit. It never sends your chats.</p>` : ""}<div class="acts"><button class="btn ghost" id="wLook">👕 How I look</button><button class="btn red" id="wStay">${s ? "Let's go" : "Pick our cabin"}</button></div>`); keep("met2", 1); sh.el.querySelector("#wLook").onclick = dress; sh.el.querySelector("#wStay").onclick = () => s ? closeSheet() : stay(); }
   $("menu").onclick = menu; $("mapBtn").onclick = goTo; $("here").onclick = goTo;
 
   /* sound */
@@ -290,7 +287,7 @@ if(boot("camp.html")){
   localStorage.setItem("xmas_camp_try", "1");
   if(isTester()) await Promise.race([sendTestLog(), new Promise(r => setTimeout(r, 3000))]);
   if(m3) try{
-    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), stick:$("stick"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { testNote("at " + camp.where()); paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
+    camp = m3.startCamp({ canvas:$("world"), tags:$("tags"), names, quiet, games, casino, onSpot, onPerson, onPlace:() => { testNote("at " + camp.where()); paintPlace(); push(true); }, sound:n => { const d = doors[n]; playSound(d[0], d[1]); } });
   }catch(e){ campErrors.push(String(e.stack || e)); testNote("3D failed: " + e.message); }
   testNote("3D built");
   if(!camp){ settled(); $("load").innerHTML = `<b>The 3D camp can't start here</b><span>This phone or browser won't show 3D pictures. Try updating it, or use Chrome or Safari. Everything in the camp is in the app too.</span><a class="btn red" href="home.html">Back to the app</a><a class="btn ghost" href="fun.html">Games</a><a class="btn ghost" href="chat.html">Family chat</a>`; ["stick", "side", "top"].forEach(i => $(i).hidden = true); }
