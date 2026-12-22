@@ -32,8 +32,6 @@
 .invite h3{font-family:var(--display);font-size:22px;margin:10px 0 4px}
 .thumbs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .thumbs img{width:62px;height:62px;object-fit:cover;border-radius:9px;flex:none}
-.per{display:flex;gap:8px;align-items:center;margin:6px 0}
-.per img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
 .chk{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-size:15px}
 .chk input{width:22px;height:22px;flex:none}
 .tagpic{text-align:center}
@@ -97,7 +95,7 @@ function paint(){
     return;
   }
   if(!shown.length){ $("body").innerHTML = `<div class="empty">No photos here yet</div>`; return; }
-  $("body").innerHTML = `<div class="grid">` + shown.map(r => { const cap = r.caption || tagNames(r);
+  $("body").innerHTML = `<div class="grid">` + shown.map(r => { const cap = tagNames(r) || r.caption;
     return `<div class="cell"><button class="pic" data-id="${esc(r.id)}" aria-label="Open photo"><img src="${r.data}" alt="${esc(cap || "Photo")}" loading="lazy"></button>
      <button class="more" data-more="${esc(r.id)}" aria-label="Edit photo">⋯</button>${cap ? `<div class="cap">${esc(cap)}</div>` : ""}</div>`; }).join("") + `</div>`;
 }
@@ -109,7 +107,7 @@ $("body").addEventListener("click", async e => {
     if(r.who !== me.id && !(await askPin("Only whoever put the photo up can change it — or an organiser."))) return;
     editSheet(r);
   } else if(pic){
-    const r = rows.find(x => x.id === pic.dataset.id); if(r) lightbox(r.data, [r.caption, tagNames(r), pname(r.who)].filter(Boolean).join(" — "));
+    const r = rows.find(x => x.id === pic.dataset.id); if(r) lightbox(r.data, [tagNames(r), r.caption, pname(r.who)].filter(Boolean).join(" — "));
   }
 });
 
@@ -172,35 +170,20 @@ $("file").addEventListener("change", async () => {
   }
   if(!out.length) return;
   toast(`${out.length} ready`, 1200);
-  uploadSheet(out);
+  putUp(out);
 });
 
-function uploadSheet(imgs){
-  const many = imgs.length > 1;
-  const sh = openSheet(`<h3>${many ? imgs.length + " photos" : "Add your photo"}</h3>
-    <div class="thumbs">${imgs.map(s => `<img src="${s}" alt="">`).join("")}</div>
-    <label class="f" for="pc">Caption (optional)</label><input class="in" id="pc" maxlength="100" placeholder="What's happening?">
-    <label class="f" for="pd">Day</label><input class="in" id="pd" type="date" value="${defDay()}">
-    ${many ? `<label class="chk"><input type="checkbox" id="same" checked> Same caption and day for all</label><div id="pers" class="hide">${imgs.map((s, i) =>
-      `<div class="per"><img src="${s}" alt=""><input class="in" data-i="${i}" maxlength="100" placeholder="Caption for photo ${i + 1}"></div>`).join("")}</div>` : ""}
-    <div class="acts"><button class="btn ghost" id="no">Cancel</button><button class="btn green" id="ok">Next: who's in it</button></div>`);
-  const q = s => sh.el.querySelector(s);
-  if(many) q("#same").onchange = () => { q("#pers").classList.toggle("hide", q("#same").checked); };
-  q("#no").onclick = closeSheet;
-  q("#ok").onclick = async () => {
-    const day = q("#pd").value || defDay(), cap = q("#pc").value.trim(), same = !many || q("#same").checked;
-    const caps = imgs.map((_, i) => same ? cap : (q(`[data-i="${i}"]`).value.trim() || cap));
-    closeSheet();
-    try{
-      for(let i = 0; i < imgs.length; i++){
-        const tags = await tagSheet(imgs[i], [], many ? `Who's in it? ${i + 1} of ${imgs.length}` : "Who's in it?");
-        if(!tags){ const left = imgs.length - i; toast(`${left} photo${left === 1 ? "" : "s"} not put up — ${left === 1 ? "it needs" : "they need"} a name`, 4000); return; }
-        await wall.add({ data:imgs[i], caption:caps[i], day, who:me.id, bg:true, tags });
-        if(!i) celebrate("photo");
-      }
-      toast(imgs.length > 1 ? "Photos are up" : "Photo is up");
-    }catch(e){ toast("Couldn't save — " + e.message); }
-  };
+async function putUp(imgs){
+  const day = defDay();
+  try{
+    for(let i = 0; i < imgs.length; i++){
+      const tags = await tagSheet(imgs[i], [], imgs.length > 1 ? `Who's in it? ${i + 1} of ${imgs.length}` : "Who's in it?");
+      if(!tags){ const left = imgs.length - i; toast(`${left} photo${left === 1 ? "" : "s"} not put up — ${left === 1 ? "it needs" : "they need"} a name`, 4000); return; }
+      await wall.add({ data:imgs[i], caption:"", day, who:me.id, bg:true, tags });
+      if(!i) celebrate("photo");
+    }
+    toast(imgs.length > 1 ? "Photos are up" : "Photo is up");
+  }catch(e){ toast("Couldn't save — " + e.message); }
 }
 
 /* ---------- edit ---------- */
