@@ -120,17 +120,52 @@ function paintGround(x, k, x0, y0, W, H){
   x.restore();
 }
 
-function detail(mat, rep){
-  const t = canvasTex(256, 256, x => { const im = x.createImageData(256, 256), r = rng(.71); for(let i = 0; i < 65536; i++){ const v = 116 + r() * 40 + (r() > .93 ? 24 : 0); im.data.set([v, v, v, 255], i * 4); } x.putImageData(im, 0, 0); });
-  t.wrapS = t.wrapT = T.RepeatWrapping;
-  mat.onBeforeCompile = s => { s.uniforms.det = { value:t }; s.fragmentShader = "uniform sampler2D det;\n" + s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>\n diffuseColor.rgb *= .72 + .9 * texture2D(det, vMapUv * vec2(${rep[0].toFixed(1)}, ${rep[1].toFixed(1)})).r;`); };
+function paintMask(x, k, x0, y0, W, H){
+  const GRASS = "#f00", SAND_ = "#0f0", WET = "#ff0", ROAD = "#00f", PATH = "#f0f", LITTER = "#0ff", BARE = "#000";
+  const fill = c => { x.fillStyle = c; x.fill(); }, line = (list, w, c) => list.forEach(q => { smooth(x, q.p || q); x.lineWidth = w(q); x.strokeStyle = c; x.stroke(); });
+  x.save(); x.scale(k, k); x.translate(-x0, -y0); x.lineCap = "round"; x.lineJoin = "round";
+  x.fillStyle = GRASS; x.fillRect(x0, y0, W, H);
+  BUSH.forEach(p => { poly(x, p); fill(LITTER); x.strokeStyle = GRASS; x.lineWidth = 9; x.stroke(); });
+  poly(x, [...SAND, [1500, 1100], [-300, 1100]]); fill(SAND_);
+  poly(x, [...SHORE.map(([a, b]) => [a, b - 13]), [1500, 1100], [-300, 1100]]); fill(WET);
+  SITES.filter(s => TYPES[s.type].group !== "cabin" && s.type !== "camping").forEach(s => { rrect(x, s.x, s.y, 3 / S, 6.4 / S, rad(s.f), 1); fill(PATH); });
+  TOWN.forEach(t => { rrect(x, t.x, t.y, (t.w + 10) / S, (t.d + 14) / S, rad(t.f), 3); fill(PATH); });
+  poly(x, [[640,146],[697,118],[718,178],[684,198]]); fill(ROAD); x.fillRect(500, 34, 150, 15); x.fillRect(560, 378, 92, 16);
+  line(ROADS, q => q.w + 3, PATH); line(ROADS, q => q.w, ROAD); line(PATHS, () => 8, PATH);
+  x.beginPath(); x.roundRect(POOL.x - POOL.w / 2, POOL.y - POOL.h / 2, POOL.w, POOL.h, 9); fill(PATH);
+  [[-14, 0, 35.5, 25.5], [24, 5, 23.5, 18.5]].forEach(([a, b, c, d]) => { x.beginPath(); x.ellipse(POOL.x + a, POOL.y + b, c, d, 0, 0, 7); fill(BARE); });
+  x.beginPath(); x.roundRect(PLACE.playground[0] - 22, PLACE.playground[1] - 17, 44, 34, 6); fill(BARE);
+  x.fillRect(COURT.x - COURT.w/2, COURT.y - COURT.h/2, COURT.w, COURT.h); x.fillRect(CHESS.x - 4 * CHESS.c, CHESS.y - 4 * CHESS.c, 8 * CHESS.c, 8 * CHESS.c);
+  x.restore();
+}
+
+const TILES = [
+  { file:"grass", as:"#8DB35A", size:3.5, on:"m.r * (1. - m.g) * (1. - m.b)" }, { file:"beach-sand", as:"#F3DDAA", size:5, on:"(1. - m.r) * m.g * (1. - m.b)" }, { file:"wet-sand", as:"#D9BC84", size:4, on:"m.r * m.g * (1. - m.b)" },
+  { file:"road", as:"#7F8486", size:3, on:"(1. - m.r) * (1. - m.g) * m.b" }, { file:"path", as:"#D5CFC0", size:3, on:"m.r * (1. - m.g) * m.b" }, { file:"bush-floor", as:"#4E7440", size:4, on:"(1. - m.r) * m.g * m.b" }
+];
+const tileMaps = {}, tilesIn = { value:0 };
+TILES.forEach((_, i) => { tileMaps["tile" + i] = { value:null }; });
+const photo = async file => { const i = new Image(); i.src = `camp/${file}.webp`; await i.decode(); const t = new T.CanvasTexture(i); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+const loadGround = async () => { const maps = await Promise.all(TILES.map(t => photo(t.file))); maps.forEach((t, i) => { tileMaps["tile" + i].value = t; }); tilesIn.value = 1; };
+
+const speckle = canvasTex(256, 256, x => { const im = x.createImageData(256, 256), r = rng(.71); for(let i = 0; i < 65536; i++){ const v = 116 + r() * 40 + (r() > .93 ? 24 : 0); im.data.set([v, v, v, 255], i * 4); } x.putImageData(im, 0, 0); });
+speckle.wrapS = speckle.wrapT = T.RepeatWrapping;
+function detail(mat, w, h, mask){
+  const vec = c => { const q = new T.Color(c); return `vec3(${[q.r, q.g, q.b].map(v => v.toFixed(4))})`; };
+  mat.onBeforeCompile = s => {
+    Object.assign(s.uniforms, tileMaps, { tilesIn, det:{ value:speckle }, mask:{ value:mask }, metres:{ value:[w, h] } });
+    s.fragmentShader = `uniform sampler2D det, mask${TILES.map((_, i) => ", tile" + i).join("")};\nuniform vec2 metres;\nuniform float tilesIn;\n` + s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      vec2 at = vMapUv * metres, dx = dFdx(at), dy = dFdy(at); vec3 m = texture2D(mask, vMapUv).rgb, painted = diffuseColor.rgb, laid = vec3(0.); float left = 1., k;
+      if(tilesIn > .5){ ${TILES.map((t, i) => `k = ${t.on}; if(k > .01){ laid += k * textureGrad(tile${i}, at / ${t.size.toFixed(1)}, dx / ${t.size.toFixed(1)}, dy / ${t.size.toFixed(1)}).rgb * clamp(painted / ${vec(t.as)}, .5, ${t.file === "road" ? "4." : "1.6"}); left -= k; }`).join("\n")} }
+      diffuseColor.rgb = laid + max(left, 0.) * painted * (.72 + .9 * texture2D(det, at / 5.).r);`);
+  };
   return mat;
 }
 function groundMesh(x0, y0, w, h, k, seg){
-  const tex = canvasTex(Math.round(w * k), Math.round(h * k), x => paintGround(x, k, x0, y0, w, h));
+  const tex = canvasTex(Math.round(w * k), Math.round(h * k), x => paintGround(x, k, x0, y0, w, h)), mk = Math.min(k, small ? .7 : 1), mask = light ? speckle : canvasTex(Math.round(w * mk), Math.round(h * mk), x => paintMask(x, mk, x0, y0, w, h)); if(!light) mask.colorSpace = "";
   const g = new T.PlaneGeometry(w * S, h * S, ...seg).rotateX(-Math.PI / 2); const [cx, cz] = toW(x0 + w / 2, y0 + h / 2); g.translate(cx, 0, cz);
   const p = g.attributes.position; for(let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i))); g.computeVertexNormals();
-  const m = new T.Mesh(g, detail(new T.MeshLambertMaterial({ map:tex }), [w * S / 5, h * S / 5])); m.receiveShadow = true; return m;
+  const m = new T.Mesh(g, detail(new T.MeshLambertMaterial({ map:tex }), w * S, h * S, mask)); m.receiveShadow = true; return m;
 }
 
 const LOOKS = {
@@ -261,6 +296,7 @@ function sea(group){
   const n = canvasTex(256, 256, x => { const im = x.createImageData(256, 256), w = [[3, 1, .5], [-2, 4, .4], [5, 6, .25], [9, -7, .18], [-12, 10, .12]], k = Math.PI * 2 / 256; for(let j = 0; j < 256; j++) for(let i = 0; i < 256; i++){ let dx = 0, dy = 0; w.forEach(([u, v, s], q) => { const f = Math.cos((u * i + v * j) * k + q) * s; dx += f * u; dy += f * v; }); im.data.set([128 + dx * 13, 128 + dy * 13, 235, 255], (j * 256 + i) * 4); } x.putImageData(im, 0, 0); });
   n.colorSpace = ""; n.wrapS = n.wrapT = T.RepeatWrapping; n.repeat.set(70, 33);
   const s = new T.Mesh(g, new T.MeshPhongMaterial({ vertexColors:true, normalMap:n, shininess:26, specular:0x55707c, transparent:true, opacity:.88 })); s.material.normalScale.set(.45, .45); group.add(s);
+  if(!light) photo("sea").then(t => { t.repeat.set(110, 52); t.offset = n.offset; const q = new T.Color("#C4CCCA"); s.material.color.setRGB(1 / q.r, 1 / q.g, 1 / q.b); s.material.map = t; s.material.needsUpdate = true; }).catch(() => {});
   const foam = [0, 1, 2].map(k => { const v = [], ix = [], X = []; for(let x = -140; x <= 1420; x += 12) X.push(x); X.forEach((x, i) => { const y = lineY(SHORE, x) + Math.sin(x * .05 + k * 2) * 3, wd = 4 + 3 * Math.sin(x * .021 + k * 4); const [a1, b1] = toW(x, y - wd), [a2, b2] = toW(x, y + wd); v.push(a1, 0, b1, a2, 0, b2); if(i){ const q = i * 2; ix.push(q - 2, q - 1, q, q, q - 1, q + 1); } });
     const f = new T.BufferGeometry(); f.setAttribute("position", new T.BufferAttribute(new Float32Array(v), 3)); f.setIndex(ix); const me = new T.Mesh(f, new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.6, depthWrite:false, side:T.DoubleSide })); group.add(me); return me; });
   return t => { n.offset.set(t * .008, t * .012); foam.forEach((f, k) => { const u = (t * .09 + k / 3) % 1; f.position.set(0, SEA + .05 + .06 * (1 - u), (1 - u) * 9 - 1.5); f.material.opacity = Math.sin(u * Math.PI) * .7; }); };
@@ -279,11 +315,12 @@ export function buildWorld(scene, names, quiet){
   const base = new T.Mesh(new T.PlaneGeometry(1600, 700).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color:"#6C8F50" })); base.position.set(0, -.25, -335); out.add(base);
   const hb = new Builder(0); [[-330, 30, 170, 34, 190], [-470, 160, 190, 42, 160], [-250, -180, 120, 22, 110], [330, -90, 130, 30, 170], [420, 40, 120, 26, 110], [90, -330, 330, 34, 90], [-120, -380, 240, 28, 80]].forEach(([x, z, w, h, d], i) => hb.add(G.orb, x, -4, z, w, h * 2, d, ["#5D8049", "#547744", "#678B50"][i % 3])); hb.into(out, matSolid, false);
   const pool = [[-14, 0, 34, 24], [24, 5, 22, 17]].map(([a, c, rx, ry]) => { const [x, z] = toW(POOL.x + a, POOL.y + c), m = new T.Mesh(new T.CylinderGeometry(1, 1, .04, 40), new T.MeshPhongMaterial({ color:"#38C4D8", shininess:120, transparent:true, opacity:.8 })); m.scale.set(rx * S, 1, ry * S); m.position.set(x, .03, z); out.add(m); return m; });
-  const waves = sea(out);
+  const waves = sea(out); let ripple = null;
+  if(!light){ loadGround().catch(() => {}); photo("pool-water").then(t => { ripple = t; t.repeat.set(6, 4.5); pool.forEach(p => { p.material.color.set("#fff"); p.material.map = t; p.material.needsUpdate = true; }); }).catch(() => {}); }
   const [gx, gz] = toW(542, 316), arm = new T.Group(); arm.position.set(gx + 3.6, 1, gz); const pole = new T.Mesh(solo(q => { for(let i = 0; i < 7; i++) q.box(-.5 - i, 0, 0, 1, .14, .1, i % 2 ? "#fff" : "#D5362B"); }), matSolid); arm.add(pole); out.add(arm);
   const post = new T.Mesh(solo(q => q.box(0, 0, 0, .4, 1.2, .4, "#E8622A")), matSolid); post.position.set(gx + 3.7, 0, gz); out.add(post);
   buildMask();
-  return { group:out, gate:arm, gateAt:[gx, gz], tick:t => { waves(t); pool.forEach((p, i) => p.position.y = .03 + Math.sin(t * 1.4 + i) * .012); } };
+  return { group:out, gate:arm, gateAt:[gx, gz], tick:t => { waves(t); if(ripple) ripple.offset.set(Math.sin(t * .3) * .12, t * .015); pool.forEach((p, i) => p.position.y = .03 + Math.sin(t * 1.4 + i) * .012); } };
 }
 
 const WAGON = b => { b.box(0, .35, 0, 1.85, .62, 4.3, "#fff"); b.box(0, .95, -.3, 1.65, .6, 2.6, "#fff"); b.box(0, 1, -.3, 1.7, .42, 2.3, "#27343B"); b.box(0, 1, -.3, 1.5, .44, 2.66, "#27343B"); b.box(0, 1.55, -.3, 1.4, .06, 2.1, "#ddd"); wheels(b); };
