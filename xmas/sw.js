@@ -1,12 +1,12 @@
 /* Christmas at Bateau Bay — offline shell.
    Bump CACHE when you change a page and want everyone to pick it up. */
 
-const CACHE = "xmas-x127";
+const CACHE = "xmas-x128";
 
 const SHELL = [
   "./", "./index.html", "./home.html", "./fun.html", "./crew.html", "./planner.html", "./places.html", "./food.html", "./shopping.html",
   "./chat.html", "./santa.html", "./awards.html", "./outfits.html", "./stars.html", "./games.html", "./fishing.html", "./signup.html",
-  "./photos.html", "./casino.html", "./help.html", "./kristy.html", "./trauma.html", "./babies.html", "./trivia.html", "./tree.html", "./where.html", "./tribal.html", "./music.html", "./traffic.html", "./camp.html", "./camp3d.js", "./campworld.js", "./camprooms.js", "./campmap.js", "./camppool.js", "./camprecipes.js", "./three.min.js", "./app.js", "./farmdogs.js", "./app.css", "./people.js", "./places.js", "./itinerary.js", "./manifest.json", "./sally.jpg", "./xmastree.webp",
+  "./photos.html", "./casino.html", "./help.html", "./kristy.html", "./trauma.html", "./babies.html", "./trivia.html", "./tree.html", "./where.html", "./tribal.html", "./music.html", "./traffic.html", "./camp.html", "./camp3d.js", "./campworld.js", "./camprooms.js", "./campmap.js", "./camppool.js", "./camprecipes.js", "./three.min.js", "./app.js", "./farmdogs.js", "./app.css", "./people.js", "./places.js", "./itinerary.js", "./manifest.json", "./sally.jpg", "./half-cabin-boat.jpg", "./xmastree.webp",
   "./icon-192.png", "./icon-512.png", "./logo-clear.webp",
   "./header-beach.jpg", "./header-sunset.jpg", "./header-bush.jpg", "./header-night.jpg",
   "./icons/home.webp", "./icons/chat.webp", "./icons/plan.webp", "./icons/food.webp", "./icons/games.webp", "./icons/photos.webp",

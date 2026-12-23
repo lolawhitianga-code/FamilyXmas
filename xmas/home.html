@@ -68,6 +68,13 @@
 .chatcard.hot{background:linear-gradient(120deg,#5E0A1A,var(--red) 60%,#C2334A);box-shadow:0 12px 28px -12px rgba(120,15,30,.8)}
 .chatcard.hot .go{color:var(--red)}
 
+/* this morning's big event */
+.bigevent{display:block;text-decoration:none;color:#fff;margin:0 0 16px;border-radius:24px;overflow:hidden;background:linear-gradient(120deg,#5E0A1A,var(--red) 60%,#C2334A);border:3px solid #C9A14A;box-shadow:0 12px 28px -12px rgba(120,15,30,.8)}
+.bigevent img{display:block;width:100%;height:210px;object-fit:cover;object-position:50% 60%}
+.bigevent .t{display:block;padding:14px 16px 16px;font-size:17px;line-height:1.4}
+.bigevent small{display:block;font-weight:700;font-size:15px}
+.bigevent b{display:block;font-family:var(--display);font-weight:600;font-size:27px;line-height:1.15;margin:4px 0 6px}
+
 /* Everything / Just my stuff */
 .seg{display:flex;background:var(--sand-deep);border-radius:999px;padding:5px;margin:0 0 6px;gap:4px}
 .seg button{flex:1;min-height:48px;border:0;border-radius:999px;background:none;font-weight:700;font-size:16.5px;color:var(--ink-soft);padding:6px 8px}
@@ -175,6 +182,8 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 </header>
 
 <main>
+  <a class="bigevent keep-top hide" href="planner.html#day-4" id="bigEvent"><img src="half-cabin-boat.jpg" alt="Half cabin hire boat on the water at The Entrance" width="800" height="597">
+    <span class="t"><small>⭐ This morning's big event</small><b>🚤 Half cabin boat trip</b>8am to 10am today · The Entrance Boat Shed<br>💨 Out early, before the wind arrives at 1pm</span></a>
   <div class="keep-top hide" id="flares" style="margin-bottom:12px"></div>
   <div class="keep-top hide" id="kayBox" style="margin-bottom:16px">
     <label class="dropzone" id="kayPick"><span class="big">👶📷</span><b>Kay — add your baby photos</b>
@@ -280,6 +289,8 @@ onChat(() => {              // 💬 the latest message and how many you haven't 
   $("notYou").textContent = `Not ${me.name}? Tap here`; }
 /* Aa — bigger writing, on every page of this phone */
 const paintBig = () => { const on = bigText(); $("bigBtn").setAttribute("aria-pressed", on); $("bigTxt").textContent = on ? "Normal" : "Bigger"; };
+const paintBigEvent = () => $("bigEvent").classList.toggle("hide", todayIso() !== "2026-12-24" || new Date().getHours() >= 12);
+paintBigEvent(); setInterval(paintBigEvent, 60000);
 $("bigBtn").onclick = () => { setBigText(!bigText()); paintBig(); };
 paintBig();
 /* Everything / Just my stuff */
