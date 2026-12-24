@@ -824,7 +824,7 @@ function winCSS(){
 @keyframes rf-fall{to{transform:translateY(110vh) rotate(720deg)}}`;
   document.head.appendChild(st);
 }
-function confetti(el){
+export function confetti(el){
   const colours = ["#FFD166", "#D8352A", "#1F8A5B", "#fff", "#E2A93B"];
   for(let i = 0; i < 40; i++){
     const c = document.createElement("i"); c.className = "conf";

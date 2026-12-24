@@ -182,6 +182,7 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 </header>
 
 <main>
+  <a class="bigevent keep-top hide" href="babies.html" id="babyEvent"><span class="t"><small>⭐ This afternoon's big event</small><b>👶📷 The baby photo reveal</b>4pm today · Meet in the gathering circle under the garage<br>🌺 Come in your Hawaiian outfits, ready for the club</span></a>
   <a class="bigevent keep-top hide" href="planner.html#day-7" id="bigEvent"><img src="half-cabin-boat.jpg" alt="Half cabin hire boat on the water at The Entrance" width="800" height="597">
     <span class="t"><small>⭐ This morning's big event</small><b>🚤 Half cabin boat trip</b>10am to 12 noon today · The Entrance Boat Shed</span></a>
   <div class="keep-top hide" id="flares" style="margin-bottom:12px"></div>
@@ -289,7 +290,9 @@ onChat(() => {              // 💬 the latest message and how many you haven't 
   $("notYou").textContent = `Not ${me.name}? Tap here`; }
 /* Aa — bigger writing, on every page of this phone */
 const paintBig = () => { const on = bigText(); $("bigBtn").setAttribute("aria-pressed", on); $("bigTxt").textContent = on ? "Normal" : "Bigger"; };
-const paintBigEvent = () => $("bigEvent").classList.toggle("hide", todayIso() !== "2026-12-27" || new Date().getHours() >= 12);
+const paintBigEvent = () => { const h = new Date().getHours();
+  $("babyEvent").classList.toggle("hide", todayIso() !== "2026-12-24" || h >= 18);
+  $("bigEvent").classList.toggle("hide", todayIso() !== "2026-12-27" || h >= 12); };
 paintBigEvent(); setInterval(paintBigEvent, 60000);
 $("bigBtn").onclick = () => { setBigText(!bigText()); paintBig(); };
 paintBig();

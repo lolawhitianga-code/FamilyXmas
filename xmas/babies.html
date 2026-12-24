@@ -55,6 +55,31 @@
 .stat span{font-size:15px;color:var(--ink-soft)}
 #statMore p{margin:0 0 6px}#statMore p:last-child{margin:0}
 .who{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+/* the big reveal */
+#show{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:12px;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 30%,#A01830,#4A0714);
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+#show.hide{display:none}
+#show .bar{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+#show .bar span{flex:1;text-align:center}
+#show .bar button{min-width:64px;min-height:44px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:none;color:#fff;font-size:15px;font-weight:700}
+#show .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+#show .stage img{width:100%;height:100%;object-fit:contain}
+#show .stage .name{position:absolute;left:50%;bottom:8%;width:max-content;max-width:96%;background:rgba(74,7,20,.9);border:3px solid #FFD166;border-radius:22px;color:#FFD166;
+  padding:8px 22px 12px;font-family:var(--display);font-weight:700;font-size:clamp(38px,12vw,96px);line-height:1.1;overflow-wrap:anywhere;transform:translateX(-50%);animation:showname .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes showname{from{transform:translateX(-50%) scale(.2) rotate(-8deg);opacity:0}}
+#show .next{min-height:76px;border:0;border-radius:999px;background:linear-gradient(180deg,#FFD166,#E2A93B);color:#2A0A0A;font-weight:700;font-size:26px;box-shadow:0 5px 0 #9C6C14}
+#show .next:active{transform:translateY(3px);box-shadow:0 2px 0 #9C6C14}
+#show h2{font-family:var(--display);font-size:clamp(30px,8vw,60px);line-height:1.1;margin:0;color:#FFD166}
+#show table{width:100%;max-width:760px;border-collapse:separate;border-spacing:0 10px;font-size:clamp(20px,5.4vw,36px);text-align:left}
+#show th{font-size:16px;font-weight:700;padding:0 12px}
+#show td{background:rgba(255,255,255,.12);padding:14px 12px;font-weight:700;overflow-wrap:anywhere}
+#show td:first-child{border-radius:16px 0 0 16px;white-space:nowrap}#show td:last-child{border-radius:0 16px 16px 0}
+#show th:last-child,#show td:last-child{text-align:right}
+#show tr.win td{background:#FFD166;color:#2A0A0A;font-size:1.25em}
+#show tr.new td{animation:showrow .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes showrow{from{transform:scale(.4);opacity:0}}
+#show .conf{position:absolute;z-index:2;top:-20px;width:10px;height:18px;border-radius:2px;pointer-events:none;animation:showfall linear forwards}
+@keyframes showfall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -65,6 +90,12 @@
   <p class="sub" id="sub">Who grew up to be this lot?</p>
 </header>
 <main>
+  <div id="showBox" class="hide keep-top card" style="text-align:center;margin-bottom:16px">
+    <b style="font-family:var(--display);font-size:23px">🎬 The big baby reveal</b>
+    <p class="small muted" id="showTxt" style="margin:4px 0 10px"></p>
+    <button class="btn red wide" id="showGo"></button>
+    <button class="chip" id="showAgain" style="margin-top:10px">↺ Start again from the first baby</button>
+  </div>
   <!-- Kay and the organisers -->
   <div id="kayView" class="hide kay keep-top">
     <label class="dropzone" id="pick"><span class="big">👶📷</span><b>Add baby photos</b>
@@ -94,9 +125,10 @@
   <div id="orgBar" style="text-align:center;margin-top:22px"></div>
   <p class="buildstamp">build x56</p>
 </main>
+<div id="show" class="hide" role="dialog" aria-label="The big baby reveal"></div>
 <script type="module">
 import { boot, me, col, heroFromWall, esc, askPin, toast, lightbox, compressImage, pname, person, people, badge,
-         isKay, KAY, onPeople, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName } from "./app.js";
+         isKay, KAY, onPeople, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName, playSound, confetti, isMuted } from "./app.js";
 if(boot("babies.html")){
 const $ = id => document.getElementById(id);
 heroFromWall();
@@ -111,7 +143,10 @@ const right = (guess, answer) => { const g = norm(guess), a = norm(answer); if(!
   const x = g.split(" ")[0], y = a.split(" ")[0];
   if(x.length >= 3 && y.length >= 3 && (x.startsWith(y) || y.startsWith(x))) return true;
   let i = 0; while(i < x.length && x[i] === y[i]) i++;
-  return i >= 4; };
+  if(i >= 4) return true;
+  // any name in common, or one letter out: "Lockie and Josh" for "Lochie Josh", Casey/Kasey, "Jack (Adam)" for "Little Jack R"
+  const words = t => t.split(" ").filter(w => w.length >= 4 && !["little", "uncle", "aunty", "baby"].includes(w));
+  return words(g).some(p => words(a).some(q => p.length === q.length && [...p].filter((c, j) => c !== q[j]).length <= 1)); };
 
 function paintGuess(){
   const xs = sorted(), mine = Object.fromEntries(guesses.filter(g => g.who === me.id).map(g => [g.photo, g.guess]));
@@ -194,9 +229,75 @@ function paintKay(){
     : `<div class="empty">${xs.length ? "Every photo has an answer." : "No photos yet — add the first one above."}</div>`;
 }
 
+/* ---------- the big reveal: photo, name, next photo… then 3rd, 2nd and the winner ----------
+   The place is kept on this phone, so a closed page can carry on. Guesses are frozen when the first name
+   comes up, so nobody can change theirs once the answers are out. */
+const SHOW_KEY = "xmas_babyshow";
+let show = null; try{ show = JSON.parse(localStorage.getItem(SHOW_KEY)); }catch(e){}
+const canShow = () => canSee() || me.id === "h09-charlie";
+function paintShowBox(){
+  $("showBox").classList.toggle("hide", !canShow());
+  const xs = sorted(), noName = xs.filter(b => !answers[b.id]).map(b => "No. " + b.n), ready = xs.length && guesses.length && Object.keys(answers).length && xs.every(b => imgs[b.id]);
+  $("showGo").disabled = !ready;
+  $("showGo").textContent = !ready ? "Loading the photos…" : show ? "▶ Carry on with the reveal" : "▶ Start the reveal";
+  $("showAgain").classList.toggle("hide", !show);
+  $("showTxt").textContent = `${xs.length} babies, one at a time, then the winners.` + (isMuted() ? " 🔇 Sound is off — turn it on from the home page." : " Turn your volume up.") +
+    (ready && noName.length ? ` Still needs a name from Kay: ${noName.join(", ")}.` : "");
+}
+const keepShow = () => localStorage.setItem(SHOW_KEY, JSON.stringify(show));
+/** The top three scores, best first: [{ right, names }]. People on the same score share the place. */
+function podium(){
+  const score = {};
+  (show.guesses || guesses).forEach(g => { if(babies.some(b => b.id === g.photo) && right(g.guess, answers[g.photo])) score[g.who] = (score[g.who] || 0) + 1; });
+  return [...new Set(Object.values(score))].sort((a, b) => b - a).slice(0, 3)
+    .map(n => ({ right:n, names: Object.keys(score).filter(id => score[id] === n).map(pname).join(" & ") }));
+}
+function paintShow(){
+  const xs = sorted(), b = xs[show.i], el = $("show"); let bar, stage, next;
+  if(b){
+    bar = `Baby ${show.i + 1} of ${xs.length}`;
+    stage = `<img src="${imgs[b.id]}" alt="Baby ${show.i + 1}">` + (show.named ? `<div class="name">${esc(answers[b.id] || "Who is it, Kay?")}</div>` : "");
+    next = !show.named ? "Show name" : show.i + 1 < xs.length ? "Next baby →" : "🥁 To the leaderboard";
+  }else{
+    const top = podium(), from = top.length - show.step, medal = ["🥇 1st", "🥈 2nd", "🥉 3rd"], done = from <= 0;
+    bar = "Leaderboard";
+    stage = `<h2>${done ? "🏆 " + esc(top[0].names) + (top[0].names.includes(" & ") ? " win!" : " wins!") : "Who knows their babies?"}</h2>
+      <table><thead><tr><th>Place</th><th>Name</th><th>Right</th></tr></thead><tbody>${top.map((r, i) => i < from ? `<tr><td>${medal[i]}</td><td>?</td><td>?</td></tr>`
+        : `<tr class="${i === 0 ? "win " : ""}${i === from ? "new" : ""}"><td>${medal[i]}</td><td>${esc(r.names)}</td><td>${r.right}</td></tr>`).join("")}</tbody></table>`;
+    next = done ? "🎉 Finish" : from === 1 ? "🥁 And the winner is…" : `Show ${from === 3 ? "3rd" : "2nd"} place`;
+  }
+  el.innerHTML = `<div class="bar"><button data-show="back">← Back</button><span>${bar}</span><button data-show="close">Close</button></div><div class="stage">${stage}</div><button class="next" data-show="next">${next}</button>`;
+  el.classList.remove("hide");
+}
+function stepShow(){
+  const n = babies.length;
+  if(show.i < n){
+    if(!show.named){ show.named = true; show.guesses = show.guesses || guesses.map(({ photo, who, guess }) => ({ photo, who, guess })); playSound("sparkle", 0.8); }
+    else { show.i++; show.named = false; show.step = 0; playSound("pop", 0.7); }
+  }else if(show.step >= podium().length){ $("show").classList.add("hide"); paintShowBox(); return; }
+  else {
+    show.step++;
+    if(show.step === podium().length) setTimeout(() => { for(const t of [0, 2200, 4400]) setTimeout(() => { confetti($("show")); }, t); }, 50);
+    else playSound("levelup", 0.9);
+  }
+  keepShow(); paintShow();
+}
+$("showGo").onclick = () => { show = show || { i:0, named:false, step:0 }; keepShow(); paintShow(); };
+$("showAgain").onclick = () => { show = { i:0, named:false, step:0 }; keepShow(); paintShow(); };
+$("show").onclick = e => {
+  const k = e.target.closest("[data-show]"); if(!k) return;
+  if(k.dataset.show === "next") return stepShow();
+  if(k.dataset.show === "close"){ $("show").classList.add("hide"); paintShowBox(); return; }
+  if(show.i >= babies.length && show.step) show.step--;
+  else if(show.named) show.named = false;
+  else if(show.i){ show.i--; show.named = true; }
+  keepShow(); paintShow();
+};
+
 function paint(){
   const k = canSee();
   $("kayView").classList.toggle("hide", !k);
+  paintShowBox();
   $("guessView").classList.toggle("hide", isKay());       // Kay doesn't guess her own comp
   $("sub").textContent = isKay() ? "Your competition — only you and the organisers see this" : organiser ? "Organiser view" : "Who grew up to be this lot?";
   $("orgBar").innerHTML = isKay() ? "" : organiser ? `<button class="chip" id="orgOff">Hide the guesses</button>` : `<button class="chip" id="orgOn">🔒 Organisers: see the guesses</button>`;
