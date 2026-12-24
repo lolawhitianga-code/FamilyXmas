@@ -52,7 +52,7 @@
 <button class="fab" id="add" aria-label="Add an activity">+</button>
 
 <script type="module">
-import { boot, me, col, watchTrip, tripDays, fmtDay, fmtLong, fromIso, XMAS_DAY, heroFromWall,
+import { boot, me, calledOff, col, watchTrip, tripDays, fmtDay, fmtLong, fromIso, XMAS_DAY, heroFromWall,
          households, household, person, onPeople, pname, badge, esc, celebrate, toast,
          openSheet, closeSheet, askPin, tapName } from "./app.js";
 
@@ -88,7 +88,7 @@ function card(a){
   const nm = inn.map(pname), shown = nm.slice(0, 3).join(", ") + (nm.length > 3 ? ` +${nm.length - 3}` : "");
   const n = dayNo(a.date), famIn = household(me.hh).members.every(p => inn.includes(p.id));
   const when = [a.date ? fmtLong(fromIso(a.date)) : "", fmtTime(a.time), a.where].filter(Boolean).map(esc).join(" · ");
-  return `<div class="tag ${full ? "red" : "green"} act" data-id="${a.id}">
+  return `<div class="tag ${full ? "red" : "green"} act${calledOff(a.date, a)}" data-id="${a.id}">
     <h3>${esc(a.emoji || "✋")} ${esc(a.title)}<span class="pill ${full ? "red" : "green"} sp">${spotsTxt(a)}</span></h3>
     <div class="l">📅 ${when || "Day to be decided"}</div>
     <div class="l">Run by <b>${tapName(a.host)}</b></div>

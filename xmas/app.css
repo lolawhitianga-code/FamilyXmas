@@ -301,3 +301,8 @@ a.closed-game i.stamp{position:absolute;left:50%;top:50%;z-index:3;transform:tra
   border:3px double #C62828;border-radius:8px;background:rgba(255,255,255,.88);color:#C62828;font-style:normal;font-weight:900;font-size:19px;
   line-height:1;letter-spacing:.12em;text-transform:uppercase;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
 a.closed-game i.stamp small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#C62828}
+
+.calledoff{position:relative}
+.calledoff::after{content:'CANCELLED';position:absolute;left:71%;top:50%;z-index:2;transform:translate(-50%,-50%) rotate(-7deg);padding:3px 9px 4px;
+  border:3px double #C62828;border-radius:7px;background:rgba(255,255,255,.6);color:#C62828;font:700 18px/1 var(--body);letter-spacing:.1em;white-space:nowrap;pointer-events:none}
+.tag.calledoff::after{left:60%;font-size:30px}

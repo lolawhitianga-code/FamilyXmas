@@ -78,7 +78,7 @@
 <button class="fab" id="add" aria-label="Add event">+</button>
 
 <script type="module">
-import { boot, me, col, watchTrip, tripDays, fmtDay, fmtLong, fromIso, todayIso, heroFromWall,
+import { boot, me, calledOff, col, watchTrip, tripDays, fmtDay, fmtLong, fromIso, todayIso, heroFromWall,
          households, people, household, person, onPeople, pname, badge, esc, celebrate, toast,
          openSheet, closeSheet, tapName } from "./app.js";
 
@@ -139,7 +139,7 @@ function card(e){
   const done = e.status === "done";
   const places = done ? [...(e.results || [])].sort((a, b) => a.place - b.place).map(r =>
     `<div class="place"><span class="m">${MEDAL[r.place]}</span><div>${sideDot(e, r.side)} <b>${esc(sideName(e, r.side))}</b>${e.sides === "teams" ? `<br><small>${esc(teamLine(e, r.side))}</small>` : ""}</div></div>`).join("") : "";
-  return `<div class="tag ${done ? "gold" : "green"} ev" data-id="${e.id}">
+  return `<div class="tag ${done ? "gold" : "green"} ev${done ? "" : calledOff(e.date, e)}" data-id="${e.id}">
     <h3>${esc(e.emoji || "🎱")} ${esc(e.name)}</h3>
     <div class="meta">${when(e) || "Day to be decided"} · <span class="pill">${SIDES[e.sides] || "Families"}</span></div>
     ${e.note ? `<div class="small" style="margin-top:4px">${esc(e.note)}</div>` : ""}

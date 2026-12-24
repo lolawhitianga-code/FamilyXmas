@@ -73,7 +73,7 @@
   <p class="buildstamp">build x51</p>
 </main>
 <script type="module">
-import { boot, me, col, watchTrip, heroFromWall, tripDays, tripDayToday, fmtDay, todayIso, XMAS_DAY, SLOTS, households, household, onPeople,
+import { boot, me, calledOff, col, watchTrip, heroFromWall, tripDays, tripDayToday, fmtDay, todayIso, XMAS_DAY, SLOTS, households, household, onPeople,
          hereOn, esc, badge, pname, openSheet, closeSheet, toast, celebrate, settings, jingle, tapName } from "./app.js";
 import { ITINERARY, ITIN_EVENTS, ITIN_DINNERS, ITIN_GEAR, ITIN_VERSION } from "./itinerary.js";
 
@@ -102,14 +102,14 @@ function paint(){
     const slots = SLOTS.map(sl => {
       const xs = plan.filter(p => +p.day === d.n && p.slot === sl.key).sort((a, b) => (a.time || "").localeCompare(b.time || "") || (a.createdAt || 0) - (b.createdAt || 0));
       return `<div class="slot"><div class="sh"><span>${sl.glyph}</span><span>${sl.label}</span><button class="plus" data-d="${d.n}" data-s="${sl.key}" aria-label="Add to ${sl.label}, ${esc(dayLabel(d))}">+</button></div>` +
-        (xs.length ? xs.map(i => `<button class="item" data-id="${i.id}"><div class="tx">${i.time ? `<span class="tm">${esc(i.time)}</span>` : ""}<span>${esc(i.text)}</span></div>
+        (xs.length ? xs.map(i => `<button class="item${calledOff(d.iso, i)}" data-id="${i.id}"><div class="tx">${i.time ? `<span class="tm">${esc(i.time)}</span>` : ""}<span>${esc(i.text)}</span></div>
           ${i.link ? `<span class="chip" data-href="${esc(linkOf(i.link))}">🔗 ${esc(host(linkOf(i.link)))}</span>` : ""}
           <div class="by">${i.src === "itinerary" ? "📋 Family itinerary" : i.by ? badge(i.by) + tapName(i.by) : ""}</div></button>`).join("") : `<div class="none">Nothing yet</div>`) + `</div>`;
     }).join("");
     const dinner = meals.filter(m => m.kind === "dinner" && m.date === d.iso).map(m => `<a href="food.html">🍽️ Dinner: ${esc(m.what || "Dinner")} <span>— ${esc(hhName(m))}</span></a>`);
     const happy = meals.filter(m => m.kind === "happy" && m.date === d.iso).map(m => `<a href="food.html#happy">🍹 Happy hour: ${esc(hhName(m))}${m.time ? " " + esc(m.time) : ""}</a>`);
     const acts = signups.filter(a => a.date === d.iso).sort((a, b) => (a.time || "").localeCompare(b.time || ""))
-      .map(a => `<a href="signup.html">✋ ${a.time ? esc(a.time) + " " : ""}${esc(a.title)} <span>(${(a.in || []).length} in)</span></a>`);
+      .map(a => `<a class="${calledOff(d.iso, a)}" href="signup.html">✋ ${a.time ? esc(a.time) + " " : ""}${esc(a.title)} <span>(${(a.in || []).length} in)</span></a>`);
     const also = [...dinner, ...happy, ...acts].join("");
     return `<div class="card day${live === d.n ? " now" : ""}" id="day-${d.n}"><h3>${esc(dayLabel(d))}${fest}<span class="cnt">${here} at camp</span></h3>${slots}${also ? `<div class="also">${also}</div>` : ""}</div>`;
   }).join("");

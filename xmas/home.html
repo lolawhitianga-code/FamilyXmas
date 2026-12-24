@@ -256,7 +256,7 @@ body.mine #full, body.mine .pokiebar, body.mine .pokiefloat, body.mine #quiet{di
 </main>
 
 <script type="module">
-import { boot, me, SLOTS, col, watchTrip, bigText, setBigText, tripDayToday, dayDate, fmtLong, isoDate, todayIso, XMAS_DAY,
+import { boot, me, calledOff, SLOTS, col, watchTrip, bigText, setBigText, tripDayToday, dayDate, fmtLong, isoDate, todayIso, XMAS_DAY,
          households, people, household, onPeople, hereOn, pname, esc, isMuted, setMuted, badge, noPokies, noPokiesFixed, setNoPokies, toast, settings, aud, fmtDay, fromIso, installCard, addToHomeScreen, onHomeScreen, isKay, isTriviaTeam, addBabyPhotos, sosWatch,
          onChat, chatRows, chatUnreadAll, dmUnread, dmOther, CHAT_ALL,
          SHOWCASE, showcaseApp, showcaseOn, showcaseSettings, saveShowcase, campDay, askPin, openSheet, closeSheet, babyPics, babyPolaroid, pref, setPref, onPrefs } from "./app.js";
@@ -343,7 +343,7 @@ function paintToday(){
   let h = SLOTS.map(sl => {
     const xs = items.filter(i => i.slot === sl.key).sort((a,b) => (a.time||"").localeCompare(b.time||"") || (a.createdAt||0)-(b.createdAt||0));
     return `<div class="line"><span class="g">${sl.glyph}</span><div class="t"><small>${sl.label}</small>` +
-      (xs.length ? xs.map(i => `<div>${i.time ? `<span class="mono small muted">${esc(i.time)}</span> ` : ""}${esc(i.text)}</div>`).join("") : `<div class="muted small">Nothing planned</div>`) + `</div></div>`;
+      (xs.length ? xs.map(i => `<div class="${calledOff(s.iso, i)}">${i.time ? `<span class="mono small muted">${esc(i.time)}</span> ` : ""}${esc(i.text)}</div>`).join("") : `<div class="muted small">Nothing planned</div>`) + `</div></div>`;
   }).join("");
   const dinner = meals.filter(m => m.kind === "dinner" && m.date === s.iso);
   h += `<div class="line"><span class="g">🍽️</span><div class="t"><small>Dinner</small>` +
@@ -355,7 +355,7 @@ function paintToday(){
                   : `<div class="muted small">No host yet — <a href="food.html#happy">volunteer a cabin</a></div>`) + `</div></div>`;
   const acts = signups.filter(a => a.date === s.iso).sort((a,b) => (a.time||"").localeCompare(b.time||""));
   if(acts.length) h += `<div class="line"><span class="g">✋</span><div class="t"><small>On today</small>` +
-    acts.map(a => `<div>${a.time ? `<span class="mono small muted">${esc(a.time)}</span> ` : ""}${esc(a.title)} <span class="muted small">— ${(a.in || []).length} in</span></div>`).join("") + `</div></div>`;
+    acts.map(a => `<div class="${calledOff(s.iso, a)}">${a.time ? `<span class="mono small muted">${esc(a.time)}</span> ` : ""}${esc(a.title)} <span class="muted small">— ${(a.in || []).length} in</span></div>`).join("") + `</div></div>`;
   h += `<p style="margin:10px 0 0"><a class="btn small ghost" href="planner.html#day-${s.n}">Open the planner →</a></p>`;
   $("today").innerHTML = h;
 }
@@ -403,16 +403,16 @@ function paintMine(){
   const hh = household(me.hh), ids = new Set(fam().map(p => p.id)), today = todayIso();
   const dayIso = n => isoDate(dayDate(trip, n));
   const dated = [];     // {iso, time, g, text, sub, href}
-  const push = (iso, time, g, text, sub, href) => dated.push({ iso, time: time || "", g, text, sub, href });
+  const push = (iso, time, g, text, sub, href, off) => dated.push({ iso, time: time || "", g, text, sub, href, off });
 
   plan.forEach(p => { const ps = named(p.text), mineBy = p.by && ids.has(p.by);
-    if(ps.length || mineBy) push(dayIso(+p.day), p.time, "🗓️", p.text, ps.length ? whoTag(ps) : "You added this", "planner.html#day-" + p.day); });
+    if(ps.length || mineBy) push(dayIso(+p.day), p.time, "🗓️", p.text, ps.length ? whoTag(ps) : "You added this", "planner.html#day-" + p.day, calledOff(dayIso(+p.day), p)); });
   meals.filter(m => m.kind === "dinner" && (m.hh === me.hh || named(m.who).length || named(m.note).length))
        .forEach(m => push(m.date, "", "🍽️", "Cooking dinner" + (m.what ? ": " + m.what : ""), m.hh === me.hh ? "Your family's night" : whoTag([...named(m.who), ...named(m.note)]), "food.html#dinners"));
   meals.filter(m => m.kind === "happy" && m.hh === me.hh)
        .forEach(m => push(m.date, m.time, "🍹", "Hosting happy hour" + (m.theme ? " — " + m.theme : ""), m.where || "Your place", "food.html#happy"));
   signups.forEach(a => { const inn = (a.in || []).filter(id => ids.has(id)), host = ids.has(a.host);
-    if(inn.length || host) push(a.date, a.time, a.emoji || "✋", a.title, [host ? "Running it: " + pname(a.host) : "", inn.length ? "In: " + inn.map(pname).join(", ") : ""].filter(Boolean).join(" · "), "signup.html"); });
+    if(inn.length || host) push(a.date, a.time, a.emoji || "✋", a.title, [host ? "Running it: " + pname(a.host) : "", inn.length ? "In: " + inn.map(pname).join(", ") : ""].filter(Boolean).join(" · "), "signup.html", calledOff(a.date, a)); });
   const undatedEv = [];
   events.forEach(e => {
     const inTeam = (e.teams || []).filter(t => (t.members || []).some(id => ids.has(id))).map(t => t.name);
@@ -421,7 +421,7 @@ function paintMine(){
     if(!inTeam.length && !side && !org.length) return;
     const sub = [org.length ? "Organising: " + whoTag(org) : "", inTeam.length ? "Team: " + inTeam.join(", ") : "", side ? ["", "🥇 1st", "🥈 2nd", "🥉 3rd"][side.place] || "" : ""].filter(Boolean).join(" · ");
     if(e.date && e.time && dated.some(d => d.iso === e.date && d.time === e.time && d.g === "🗓️")) return;   // already listed from the plan
-    if(e.date) push(e.date, e.time, e.emoji || "🏆", e.name, sub, "games.html"); else undatedEv.push({ g: e.emoji || "🏆", text: e.name, sub, href:"games.html" });
+    if(e.date) push(e.date, e.time, e.emoji || "🏆", e.name, sub, "games.html", e.status === "done" ? "" : calledOff(e.date, e)); else undatedEv.push({ g: e.emoji || "🏆", text: e.name, sub, href:"games.html" });
   });
 
   /* to bring / to do */
@@ -445,7 +445,7 @@ function paintMine(){
   const myStars = (scores.find(s => s.id === me.id) || {}).total || 0;
   if(myStars) famRows.push({ g:"⭐", text: `${myStars} gold stars`, sub:"", href:"stars.html" });
 
-  const row = r => `<a class="mrow" href="${r.href}">${r.tm !== undefined ? `<span class="tm">${esc(r.tm)}</span>` : ""}<span class="g">${r.g}</span><span class="t">${esc(r.text)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span></a>`;
+  const row = r => `<a class="mrow${r.off || ""}" href="${r.href}">${r.tm !== undefined ? `<span class="tm">${esc(r.tm)}</span>` : ""}<span class="g">${r.g}</span><span class="t">${esc(r.text)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span></a>`;
   const live = today >= trip.start;
   const up = dated.filter(d => d.iso && (!live || d.iso >= today)).sort((a, b) => a.iso.localeCompare(b.iso) || (a.time || "99").localeCompare(b.time || "99"));
   let html = "";
