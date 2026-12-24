@@ -6,7 +6,7 @@
    anyone can edit, move or delete.
    ids never change — they stop anything being added twice.
    ============================================================ */
-export const ITIN_VERSION = 10;
+export const ITIN_VERSION = 11;
 /* Anything added after the first load carries v: the version it arrived in. When the site already has an
    older version loaded, the Planner offers to load just the newer bits — it never re-adds things people deleted.
    An entry with was:{…} is a CHANGE to something already loaded: it's only applied if nobody has edited it since.
@@ -36,7 +36,7 @@ export const ITINERARY = [
   { id:"i2-25-0700", date:"2026-12-25", time:"07:00", text:"Church — Christmas attire theme" },
   { id:"i2-25-0800", date:"2026-12-25", time:"08:00", text:"Christmas Day set-up — set up your own cabin in case any visitors turn up", v:9, was:{ text:"Christmas Day set-up & decorations — organisers: Tayla, Lynda & Sunny" } },
   { id:"i2-25-0900", date:"2026-12-25", time:"09:00", text:"Christmas bingo starts, plus games & activities — organisers: Mikayla, Charlie, Georgie & Mila" },
-  { id:"i2-25-1045", date:"2026-12-25", time:"10:45", text:"WA FaceTime call" },
+  { id:"i2-25-1045", date:"2026-12-25", time:"10:45", text:"FaceTime call — WA and the family of many cabins", v:11, was:{ text:"WA FaceTime call" } },
   { id:"i2-25-1100", date:"2026-12-25", time:"11:00", text:"Secret Santa — organisers: Gem & Isla", link:"santa.html", v:7, was:{ text:"Steal & Grab gift swap — organisers: Gem & Isla" } },
   { id:"i2-25-1200", date:"2026-12-25", time:"12:00", text:"Family photos — take a photo of your own family in your own cabin, and Gemma will piece them all together", v:10, was:{ text:"Family photos" } },
   { id:"i2-25-1230", date:"2026-12-25", time:"12:30", text:"Christmas Day roaming lunch — at each cabin", link:"food.html#lunch", v:8, was:{ text:"Christmas Day lunch" } },
