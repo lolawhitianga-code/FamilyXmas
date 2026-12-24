@@ -2470,3 +2470,7 @@ console.info("Bateau Bay Christmas build", BUILD);
 
 // Pepper and Lola from the farm game follow their owner round every page
 if(typeof document !== "undefined") import("./farmdogs.js").then(m => m.startFarmDogs()).catch(() => {});
+
+const STORM_ENDS = Date.parse("2026-12-26T00:00:00+11:00");
+if(typeof document !== "undefined" && Date.now() < STORM_ENDS && !location.pathname.endsWith("/camp.html"))
+  import("./storm.js").then(m => m.startStorm(STORM_ENDS)).catch(() => {});
