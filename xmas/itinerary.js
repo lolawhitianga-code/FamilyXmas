@@ -6,7 +6,7 @@
    anyone can edit, move or delete.
    ids never change — they stop anything being added twice.
    ============================================================ */
-export const ITIN_VERSION = 11;
+export const ITIN_VERSION = 12;
 /* Anything added after the first load carries v: the version it arrived in. When the site already has an
    older version loaded, the Planner offers to load just the newer bits — it never re-adds things people deleted.
    An entry with was:{…} is a CHANGE to something already loaded: it's only applied if nobody has edited it since.
@@ -41,7 +41,7 @@ export const ITINERARY = [
   { id:"i2-25-1200", date:"2026-12-25", time:"12:00", text:"Family photos — take a photo of your own family in your own cabin, and Gemma will piece them all together", v:10, was:{ text:"Family photos" } },
   { id:"i2-25-1230", date:"2026-12-25", time:"12:30", text:"Christmas Day roaming lunch — at each cabin", link:"food.html#lunch", v:8, was:{ text:"Christmas Day lunch" } },
   { id:"i2-25-1400", date:"2026-12-25", time:"14:00", text:"Christmas Day cricket match — organisers: Shawn, Cooper & Nate" },
-  { id:"i2-25-1500", date:"2026-12-25", time:"15:00", text:"Cocktails & slushies — organisers: Trudi, Sam & Sally", v:4, was:{ text:"Cocktails & slushies" } },
+  { id:"i2-25-1500", date:"2026-12-25", time:"08:00", text:"Cocktails & slushies — Kroaty hosting", v:12, was:[{ text:"Cocktails & slushies — organisers: Trudi, Sam & Sally" }, { text:"Cocktails & slushies" }] },
   { id:"i2-25-1600", date:"2026-12-25", time:"16:00", text:"Christmas bingo finishes" },
   { id:"i2-25-1800", date:"2026-12-25", time:"18:00", text:"Townsends Got Talent show — hosts: Ken & Kay. Every family must do a family heritage dance! Plus bring a special talent: music, juggling, dance, poem, story…", v:6, was:{ text:"Townsends Got Talent show — hosts: Ken & Kay. Bring a special talent: music, juggling, dance, poem, story…" } },
   // ---- Saturday 26 December — Boxing Day
