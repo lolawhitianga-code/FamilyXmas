@@ -1419,6 +1419,8 @@ export const isTriviaTeam = () => !!me && TRIVIA_TEAM.includes(me.id);
    ============================================================ */
 export const KAY = "h07-kay";
 export const isKay = () => !!me && me.id === KAY;
+/** From 4pm Christmas Eve (camp time) everyone can open the reveal, so guessing closes. */
+export const babiesOut = () => Date.now() >= Date.parse("2026-12-24T16:00:00+11:00");
 export const guessId = (photoId, who) => photoId + "_" + who;
 const BABY_LINES = [
   ["Who's this little one?", "Kay's Guess the Baby comp is open. Your best guess, please."],
@@ -1444,7 +1446,7 @@ function nextBaby(){
 /** Show the guess pop-up for one photo (or a random unguessed one). Resolves true if it showed. */
 export async function guessBaby(photo){
   photo = photo || nextBaby();
-  if(!photo || isKay() || document.getElementById("kfile")) return false;
+  if(!photo || isKay() || babiesOut() || document.getElementById("kfile")) return false;
   let img = null; try{ img = await col("babyimg").get(photo.id); }catch(e){}
   if(!img || !img.data || document.getElementById("kfile")) return false;
   popupCSS();

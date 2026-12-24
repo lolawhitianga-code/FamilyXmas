@@ -80,6 +80,22 @@
 @keyframes showrow{from{transform:scale(.4);opacity:0}}
 #show .conf{position:absolute;z-index:2;top:-20px;width:10px;height:18px;border-radius:2px;pointer-events:none;animation:showfall linear forwards}
 @keyframes showfall{to{transform:translateY(110vh) rotate(720deg)}}
+/* sideways, for casting to a TV: the photo gets the full height, the buttons sit in a strip down the right */
+@media (orientation:landscape){
+  #show{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,17vw,300px);grid-template-rows:auto minmax(0,1fr);gap:2vh 2vw;
+    padding:2.5vh max(2.5vw,env(safe-area-inset-right)) 2.5vh max(2.5vw,env(safe-area-inset-left))}
+  #show .stage{grid-column:1;grid-row:1 / 3;min-width:0;height:95vh;height:95dvh;gap:2vh}
+  #show .bar{grid-column:2;grid-row:1;flex-wrap:wrap;justify-content:space-between;font-size:clamp(17px,4.5vh,40px)}
+  #show .bar span{order:-1;flex:0 0 100%}
+  #show .bar button{flex:1;min-width:0;font-size:clamp(13px,2.2vh,20px);opacity:.75}
+  #show .next{grid-column:2;grid-row:2;align-self:end;min-height:34vh;border-radius:28px;padding:8px;font-size:clamp(20px,5vh,44px);line-height:1.15}
+  #show .stage .name{bottom:4%;padding:.5vh 3vw 1.5vh;font-size:clamp(38px,15vh,170px)}
+  #show .stage .name.long{font-size:clamp(26px,8vh,90px)}
+  #show h2{font-size:clamp(28px,11vh,120px)}
+  #show table{max-width:none;border-spacing:0 1.6vh;font-size:clamp(20px,7vh,76px)}
+  #show th{font-size:clamp(13px,3vh,30px);padding:0 2vw}
+  #show td{padding:1.6vh 2vw}
+}
 </style>
 </head>
 <body>
@@ -128,7 +144,7 @@
 <div id="show" class="hide" role="dialog" aria-label="The big baby reveal"></div>
 <script type="module">
 import { boot, me, col, heroFromWall, esc, askPin, toast, lightbox, compressImage, pname, person, people, badge,
-         isKay, KAY, onPeople, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName, playSound, confetti, isMuted } from "./app.js";
+         isKay, KAY, onPeople, guessBaby, guessId, celebrate, addBabyPhotos, shuffleBabies, tapName, playSound, confetti, isMuted, babiesOut } from "./app.js";
 if(boot("babies.html")){
 const $ = id => document.getElementById(id);
 heroFromWall();
@@ -234,7 +250,7 @@ function paintKay(){
    comes up, so nobody can change theirs once the answers are out. */
 const SHOW_KEY = "xmas_babyshow";
 let show = null; try{ show = JSON.parse(localStorage.getItem(SHOW_KEY)); }catch(e){}
-const canShow = () => canSee() || me.id === "h09-charlie";
+const canShow = () => canSee() || me.id === "h09-charlie" || babiesOut();
 function paintShowBox(){
   $("showBox").classList.toggle("hide", !canShow());
   const xs = sorted(), noName = xs.filter(b => !answers[b.id]).map(b => "No. " + b.n), ready = xs.length && guesses.length && Object.keys(answers).length && xs.every(b => imgs[b.id]);
@@ -242,7 +258,20 @@ function paintShowBox(){
   $("showGo").textContent = !ready ? "Loading the photos…" : show ? "▶ Carry on with the reveal" : "▶ Start the reveal";
   $("showAgain").classList.toggle("hide", !show);
   $("showTxt").textContent = `${xs.length} babies, one at a time, then the winners.` + (isMuted() ? " 🔇 Sound is off — turn it on from the home page." : " Turn your volume up.") +
-    (ready && noName.length ? ` Still needs a name from Kay: ${noName.join(", ")}.` : "");
+    (ready && canSee() && noName.length ? ` Still needs a name from Kay: ${noName.join(", ")}.` : "");
+}
+/* full screen, sideways and awake where the phone allows it (iPhones only do some of this) */
+let awake = null;
+const stayAwake = () => navigator.wakeLock && navigator.wakeLock.request("screen").then(w => { awake = w; }).catch(() => {});
+document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("show").classList.contains("hide")) stayAwake(); });
+async function openShow(){
+  keepShow(); paintShow(); stayAwake();
+  try{ await document.documentElement.requestFullscreen({ navigationUI:"hide" }); await screen.orientation.lock("landscape"); }catch(e){}
+}
+function closeShow(){
+  $("show").classList.add("hide"); paintShowBox();
+  if(awake) awake.release(); awake = null;
+  if(document.fullscreenElement) document.exitFullscreen();
 }
 const keepShow = () => localStorage.setItem(SHOW_KEY, JSON.stringify(show));
 /** The top three scores, best first: [{ right, names }]. People on the same score share the place. */
@@ -256,7 +285,7 @@ function paintShow(){
   const xs = sorted(), b = xs[show.i], el = $("show"); let bar, stage, next;
   if(b){
     bar = `Baby ${show.i + 1} of ${xs.length}`;
-    stage = `<img src="${imgs[b.id]}" alt="Baby ${show.i + 1}">` + (show.named ? `<div class="name">${esc(answers[b.id] || "Who is it, Kay?")}</div>` : "");
+    stage = `<img src="${imgs[b.id]}" alt="Baby ${show.i + 1}">` + (show.named ? `<div class="name${(answers[b.id] || "").length > 12 ? " long" : ""}">${esc(answers[b.id] || "Who is it, Kay?")}</div>` : "");
     next = !show.named ? "Show name" : show.i + 1 < xs.length ? "Next baby →" : "🥁 To the leaderboard";
   }else{
     const top = podium(), from = top.length - show.step, medal = ["🥇 1st", "🥈 2nd", "🥉 3rd"], done = from <= 0;
@@ -274,7 +303,7 @@ function stepShow(){
   if(show.i < n){
     if(!show.named){ show.named = true; show.guesses = show.guesses || guesses.map(({ photo, who, guess }) => ({ photo, who, guess })); playSound("sparkle", 0.8); }
     else { show.i++; show.named = false; show.step = 0; playSound("pop", 0.7); }
-  }else if(show.step >= podium().length){ $("show").classList.add("hide"); paintShowBox(); return; }
+  }else if(show.step >= podium().length) return closeShow();
   else {
     show.step++;
     if(show.step === podium().length) setTimeout(() => { for(const t of [0, 2200, 4400]) setTimeout(() => { confetti($("show")); }, t); }, 50);
@@ -282,17 +311,18 @@ function stepShow(){
   }
   keepShow(); paintShow();
 }
-$("showGo").onclick = () => { show = show || { i:0, named:false, step:0 }; keepShow(); paintShow(); };
-$("showAgain").onclick = () => { show = { i:0, named:false, step:0 }; keepShow(); paintShow(); };
+$("showGo").onclick = () => { show = show || { i:0, named:false, step:0 }; openShow(); };
+$("showAgain").onclick = () => { show = { i:0, named:false, step:0 }; openShow(); };
 $("show").onclick = e => {
   const k = e.target.closest("[data-show]"); if(!k) return;
   if(k.dataset.show === "next") return stepShow();
-  if(k.dataset.show === "close"){ $("show").classList.add("hide"); paintShowBox(); return; }
+  if(k.dataset.show === "close") return closeShow();
   if(show.i >= babies.length && show.step) show.step--;
   else if(show.named) show.named = false;
   else if(show.i){ show.i--; show.named = true; }
   keepShow(); paintShow();
 };
+setInterval(paintShowBox, 15000);      // the button turns up for everyone at 4pm without a refresh
 
 function paint(){
   const k = canSee();
@@ -313,7 +343,7 @@ col("babykey").subscribe(r => { answers = Object.fromEntries(r.filter(x => x.ans
 
 document.addEventListener("click", async e => {
   const z = e.target.closest("[data-zoom]"); if(z){ const b = babies.find(x => x.id === z.dataset.zoom); lightbox(imgs[z.dataset.zoom], "Baby No. " + (b ? b.n : "")); return; }
-  const g = e.target.closest("[data-guess]"); if(g){ const b = babies.find(x => x.id === g.dataset.guess); if(b) guessBaby(b); return; }
+  const g = e.target.closest("[data-guess]"); if(g){ const b = babies.find(x => x.id === g.dataset.guess); if(babiesOut()) toast("Guessing has closed — the reveal is on!"); else if(b) guessBaby(b); return; }
   const f = e.target.closest("[data-f]"); if(f){ filter = f.dataset.f; paintKay(); return; }
   if(e.target.closest("#orgOn")){ if(await askPin("The guesses are for Kay and the organisers.")){ organiser = true; paint(); } return; }
   if(e.target.closest("#orgOff")){ organiser = false; paint(); return; }
