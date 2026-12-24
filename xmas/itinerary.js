@@ -6,7 +6,7 @@
    anyone can edit, move or delete.
    ids never change — they stop anything being added twice.
    ============================================================ */
-export const ITIN_VERSION = 8;
+export const ITIN_VERSION = 9;
 /* Anything added after the first load carries v: the version it arrived in. When the site already has an
    older version loaded, the Planner offers to load just the newer bits — it never re-adds things people deleted.
    An entry with was:{…} is a CHANGE to something already loaded: it's only applied if nobody has edited it since.
@@ -34,7 +34,7 @@ export const ITINERARY = [
   { id:"i2-24-2100", date:"2026-12-24", time:"21:00", text:"Home & bed, ready for Santa" },
   // ---- Friday 25 December — Christmas Day
   { id:"i2-25-0700", date:"2026-12-25", time:"07:00", text:"Church — Christmas attire theme" },
-  { id:"i2-25-0800", date:"2026-12-25", time:"08:00", text:"Christmas Day set-up & decorations — organisers: Tayla, Lynda & Sunny" },
+  { id:"i2-25-0800", date:"2026-12-25", time:"08:00", text:"Christmas Day set-up — set up your own cabin in case any visitors turn up", v:9, was:{ text:"Christmas Day set-up & decorations — organisers: Tayla, Lynda & Sunny" } },
   { id:"i2-25-0900", date:"2026-12-25", time:"09:00", text:"Christmas bingo starts, plus games & activities — organisers: Mikayla, Charlie, Georgie & Mila" },
   { id:"i2-25-1045", date:"2026-12-25", time:"10:45", text:"WA FaceTime call" },
   { id:"i2-25-1100", date:"2026-12-25", time:"11:00", text:"Secret Santa — organisers: Gem & Isla", link:"santa.html", v:7, was:{ text:"Steal & Grab gift swap — organisers: Gem & Isla" } },
