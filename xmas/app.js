@@ -2070,6 +2070,23 @@ export function musicButton(){
 }
 
 /** Every page calls this first. Sends you to the front page if we don't know who you are. */
+/* 📣 Christmas Eve only, until 5:30pm: come to the baby reveal. Over everything, once per phone. */
+function comeNow(){
+  if(Date.now() >= Date.parse("2026-12-24T17:30:00+11:00") || localStorage.getItem("xmas_comenow")) return;
+  const st = document.createElement("style");
+  st.textContent = `#comeNow{position:fixed;inset:0;z-index:99997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:20px;overflow:auto;text-align:center;color:#fff;background:radial-gradient(circle,#D8352A,#5E0A1A)}
+#comeNow .i{font-size:clamp(44px,11vh,90px);line-height:1;animation:cn-b .7s ease-in-out infinite alternate}
+#comeNow h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(40px,13vw,90px);line-height:1.05;color:#FFD166}
+#comeNow p{margin:0;font-size:clamp(20px,5.6vw,32px);line-height:1.35;font-weight:700}
+#comeNow button{width:100%;max-width:460px;min-height:76px;border:0;border-radius:999px;background:linear-gradient(180deg,#FFD166,#E2A93B);color:#2A0A0A;font-weight:700;font-size:26px;box-shadow:0 5px 0 #9C6C14}
+@keyframes cn-b{to{transform:translateY(-12px) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#comeNow .i{animation:none}}`;
+  document.head.appendChild(st);
+  const el = document.createElement("div"); el.id = "comeNow"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Come now to the baby photo reveal");
+  el.innerHTML = `<div class="i">📣👶📷</div><h2>COME NOW!!!!</h2><p>The baby photo reveal is happening at<br><span style="color:#FFD166;font-size:1.35em">Kristy's caravan</span></p><p>🌺 Hawaiian outfits on, ready for the club</p><button type="button">🏃 I'm coming!</button>`;
+  el.querySelector("button").onclick = () => { localStorage.setItem("xmas_comenow", "1"); el.remove(); };
+  document.body.appendChild(el);
+}
 export function boot(page){
   if(!me){ location.replace("index.html"); return false; }
   if(sessionStorage.getItem("xmas_lock_note")){ sessionStorage.removeItem("xmas_lock_note");
@@ -2088,6 +2105,7 @@ export function boot(page){
   nav.innerHTML = NAV.map(([href, g, l]) =>
     `<a href="${href}"${href === page ? ' aria-current="page"' : ""}><b><img src="icons/${g}.webp" alt="" width="36" height="36">${href === "chat.html" ? '<i class="chatn hide"></i>' : ""}</b>${l}</a>`).join("");
   document.body.appendChild(nav);
+  comeNow();
   prefsReady();                            // my per-person choices, from the cloud
   watchChat();                             // 💬 unread count on the nav, and a pop-up when someone messages you
   startShowcase(page);                     // today's app: strips, floating button and the last nav slot
