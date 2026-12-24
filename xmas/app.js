@@ -33,7 +33,7 @@ export const FIREBASE = {
 export const DEFAULT_TRIP = { start:"2026-12-21", days:10 };
 export const XMAS_DAY = "2026-12-25";
 const CALLED_OFF_AT = Date.parse("2026-12-25T08:05:00+11:00");
-const BACK_ON = /secret santa|bingo/i;
+const BACK_ON = /secret santa|bingo|lunch/i;
 export const calledOff = (iso, x) => iso === XMAS_DAY && (x.createdAt || 0) < CALLED_OFF_AT && !BACK_ON.test(x.text || x.name || x.title) ? " calledoff" : "";
 
 export const SLOTS = [

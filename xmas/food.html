@@ -121,7 +121,7 @@ function renderDinners(){
     const heads = hs.filter(h => hereOn(h, d.iso)).reduce((n, h) => n + h.members.length, 0);
     const es = meals.filter(m => m.kind === "dinner" && m.date === d.iso).sort(byTime);
     return `<section class="day"><h3>${fmtDay(d.date)}<span>${heads} AT CAMP</span></h3>` +
-      (d.iso === XMAS_DAY ? `<div class="xnote">\ud83c\udf84 Christmas lunch is the main event \u2014 see the Christmas lunch tab</div>` : "") +
+      (d.iso === XMAS_DAY ? `<div class="xnote">\ud83c\udf84 Christmas lunch is a roaming lunch at each cabin \u2014 see the Christmas lunch tab</div>` : "") +
       es.map(dinnerEntry).join("") +
       (es.length ? `<button class="btn ghost small" data-cook="${d.iso}">+ Another family cooking</button>`
                 : `<button class="btn green big" data-cook="${d.iso}">\ud83d\udc68\u200d\ud83c\udf73 We\u2019ll cook</button>`) + `</section>`;
@@ -170,7 +170,7 @@ function renderLunch(){
   const grp = (title, meal) => { const xs = ds.filter(m => (m.meal === "boxing" ? "boxing" : "lunch") === meal);
     return `<h2 class="grp">${title}</h2>` + (xs.length ? xs.map(dishRow).join("") : `<div class="empty">Nothing here yet \u2014 tap + to add</div>`); };
   return `<div class="card"><b>${ok} of ${ds.length} sorted</b><div class="bar"><i style="width:${pct}%"></i></div></div>` +
-    grp("Christmas lunch \u00b7 Fri 25 Dec", "lunch") + grp("Boxing Day breakfast cook-up \u00b7 Sat 26 Dec", "boxing");
+    grp("Christmas roaming lunch \u00b7 at each cabin \u00b7 Fri 25 Dec", "lunch") + grp("Boxing Day breakfast cook-up \u00b7 Sat 26 Dec", "boxing");
 }
 function dishSheet(m){
   const isNew = !m;  m = m || { dish:"", who:"", claimedBy:"", meal:"lunch", note:"" };
