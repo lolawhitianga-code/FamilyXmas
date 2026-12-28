@@ -501,8 +501,10 @@ if(isKay()){
 }
 installCard(document.querySelector("main"));
 if(onHomeScreen()) $("homeScreen").remove(); else $("homeScreen").onclick = () => addToHomeScreen();
+let famCode = "";
+settings("door").subscribe(d => { famCode = d ? "#" + d.code : ""; });
 $("share").addEventListener("click", async () => {
-  const url = new URL("./", location.href).href, data = { title:"Family Xmas 2026", text:"Family Xmas 2026 🎄", url };
+  const url = new URL("./" + famCode, location.href).href, data = { title:"Family Xmas 2026", text:"Family Xmas 2026 🎄", url };
   if(navigator.share){ try{ await navigator.share(data); }catch(e){} return; }
   location.href = "https://wa.me/?text=" + encodeURIComponent("Family Xmas 2026 🎄 " + url);
 });

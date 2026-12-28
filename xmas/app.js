@@ -174,7 +174,38 @@ function forget(){
 /* ============================================================
    STORAGE — Firestore (xmas_* collections) or this device
    ============================================================ */
-let _cloud = null;
+let _cloud = null, _door = null;
+function door(html){
+  if(!_door){ _door = document.createElement("form"); _door.className = "keydoor"; document.body.appendChild(_door); }
+  _door.innerHTML = `<img src="${new URL("logo-clear.webp", import.meta.url).href}" alt="Townsend Family Christmas 2026" width="900" height="391">` + html;
+  return _door;
+}
+async function letIn(fs, db, uid){
+  const good = async key => !!key && (await fs.getDoc(fs.doc(db, "xmas_keys", key))).exists();
+  let key = null;
+  for(const k of [slug(location.hash), localStorage.getItem("xmas_key"), deviceId()]) if(!key && await good(k)) key = k;
+  if(!key) key = await new Promise(res => {
+    const d = door(`<h2>Family only</h2>
+      <p>This phone isn't logged in yet. Type the family code.</p>
+      <input class="in" name="code" placeholder="Family code" aria-label="Family code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button class="btn red wide">Let me in</button>
+      <p role="status">No code? Ask whoever sent you the link.</p>`);
+    const say = t => { d.querySelector("[role=status]").textContent = t; }, go = d.querySelector("button");
+    d.onsubmit = async e => {
+      e.preventDefault();
+      const typed = slug(d.elements.code.value.split("#").pop());
+      if(!typed) return;
+      go.disabled = true; say("Checking…");
+      try{ if(await good(typed)) return res(typed); say("That's not the code. Check it and try again."); }
+      catch(err){ say("Couldn't check that just now. Is this phone online?"); }
+      go.disabled = false;
+    };
+    d.elements.code.focus();
+  });
+  await fs.setDoc(fs.doc(db, "xmas_family", uid), { key });
+  localStorage.setItem("xmas_key", key);
+  localStorage.setItem("xmas_in", uid);
+}
 const clearStuckSaves = () => new Promise(res => {
   const name = `firestore/[DEFAULT]/${FIREBASE.projectId}/main`, open = indexedDB.open(name);
   open.onupgradeneeded = () => open.transaction.abort();
@@ -193,15 +224,17 @@ function cloud(){
   if(_cloud) return _cloud;
   _cloud = (async () => {
     if(!FIREBASE.projectId) return null;
+    const was = localStorage.getItem("xmas_in");
     try{
+      if(!was) door(`<p role="status">One moment…</p>`);
       const [{ initializeApp }, fs, fa] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js")
       ]);
       const app = initializeApp(FIREBASE);
-      try{ await withTimeout(fa.signInAnonymously(fa.getAuth(app)), 8000); }
-      catch(e){ /* rules may still let us in */ }
+      const signIn = fa.signInAnonymously(fa.getAuth(app)).then(c => c.user.uid);
+      const uid = await (was ? withTimeout(signIn, 8000).catch(() => was) : signIn);
       let db;
       try{
         await withTimeout(clearStuckSaves(), 5000);
@@ -209,11 +242,12 @@ function cloud(){
           localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() })
         });
       }catch(e){ db = fs.getFirestore(app); }
+      if(uid !== was) await letIn(fs, db, uid);
       return { fs, db };
     }catch(e){
       banner("Couldn't reach the shared Christmas site, so this is saving on your phone only. (" + e.message + ")");
       return null;
-    }
+    }finally{ _door?.remove(); }
   })();
   return _cloud;
 }
@@ -234,7 +268,7 @@ export function col(name){
         if(!c){ (localSubs[name] = localSubs[name] || []).push(cb); cb(lread(name)); return; }
         c.fs.onSnapshot(c.fs.collection(c.db, full),
           snap => cb(snap.docs.map(d => ({ id:d.id, ...d.data() }))),
-          err => { banner("Can't reach the shared Christmas site right now — " + (err.code || err.message)); onErr && onErr(err); });
+          err => { if(err.code === "permission-denied") localStorage.removeItem("xmas_in"); banner("Can't reach the shared Christmas site right now — " + (err.code || err.message)); onErr && onErr(err); });
       });
     },
     async add(v){
@@ -1695,7 +1729,7 @@ export async function addToHomeScreen(){
  *  iOS 17+) or Chrome (intent://, Android), plus "Copy link" to paste into Safari by hand. */
 function inAppEscape(ua, ios, steps){
   const app = /Messenger|Orca-Android|FB_IAB\/MESSENGER/i.test(ua) ? "Messenger" : /Instagram/.test(ua) ? "Instagram" : /WhatsApp/.test(ua) ? "WhatsApp" : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? "Facebook" : "another app";
-  const u = new URL(location.href); ["fbclid", "mibextid"].forEach(k => u.searchParams.delete(k)); u.hash = "";
+  const u = new URL(location.href); ["fbclid", "mibextid"].forEach(k => u.searchParams.delete(k)); u.hash = localStorage.getItem("xmas_key");
   const link = u.href, browser = ios ? "Safari" : "Chrome";
   const jump = ios ? "x-safari-" + link
     : `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(link)};end`;
@@ -2091,7 +2125,7 @@ function comeNow(){
   document.body.appendChild(el);
 }
 export function boot(page){
-  if(!me){ location.replace("index.html"); return false; }
+  if(!me){ location.replace("index.html" + location.hash); return false; }
   if(sessionStorage.getItem("xmas_lock_note")){ sessionStorage.removeItem("xmas_lock_note");
     setTimeout(() => toast(`This phone is ${me.name}'s now — one person per phone.`, 4200), 600); }
   const quiet = noPokies();

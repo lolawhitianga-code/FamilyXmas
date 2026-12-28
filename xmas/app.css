@@ -306,3 +306,15 @@ a.closed-game i.stamp small{display:block;margin-top:3px;font-size:10.5px;font-w
 .calledoff::after{content:'CANCELLED';position:absolute;left:71%;top:50%;z-index:2;transform:translate(-50%,-50%) rotate(-7deg);padding:3px 9px 4px;
   border:3px double #C62828;border-radius:7px;background:rgba(255,255,255,.6);color:#C62828;font:700 18px/1 var(--body);letter-spacing:.1em;white-space:nowrap;pointer-events:none}
 .tag.calledoff::after{left:60%;font-size:30px}
+
+.keydoor{
+  position:fixed;inset:0;z-index:2147482000;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;background:var(--sand);
+}
+.keydoor > *{flex:none;width:100%;max-width:360px;margin:0}
+.keydoor > :first-child{margin-top:auto}
+.keydoor > :last-child{margin-bottom:auto}
+.keydoor img{height:auto}
+.keydoor h2{font-family:var(--display);font-size:32px;line-height:1.1}
+.keydoor .in{text-align:center}
+@media (max-height:480px){.keydoor img{max-width:200px}}
