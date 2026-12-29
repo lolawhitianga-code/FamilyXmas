@@ -49,7 +49,6 @@ body.big .case .st{font-size:24px} body.big .case .who{font-size:26px}
   <button class="btn red wide" id="file">🚨 Report a trauma</button>
   <button class="sos" id="sos">🆘 I need a counsellor / drink / my medication ASAP</button>
   <p class="small muted" style="text-align:center;margin:10px 0 6px">Reports are anonymous — no reporter name is saved. Pick anyone in the family as the culprit.</p>
-  <p style="text-align:center;margin:0 0 18px"><button class="chip" id="popToggle"></button></p>
 
   <div id="sealed" class="sealed"><b>🔒 Sealed</b>
     <span class="muted small">The reports stay locked until the organisers open them at camp, with the accused in the room.</span>
@@ -66,7 +65,7 @@ body.big .case .st{font-size:24px} body.big .case .who{font-size:26px}
 </main>
 <script type="module">
 import { boot, col, heroFromWall, esc, askPin, toast, reportTrauma, needHelp, sosWatch, TRAUMA_SCALE, KRISTY,
-         traumaOff, setTraumaOff, pname, onPeople, tapName } from "./app.js";
+         pname, onPeople, tapName } from "./app.js";
 if(boot("trauma.html")){
 const $ = id => document.getElementById(id);
 heroFromWall();
@@ -107,11 +106,6 @@ onPeople(paint);
 
 $("file").onclick = () => reportTrauma();
 $("sos").onclick = needHelp;
-const paintToggle = () => $("popToggle").textContent = traumaOff() ? "🔔 Turn the trauma pop-ups back on for me" : "🔕 Stop the trauma pop-ups for me";
-paintToggle(); addEventListener("xmas-traumaoff", paintToggle);      // and again whenever the choice changes or loads
-$("popToggle").onclick = async () => { const off = !traumaOff();
-  try{ await setTraumaOff(off); }catch(e){ toast("Saved on this phone only — " + e.message); }
-  paintToggle(); toast(off ? "No more trauma pop-ups for you" : "Trauma pop-ups are back on"); };
 $("open").onclick = async () => { if(await askPin("Opening the files is for the big reveal — make sure the accused are there to defend themselves.")){ open = true; paint(); } };
 $("seal").onclick = () => { open = false; paint(); };
 $("big").onclick = () => document.body.classList.toggle("big");

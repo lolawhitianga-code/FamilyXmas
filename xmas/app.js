@@ -1278,8 +1278,8 @@ settings("quiet").subscribe(q => {
 
 /* ============================================================
    REPORT-A-TRAUMA — a family in-joke (it started life as the
-   Kristy Files). Every so often a pop-up asks whoever's signed in
-   to anonymously report a past "traumatic event" caused by any
+   Kristy Files). A form lets whoever's signed in
+   anonymously report a past "traumatic event" caused by any
    other family member. Reports are saved with the culprit but no
    reporter name, and stay sealed on trauma.html until an organiser
    unlocks them with the PIN for the big reveal at camp.
@@ -1288,20 +1288,13 @@ settings("quiet").subscribe(q => {
    and are shown with Kristy as the culprit.
    ============================================================ */
 export const KRISTY = "h09-kristy";
-/* "Don't show me this again": a person's choice is saved on the shared site, so it follows them to any phone.
-   They still get the baby-photo pop-ups. They can turn it back on from the Report-a-trauma page.
+/* People who once turned the trauma pop-ups off don't get the Report-a-trauma strip.
    (Saved under the old "nokristy" name so earlier choices carry over.) */
 let _traumaOff = {};
 settings("nokristy").subscribe(d => { _traumaOff = d ? Object.fromEntries(Object.entries(d).filter(([k]) => k !== "id")) : {}; dispatchEvent(new Event("xmas-traumaoff")); });
-export const traumaOff = (id = me && me.id) => !!id && (id in _traumaOff ? !!_traumaOff[id] : localStorage.getItem("xmas_nokristy_" + id) === "1");
-export async function setTraumaOff(on){
-  if(!me) return;
-  try{ localStorage.setItem("xmas_nokristy_" + me.id, on ? "1" : "0"); }catch(e){}
-  _traumaOff[me.id] = !!on; dispatchEvent(new Event("xmas-traumaoff"));
-  await settings("nokristy").save({ [me.id]: !!on });
-}
+const traumaOff = (id = me && me.id) => !!id && (id in _traumaOff ? !!_traumaOff[id] : localStorage.getItem("xmas_nokristy_" + id) === "1");
 export const TRAUMA_SCALE = ["Mildly scarred", "Still not over it", "Brought up at every Christmas", "Family legend"];
-/* {n} is swapped for a name. Pop-ups suggest someone at random; the person can change it. */
+/* {n} is swapped for a name. */
 const TRAUMA_LINES = [
   ["Have you been affected by {n}?", "You are not alone. Our records suggest most of the family has."],
   ["Family Trauma Hotline", "A trained listener (this form) is standing by."],
@@ -1338,12 +1331,12 @@ function popupCSS(){
     document.head.appendChild(st);
   }
 }
-/** Open the report form. suggest = true from the random pop-up (picks a culprit at random), or a person id. */
-export function reportTrauma(suggest){
+/** Open the report form. */
+export function reportTrauma(){
   if(!me || document.getElementById("kfile")) return;
   popupCSS();
   const others = otherPeople();
-  let pick = typeof suggest === "string" ? suggest : suggest === true && others.length ? others[Math.floor(Math.random() * others.length)].id : "";
+  let pick = "";
   const nameOf = () => pick ? pname(pick) : "a family member";
   const [head, sub] = TRAUMA_LINES[Math.floor(Math.random() * TRAUMA_LINES.length)];
   const el = document.createElement("div"); el.id = "kfile"; el.setAttribute("role", "dialog");
@@ -1359,8 +1352,7 @@ export function reportTrauma(suggest){
     <div class="sev">${TRAUMA_SCALE.map((x, i) => `<button type="button" class="chip${i === 1 ? " on" : ""}" data-sev="${i}">${x}</button>`).join("")}</div>
     <button type="button" class="sosbtn" id="kfSos">🆘 I need a counsellor / drink / my medication ASAP</button>
     <p class="anon" style="margin-top:12px">🔒 Truly anonymous — your name is not saved with this. Reports stay sealed until the organisers open them at camp. Keep it kind: the culprit will hear every one.</p>
-    <div class="acts"><button class="btn ghost" id="kfNo">${TRAUMA_DODGES[Math.floor(Math.random() * TRAUMA_DODGES.length)]}</button><button class="btn red" id="kfGo">Submit report</button></div>
-    <button type="button" id="kfNever" style="display:block;margin:12px auto 0;background:none;border:0;color:#3E5A63;font-size:13px;text-decoration:underline;text-underline-offset:3px">Don't show me this again</button></div>`;
+    <div class="acts"><button class="btn ghost" id="kfNo">${TRAUMA_DODGES[Math.floor(Math.random() * TRAUMA_DODGES.length)]}</button><button class="btn red" id="kfGo">Submit report</button></div></div>`;
   document.body.appendChild(el);
   const paintHead = () => { el.querySelector("#kfHead").textContent = head.replace("{n}", nameOf()); el.querySelector("#kfSub").textContent = sub.replace("{n}", nameOf()); };
   paintHead();
@@ -1371,10 +1363,6 @@ export function reportTrauma(suggest){
   const close = () => el.remove();
   el.querySelector("#kfNo").onclick = close;
   el.querySelector("#kfSos").onclick = () => needHelp();
-  el.querySelector("#kfNever").onclick = async () => {
-    close(); toast("Done — no more trauma pop-ups for you. You can turn them back on from the Report-a-trauma page.", 4500);
-    try{ await setTraumaOff(true); }catch(e){ toast("Saved on this phone only — " + e.message); }
-  };
   el.querySelector("#kfGo").onclick = async () => {
     if(!pick){ toast("Who did it? Pick the culprit."); return; }
     const story = el.querySelector("#kfStory").value.trim();
@@ -1631,21 +1619,17 @@ export function askBabyNames(list){
 }
 
 /* the random pop-up: about every third page, never twice within 45 seconds, never over another sheet.
-   Four times in five it's a baby photo to guess, once in five it's Report-a-trauma. If there's no baby
-   photo left for this person it falls back to the trauma report (unless they've switched it off). */
+   It's a baby photo to guess. */
 function promptWatch(page){
   if(["kristy.html", "trauma.html", "babies.html", "traffic.html", "where.html", "camp.html"].includes(page)) return;
-  if(isKay()) return;          // Kay runs the baby comp and doesn't want the trauma one either — no pop-ups for her
+  if(isKay()) return;          // Kay runs the baby comp — no pop-ups for her
   watchBabies();
   const last = +(sessionStorage.getItem("xmas_kfile_at") || 0);
   if(Date.now() - last < 45000 || Math.random() > 0.36) return;
-  setTimeout(async () => {
+  setTimeout(() => {
     if(document.getElementById("xmas-sheet") || document.querySelector(".lightbox") || document.getElementById("kfile") || document.getElementById("raffle") || document.hidden) return;
     sessionStorage.setItem("xmas_kfile_at", String(Date.now()));
-    const wantBaby = Math.random() < 0.8;
-    if(wantBaby && await guessBaby()) return;
-    if(!traumaOff()) reportTrauma(true);
-    else if(!wantBaby) await guessBaby();
+    guessBaby();
   }, 2500 + Math.random() * 3500);
 }
 
